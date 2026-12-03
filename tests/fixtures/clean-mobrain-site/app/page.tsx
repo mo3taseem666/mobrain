@@ -4,7 +4,7 @@ import { ArrowRight, Compass } from "@phosphor-icons/react/dist/ssr";
 
 export default function CleanHomePage() {
   return (
-    <main className="ms-4 text-start">
+    <main className="flex min-h-[100svh] flex-col justify-center ms-4 text-start">
       <div className="flex items-center gap-2">
         <Compass className="size-5" weight="duotone" />
         <span>Noor Architecture Studio</span>

@@ -12,13 +12,13 @@
 - **Database, Auth & Validation**: PostgreSQL + **Drizzle ORM** + **Better Auth** + **Zod** shared schemas.
 
 ## 2. Anti-AI-Slop Public Design (`mo-web-design`)
-- **First-Order Bans**: Unicode UI emojis (`F01`), `lucide-react` / `Sparkles` (`F03`/`F04`), Inter-only typography (`R09`), purple-to-blue gradients (`R02`), `bg-clip-text` headlines (`R03`), centered 3-card heroes, "Elevate your workflow" copy (`R05`).
+- **First-Order Bans**: Unicode UI emojis (`F01`), `lucide-react` / `Sparkles` (`F03`/`F04`), starter/default fonts (`Inter`, `Geist`, `Roboto`, `system-ui` — `R09`) or single uniform font (`P09`), purple-to-blue gradients (`R02`), `bg-clip-text` headlines (`R03`), centered 3-card heroes, "Elevate your workflow" copy (`R05`).
 - **Second-Order Bans**: Unchosen cream+terracotta, near-black+acid-green, decorative `01 / 02 / 03` badges (`R04`), eyebrow pills (`R01`), one-colored-word headlines, fake window dots.
-- **Third-Order Visual Gravity Bans**: Sterile beige/stone `1px`-box wireframes with empty `public/` folders (`P06`), wall-of-text hero panels (`> 2` nested borders or `11px` micro-copy clutter), timid `24–30px` desktop `H2` headings, and installed-but-dead motion (`P07`).
-- **Reference-Beating & Two-Phase Build**: Screenshot any reference URL at `1440×900` & `390×844` first; generate custom visuals into `public/images/`; sign off Hero + Navbar visuals before building 20+ backend/admin pages.
+- **Third-Order Visual Gravity Bans**: Sterile beige/stone `1px`-box wireframes with empty `public/` folders (`P06`), short sub-viewport heroes (`< 100svh`, `P08`) leaking section #2 above fold, wall-of-text hero panels (`> 2` nested borders or `11px` micro-copy clutter), timid `24–30px` desktop `H2` headings, and installed-but-dead motion (`P07`).
+- **Reference-Beating & Two-Phase Build**: Screenshot any reference URL at `1440×900` & `390×844` first; enforce Taste Vault benchmark `0C` (`min-h-[100svh]` Hero + distinct AR+EN Display+Body fonts); generate custom visuals into `public/images/`; sign off Hero + Navbar visuals before building 20+ backend/admin pages.
 - **Design Schools + Dynamic Per-Client**: Swiss Architectural Editorial, Clean Editorial & Studio Craft, Precision SaaS / Product-Led, Warm Minimal & Luxury Brand, Bold Interactive & Creative Agency, or derived per client and locked inside `DESIGN.md`.
-- **Hero-First Cold Review**: Hero + Navbar are built and visually verified before the remaining sections are authored.
-- **AR/EN & RTL-First**: Paired Arabic/English Google Fonts (`IBM Plex Sans Arabic + Plus Jakarta Sans`, `Readex Pro + Instrument Sans`, etc.), Tailwind logical classes (`ms-/me-/ps-/pe-/start-/end-/text-start/text-end`), `paint-order: stroke fill` for outlined Arabic headings, BiDi isolation, and `rtl:rotate-180` directional icons.
+- **Hero-First Cold Review**: Hero + Navbar are built and visually verified at `1920×1080`, `1440×900`, and `390×844` before the remaining sections are authored.
+- **AR/EN & RTL-First**: Paired bespoke Display + Body AR/EN Google Fonts (`Alexandria + Readex Pro` / `Bricolage Grotesque + Outfit`, etc.), Tailwind logical classes (`ms-/me-/ps-/pe-/start-/end-/text-start/text-end`), `paint-order: stroke fill` for outlined Arabic headings, BiDi isolation, and `rtl:rotate-180` directional icons.
 
 ## 3. Motion Choreography, Lenis Scroll & Performance (`mo-web-motion`)
 - **Single-RAF Lenis + GSAP Sync**: Official `lenis` mounted on `(site)/` ONLY (`html { scroll-behavior: auto; }`, `syncTouch: false`, disabled on `/admin` and under `prefers-reduced-motion`).
@@ -48,5 +48,5 @@
 - **Headers, Uploads, Redirects & Rate Limits**: Production CSP + security headers (`poweredByHeader: false`, `nosniff`, `DENY`, `HSTS`), magic-byte upload validation (no raw SVGs), `isSafeRelativePath()` redirect guards, and rate limiting on `/api/auth/*` and public forms.
 
 ## 8. Three-Layer Audit & Taste Vault (`mo-web-audit`, `mo-taste-add`)
-- Pre-delivery verification runs `mobrain lint --strict` (35 rules) + `pnpm audit --prod`, 4-viewport + RTL + `prefers-reduced-motion` browser inspection (`range.getClientRects()`), Visual Gravity & reference comparison, live **Lighthouse & Chrome DevTools Performance Trace**, live security header/auth checks, and fresh-context `mobrain-reviewer`.
+- Pre-delivery verification runs `mobrain lint --strict` (37 rules) + `pnpm audit --prod`, 4-viewport + `1920×1080` + RTL + `prefers-reduced-motion` browser inspection (`range.getClientRects()`), Visual Gravity & reference comparison, live **Lighthouse & Chrome DevTools Performance Trace**, live security header/auth checks, and fresh-context `mobrain-reviewer`.
 - Taste Vault includes live-verified benchmarks from `moataseem.com` and `p-perfect.moataseem.com`, and grows anytime via `/mo-taste-add <url>`.

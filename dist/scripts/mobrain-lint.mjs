@@ -425,22 +425,26 @@ function lintFile(filePath, rootDir, mode) {
       }
     }
 
-    // R09: Inter-only font in root layout
+    // R09: Untouched starter / default fonts in public Next.js layout
     if (/(?:^|\/)layout\.(?:tsx|jsx)$/.test(relPath) && !adminFile) {
-      const importsInter = /import\s*\{[^}]*\bInter\b[^}]*\}\s*from\s*["']next\/font\/google["']/.exec(code);
-      if (importsInter) {
-        const fontListMatch = /import\s*\{([^}]*)\}\s*from\s*["']next\/font\/google["']/.exec(code);
-        const importedFonts = (fontListMatch?.[1] || "")
+      const fontImportMatch = /import\s*\{([^}]*)\}\s*from\s*["']next\/font\/google["']/.exec(code);
+      const hasLocalFont = /next\/font\/local/.test(code);
+      if (fontImportMatch) {
+        const importedFonts = (fontImportMatch[1] || "")
           .split(",")
-          .map((s) => s.trim())
+          .map((s) => s.replace(/\bas\b.*$/, "").trim())
           .filter(Boolean);
-        if (importedFonts.length === 1 && importedFonts[0] === "Inter") {
+        const nonMono = importedFonts.filter((f) => !MONO_FONTS.has(f));
+        const allStarter =
+          importedFonts.length > 0 &&
+          (nonMono.length === 0 || nonMono.every((f) => DEFAULT_STARTER_FONTS.has(f)));
+        if (allStarter && !hasLocalFont) {
           pushFinding(findings, ignores, {
             id: "R09-UNTOUCHED-INTER-FONT",
             tier: "reflex",
             file: relPath,
-            line: lineNumberAt(code, importsInter.index),
-            message: "Inter imported as sole font in layout; pair Arabic + Display/Body fonts per DESIGN.md.",
+            line: lineNumberAt(code, fontImportMatch.index),
+            message: `Default starter font (${importedFonts.join(", ")}) used in layout; ban Geist/Inter/Roboto/Open_Sans and pair bespoke Display + Body AR/EN fonts.`,
           });
         }
       }
@@ -858,6 +862,9 @@ function checkProjectSeoEssentials(targetDir, mode) {
   return findings;
 }
 
+const DEFAULT_STARTER_FONTS = new Set(["Inter", "Geist", "Geist_Mono", "Roboto", "Open_Sans"]);
+const MONO_FONTS = new Set(["JetBrains_Mono", "Fira_Code", "Source_Code_Pro", "IBM_Plex_Mono", "Space_Mono", "Geist_Mono"]);
+
 const STARTER_PUBLIC_SVGS = new Set([
   "next.svg",
   "vercel.svg",
@@ -962,6 +969,103 @@ function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
       }
     } catch {
       // Ignore malformed package.json
+    }
+  }
+
+  // Finish P08: Hero must enforce full-viewport height (min-h-[100svh] / min-h-screen) on public homepages
+  const homeCandidateSet = new Set();
+  for (const appRoot of appRoots) {
+    for (const seg of ["", "(site)", "[locale]", "[lang]", path.join("[locale]", "(site)"), path.join("[lang]", "(site)")]) {
+      for (const ext of ["page.tsx", "page.jsx"]) {
+        const candidate = path.join(appRoot, seg, ext);
+        if (existsSync(candidate)) homeCandidateSet.add(path.resolve(candidate));
+      }
+    }
+  }
+  const homeAndHeroFiles = [...homeCandidateSet];
+  for (const file of files) {
+    if (!isJsxFile(file)) continue;
+    const relPath = path.relative(targetDir, file).replace(/\\/g, "/");
+    if (isAdminPath(relPath) || isUiPrimitivePath(relPath)) continue;
+    if (/hero/i.test(path.basename(file))) {
+      homeAndHeroFiles.push(path.resolve(file));
+    }
+  }
+  if (homeCandidateSet.size > 0) {
+    const fullViewportRe =
+      /(?<![-\w])(?:min-h|h)-(?:screen|dvh|svh|\[100(?:svh|dvh|vh)\])(?![-\w/])|min-height\s*:\s*100(?:svh|dvh|vh)\b/;
+    const hasFullViewportHero = homeAndHeroFiles.some((f) => {
+      const code = stripCommentsPreservingLines(readFileSync(f, "utf8"));
+      return fullViewportRe.test(code);
+    });
+    if (!hasFullViewportHero) {
+      const primaryHome = path.relative(targetDir, [...homeCandidateSet][0]).replace(/\\/g, "/");
+      findings.push({
+        id: "P08-HERO-NOT-FULL-VIEWPORT",
+        tier: "finish",
+        file: primaryHome,
+        line: 1,
+        message:
+          "Hero section lacks full-viewport height (min-h-[100svh] / min-h-screen); first fold must fill the viewport cleanly without leaking the next section.",
+      });
+    }
+  }
+
+  // Finish P09 + R09 fallback: All public layouts (root + [locale]/[lang]) must load >= 2 bespoke Display + Body fonts
+  const layoutCandidates = [];
+  for (const appRoot of appRoots) {
+    for (const seg of ["", "[locale]", "[lang]"]) {
+      for (const lf of ["layout.tsx", "layout.jsx", "layout.ts", "layout.js"]) {
+        const p = path.join(appRoot, seg, lf);
+        if (existsSync(p)) layoutCandidates.push(p);
+      }
+    }
+  }
+  if (layoutCandidates.length > 0) {
+    let anyNextFont = false;
+    const bespokeFonts = new Set();
+    let localFontCount = 0;
+    for (const lfPath of layoutCandidates) {
+      const code = stripCommentsPreservingLines(readFileSync(lfPath, "utf8"));
+      const fontImportMatch = /import\s*\{([^}]*)\}\s*from\s*["']next\/font\/google["']/.exec(code);
+      if (fontImportMatch) {
+        anyNextFont = true;
+        const imported = (fontImportMatch[1] || "")
+          .split(",")
+          .map((s) => s.replace(/\bas\b.*$/, "").trim())
+          .filter(Boolean);
+        for (const f of imported) {
+          if (!DEFAULT_STARTER_FONTS.has(f) && !MONO_FONTS.has(f)) {
+            bespokeFonts.add(f);
+          }
+        }
+      }
+      if (/next\/font\/local/.test(code)) {
+        anyNextFont = true;
+        const localMatches = code.match(/\blocalFont\s*\(/g);
+        if (localMatches) localFontCount += localMatches.length;
+      }
+    }
+    const primaryLayout = path.relative(targetDir, layoutCandidates[0]).replace(/\\/g, "/");
+    if (!anyNextFont) {
+      findings.push({
+        id: "R09-UNTOUCHED-INTER-FONT",
+        tier: "reflex",
+        file: primaryLayout,
+        line: 1,
+        message:
+          "Public App Router layouts import zero next/font faces (falls back to system/default fonts); configure bespoke Display + Body fonts via next/font.",
+      });
+    }
+    if (bespokeFonts.size + localFontCount < 2) {
+      findings.push({
+        id: "P09-MISSING-DISPLAY-BODY-FONT-PAIRING",
+        tier: "finish",
+        file: primaryLayout,
+        line: 1,
+        message:
+          "Root layout defines fewer than 2 bespoke non-default display/body fonts; pair distinct Display + Body typography (and AR+EN pairs on bilingual sites).",
+      });
     }
   }
 

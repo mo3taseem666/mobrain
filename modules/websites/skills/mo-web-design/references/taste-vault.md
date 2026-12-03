@@ -19,6 +19,11 @@ Use `/mo-taste-add <url>` to analyze any new site you love and append its DNA he
 - **Motion & Scroll DNA**: `10`-column vertical shutter curtain splash, silk-damped Lenis (`duration: 1.5, lerp: 0.07`), physics `MagneticButton`s, `mix-blend-difference` custom pointer cursor (desktop `pointer: fine` only), sticky dual-column FAQ accordions, and a pinned `800vh` horizontal 6-phase card showcase.
 - **Craft Lesson**: Layering subtle physical motion (shader wake + spring hero object + masked line reveals + magnetic CTAs) creates unmistakable studio craft—as long as splash duration stays capped/session-gated (`1.1–1.5s`) and pinned track fade-outs finish cleanly before finale zooms begin.
 
+### 0C. Minimum Studio Floor Benchmark *(Guaranteed Across Every Future Website)*
+- **Viewport Lock (`min-h-[100svh]`)**: Top Hero + docked proof strip must occupy **100% of the initial viewport** at `1440×900` and `1920×1080` (`P08`) — never cut short so the second section leaks into the opening screen.
+- **Distinct Bespoke Typography (`R09` + `P09`)**: Zero starter/default faces (`Geist`, `Inter`, `Roboto`, `system-ui`). Every website loads dedicated **Display + Body** pairings for both Arabic (`Alexandria` + `Readex Pro`) and English (`Bricolage Grotesque` + `Outfit` or intentional equivalent).
+- **Studio Polarity & Custom Art (`P06` + `P07`)**: High-contrast dark/light bookends, custom generated 3D/studio imagery in `public/images/` seamlessly radial-masked into the canvas, morphing floating-to-sticky glass nav, interactive showcase tabs (zero blurry screenshot boxes), and active `whileInView`/`useScroll` choreography.
+
 ---
 
 ## Curated Benchmarks

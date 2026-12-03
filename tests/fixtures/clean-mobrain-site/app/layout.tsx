@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
+import { Alexandria, Bricolage_Grotesque, Outfit, Readex_Pro } from "next/font/google";
 
-const fontAr = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "600", "700"], variable: "--font-ar" });
-const fontEn = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-en" });
+const fontDisplayAr = Alexandria({ subsets: ["arabic"], weight: ["600", "700", "800"], variable: "--font-display-ar" });
+const fontAr = Readex_Pro({ subsets: ["arabic"], weight: ["400", "500", "600"], variable: "--font-ar" });
+const fontDisplayEn = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display-en" });
+const fontEn = Outfit({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-en" });
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -17,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${fontAr.variable} ${fontEn.variable}`}>
+    <html lang="ar" dir="rtl" className={`${fontDisplayAr.variable} ${fontAr.variable} ${fontDisplayEn.variable} ${fontEn.variable}`}>
       <body>{children}</body>
     </html>
   );

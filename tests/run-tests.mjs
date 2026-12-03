@@ -68,6 +68,8 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "P05-FULL-MOTION-IMPORT",
     "P06-NO-BESPOKE-VISUAL-ASSETS",
     "P07-MOTION-INSTALLED-BUT-STATIC",
+    "P08-HERO-NOT-FULL-VIEWPORT",
+    "P09-MISSING-DISPLAY-BODY-FONT-PAIRING",
   ]) {
     assert.ok(foundIds.has(expectedId), `Missing expected finding ${expectedId}. Found: ${[...foundIds].join(", ")}`);
   }
@@ -522,5 +524,47 @@ test("11. unpacked npm tarball runs validate, doctor, and install --project self
     assert.ok(existsSync(path.join(targetProj, "AGENTS.md")));
   } finally {
     rmSync(tmpPackDir, { recursive: true, force: true });
+  }
+});
+
+test("12. starter Geist font, bare fontless root layout, and short hero trigger R09, P08, P09", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-v16-gates-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app"), { recursive: true });
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+const geist = Geist({ subsets: ["latin"] });
+const mono = Geist_Mono({ subsets: ["latin"] });
+export const metadata: Metadata = { title: "Demo" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en"><body className={geist.className}>{children}</body></html>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "sitemap.ts"),
+      `export default function sitemap() { return []; }\n`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "robots.ts"),
+      `export default function robots() { return { rules: [] }; }\n`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `export default function HomePage() {
+  return <main className="py-12"><h1>Short Hero</h1></main>;
+}
+`
+    );
+    const res = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(res.status, 1, `Expected exit 1 under --strict for R09 starter Geist font, got ${res.status}`);
+    const ids = new Set(JSON.parse(res.stdout).findings.map((f) => f.id));
+    assert.ok(ids.has("R09-UNTOUCHED-INTER-FONT"), "Geist starter font must fail R09");
+    assert.ok(ids.has("P08-HERO-NOT-FULL-VIEWPORT"), "Short non-100svh hero must fail P08");
+    assert.ok(ids.has("P09-MISSING-DISPLAY-BODY-FONT-PAIRING"), "Zero bespoke non-starter fonts must fail P09");
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
   }
 });

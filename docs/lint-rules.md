@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (35 Rules)
+## Complete Rules Catalog (37 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -51,7 +51,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `R06-RTL-PHYSICAL-CLASSES` | `.tsx/.jsx` | `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, `rounded-l/r-`, `border-l/r-` | Logical `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end` |
 | `R07-DASHBOARD-INLINE-FORM` | Admin `page.tsx` | `<form>` inside list page without `Dialog` or `Sheet` (excludes `settings`, `seo`, `edit`, `new`) | Move CRUD forms into `Dialog` / `Sheet` |
 | `R08-DASHBOARD-RAW-TABLE` | Admin files | Raw `<table>` without `@tanstack/react-table` / `DataTable` | Use reusable TanStack `DataTable` + `nuqs` |
-| `R09-UNTOUCHED-INTER-FONT` | Public `layout.tsx` | `Inter` imported as sole font from `next/font/google` | Pair Arabic + Display/Body fonts |
+| `R09-UNTOUCHED-INTER-FONT` | Public `layout.tsx` | Starter/default fonts (`Inter`, `Geist`, `Geist_Mono`, `Roboto`, `Open_Sans`) or zero `next/font` imports in root layout | Ban default faces; pair bespoke AR+EN Display & Body fonts via `next/font` |
 | `R10-LENIS-SMOOTH-SCROLL-CONFLICT` | Project CSS + JS | `scroll-behavior: smooth` in CSS while `lenis` is imported | Set `html { scroll-behavior: auto; }` |
 | `R11-LAYOUT-THRASH-ANIMATION` | `.tsx/.jsx/.ts/.js` | Animating `top/left/right/bottom/width/height` in Motion or GSAP | Animate GPU `x/y/scale/clipPath` instead |
 | `R12-ANIMATE-BLUR-FILTER` | `.tsx/.jsx/.ts/.js` | Animating `filter: blur(...)` in Motion or GSAP | Use static glow layers + `opacity`/`transform` |
@@ -71,6 +71,8 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `P05-FULL-MOTION-IMPORT` | `.tsx/.jsx/.ts/.js` | Importing full `motion` without `LazyMotion` | Wrap with `<LazyMotion features={domAnimation} strict>` + `m.*` (~4.6 KB) |
 | `P06-NO-BESPOKE-VISUAL-ASSETS` | `public/` + JSX | Only starter SVGs in `public/` and zero custom imagery | Generate studio visuals in `public/images/` or use real photography |
 | `P07-MOTION-INSTALLED-BUT-STATIC` | `package.json` + `(site)/` | `motion`/`gsap` installed without active `whileInView` / `useScroll` / `ScrollTrigger` | Author real scroll & hover choreography instead of dead runtime imports |
+| `P08-HERO-NOT-FULL-VIEWPORT` | Public homepage / Hero | Hero lacks full-viewport height (`min-h-[100svh]` / `min-h-screen`), leaking section #2 above fold | Enforce `min-h-[100svh]` container so Hero + docked proof strip fills initial screen cleanly |
+| `P09-MISSING-DISPLAY-BODY-FONT-PAIRING` | Public root `layout.tsx` | Fewer than 2 distinct bespoke non-default fonts in root layout | Pair separate Display + Body `next/font` faces (and AR+EN pairs on bilingual sites) |
 
 ---
 

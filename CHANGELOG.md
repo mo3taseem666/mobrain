@@ -4,6 +4,17 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-03
+
+### Added
+- **Full-Viewport Hero (`100svh`) & Zero Default-Font Enforcement (`mo-learn` owner gates)**:
+  - Upgraded **Minimum Studio Floor Benchmark** (`taste-vault.md` `0C`), `AGENTS.md`, `mo-web-design`, `mo-web-audit`, `mobrain-reviewer.md`, and `worker.md` to enforce `min-h-[100svh]` full-viewport Hero + docked proof bars (zero next-section bleed at `1440×900` & `1920×1080`) and ban default/starter fonts (`Geist`, `Inter`, `Roboto`, `Open Sans`, `Arial`, `Tahoma`, `system-ui`).
+  - Enforced paired **Display + Body** typography across both languages (`Alexandria` + `Readex Pro` AR, `Bricolage Grotesque` + `Outfit` EN, or intentional `DESIGN.md` pairs in `arabic-rtl-typography.md`).
+- **Mechanical Linter Expanded to 37 Rules (`scripts/mobrain-lint.mjs`)**:
+  - Extended `R09-UNTOUCHED-INTER-FONT` to block `Geist`, `Geist_Mono`, `Roboto`, `Open_Sans`, `Inter`-only, and zero-`next/font` root layouts (`Exit 1` under `--strict`).
+  - Added `P08-HERO-NOT-FULL-VIEWPORT` checking public homepages and hero components for full-viewport height classes (`min-h-[100svh]`, `min-h-screen`, etc.).
+  - Added `P09-MISSING-DISPLAY-BODY-FONT-PAIRING` requiring `>= 2` bespoke non-starter Display + Body fonts in root `layout.tsx`.
+
 ## [1.5.0] - 2026-12-03
 
 ### Added

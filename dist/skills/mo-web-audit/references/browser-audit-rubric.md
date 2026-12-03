@@ -7,9 +7,9 @@ Execute these checks on the live running application (`375px`, `768px`, `1280px`
 ## 1. Layout & Anti-Slop Visual Check (Public Site)
 - [ ] **Zero Horizontal Overflow**: `document.documentElement.scrollWidth <= window.innerWidth` at every viewport width.
 - [ ] **Text-Clipping Integrity**: Inspect `range.getClientRects()` across visible `h1, h2, h3, p, a, button, li` at `1920`, `1440`, `768`, and `390` (plus RTL) to confirm zero clipped lines or off-screen text.
-- [ ] **Hero Silhouette Test**: At `1440x900`, the Hero + Navbar immediately identify the product's domain rather than looking like a centered 3-card template.
-- [ ] **Visual Gravity & Reference Comparison**: Verify bespoke studio artwork/photography (`public/images/`, `naturalWidth > 0`), desktop `H1 >= 52px` & `H2 >= 38px`, `>= 40%` hero breathing room (max 2 border-nesting levels, no `11px` box-inside-box clutter), atmospheric lighting/polarity contrast, and clear visual superiority over any user-provided reference URL.
-- [ ] **Typography Loaded**: `document.fonts.status === "loaded"` and computed `font-family` matches `DESIGN.md` (both Arabic and Latin faces!).
+- [ ] **Full-Viewport Hero Lock (`100svh`)**: Verify at `1440x900` and `1920x1080` (`y=0`) that Hero + optional docked proof strip fills the entire `100svh` viewport cleanly with **0px bleed** of the next section above the fold, and the Hero + Navbar immediately identify the product's domain.
+- [ ] **Visual Gravity & Reference Comparison**: Verify bespoke studio artwork/photography (`public/images/`, `naturalWidth > 0`), desktop `H1 >= 52px` & `H2 >= 38px`, `>= 40%` hero breathing room (max 2 border-nesting levels, no `11px` box-inside-box clutter), atmospheric lighting/polarity contrast, and clear visual superiority over any user-provided reference URL & Taste Vault `0C` baseline.
+- [ ] **Distinct Display + Body Fonts Loaded**: `document.fonts.status === "loaded"` and computed `fontFamily` on `h1`/`h2` differs cleanly from body `p` (`!= Geist/Inter/Roboto/Arial/Tahoma/system-ui`) across **both** Arabic (`/ar`) and English (`/en`).
 - [ ] **No Visual AI Tells**: No eyebrow pills, no gradient text headings, no `01/02/03` decorative stamps, no emojis, no gray placeholder boxes.
 - [ ] **Image Integrity**: Every `<img>` has `naturalWidth > 0`, valid `alt` text, and sharp aspect ratio without distortion.
 

@@ -6,15 +6,13 @@ MoBrain enforces **RTL-First / Bilingual-Ready** implementation so Arabic (`ar`)
 
 ## 1. Curated AR + EN Google Font Pairings (`next/font/google`)
 
-Never leave Arabic falling back to `Arial` or `Tahoma` while English uses a modern display face. Choose one intentional pairing in `DESIGN.md`:
+Never use default/starter template fonts (`Geist`, `Geist_Mono`, `Inter`, `Roboto`, `Open_Sans`, `Arial`, `Tahoma`, `system-ui`) on public websites (`R09`), and never leave Display headlines (`h1–h3`) and Body copy using the same plain face (`P09`). Load distinct bespoke **Display + Body** pairs for **both Arabic and English**:
 
-| Pairing | Arabic Font | English Font | Visual Voice |
-| :--- | :--- | :--- | :--- |
-| **Editorial Studio** | `IBM_Plex_Sans_Arabic` (400, 500, 600, 700) | `Plus_Jakarta_Sans` | Crisp, architectural, balanced across Arabic & Latin |
-| **Modern SaaS** | `Readex_Pro` (400, 500, 600, 700) | `Instrument_Sans` | Tight UI legibility, geometric precision for apps & SaaS |
-| **Bold Brand** | `Alexandria` (400, 600, 700, 800) | `Outfit` | Confident display headlines with clean modern geometry |
-| **Warm Minimal** | `Tajawal` (400, 500, 700) | `DM_Sans` | Friendly, open counters for consumer & lifestyle brands |
-| **Expressive Display** | `Cairo` (500, 700, 800) | `Bricolage_Grotesque` | High-character headings for bold creative websites |
+| Direction | Arabic Display (`h1–h3`) | Arabic Body | English Display (`h1–h3`) | English Body | Visual Voice |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Studio Control** | `Alexandria` (`600, 700, 800`) | `Readex_Pro` (`400–700`) | `Bricolage_Grotesque` (`600–800`) | `Outfit` (`400–700`) | Architectural character with crisp UI contrast |
+| **Bold Agency** | `Cairo` (`600, 700, 800`) | `Tajawal` (`400, 500, 700`) | `Syne` (`600, 700, 800`) | `DM_Sans` (`400, 500, 700`) | Confident creative headlines + airy body |
+| **Luxury Minimal** | `Marhey` or `Alexandria` | `IBM_Plex_Sans_Arabic` (`400–600`) | `Cormorant_Garamond` or `Fraunces` | `Plus_Jakarta_Sans` (`400–600`) | Editorial luxury contrast + legible copy |
 
 ### Wiring Example (`app/layout.tsx`)
 
