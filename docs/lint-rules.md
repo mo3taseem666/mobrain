@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (33 Rules)
+## Complete Rules Catalog (35 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -69,6 +69,8 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `P03-MISSING-REDUCED-MOTION` | `.tsx/.jsx` | `animate-bounce` / `animate-pulse` without `motion-reduce:` | Guard motion with `motion-reduce:animate-none` |
 | `P04-ANIMATION-MISSING-REDUCED-MOTION` | `.tsx/.jsx/.ts/.js` | Importing `gsap` or `lenis` without `prefers-reduced-motion` / `useReducedMotion` | Disable or simplify motion when reduced motion is preferred |
 | `P05-FULL-MOTION-IMPORT` | `.tsx/.jsx/.ts/.js` | Importing full `motion` without `LazyMotion` | Wrap with `<LazyMotion features={domAnimation} strict>` + `m.*` (~4.6 KB) |
+| `P06-NO-BESPOKE-VISUAL-ASSETS` | `public/` + JSX | Only starter SVGs in `public/` and zero custom imagery | Generate studio visuals in `public/images/` or use real photography |
+| `P07-MOTION-INSTALLED-BUT-STATIC` | `package.json` + `(site)/` | `motion`/`gsap` installed without active `whileInView` / `useScroll` / `ScrollTrigger` | Author real scroll & hover choreography instead of dead runtime imports |
 
 ---
 

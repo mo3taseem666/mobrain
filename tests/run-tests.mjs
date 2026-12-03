@@ -66,6 +66,8 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "P03-MISSING-REDUCED-MOTION",
     "P04-ANIMATION-MISSING-REDUCED-MOTION",
     "P05-FULL-MOTION-IMPORT",
+    "P06-NO-BESPOKE-VISUAL-ASSETS",
+    "P07-MOTION-INSTALLED-BUT-STATIC",
   ]) {
     assert.ok(foundIds.has(expectedId), `Missing expected finding ${expectedId}. Found: ${[...foundIds].join(", ")}`);
   }

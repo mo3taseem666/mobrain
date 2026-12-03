@@ -858,6 +858,116 @@ function checkProjectSeoEssentials(targetDir, mode) {
   return findings;
 }
 
+const STARTER_PUBLIC_SVGS = new Set([
+  "next.svg",
+  "vercel.svg",
+  "globe.svg",
+  "window.svg",
+  "file.svg",
+]);
+
+function hasBespokePublicVisual(publicDir) {
+  const visualExts = new Set([".webp", ".png", ".jpg", ".jpeg", ".avif", ".mp4", ".webm"]);
+  let found = false;
+  function scan(dir) {
+    if (found) return;
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        scan(path.join(dir, entry.name));
+      } else if (entry.isFile()) {
+        const lower = entry.name.toLowerCase();
+        const ext = path.extname(lower);
+        if (visualExts.has(ext) || (ext === ".svg" && !STARTER_PUBLIC_SVGS.has(lower))) {
+          found = true;
+          return;
+        }
+      }
+    }
+  }
+  scan(publicDir);
+  return found;
+}
+
+function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
+  if (mode === "dashboard") return [];
+  const appRoots = findNextAppRoots(targetDir);
+  if (appRoots.length === 0) return [];
+
+  const findings = [];
+
+  // Finish P06: Next.js site with public/ containing only starter SVGs and no external Image imagery
+  const publicDir = path.join(targetDir, "public");
+  if (existsSync(publicDir) && statSync(publicDir).isDirectory()) {
+    const hasPublicArt = hasBespokePublicVisual(publicDir);
+    let hasRemoteVisual = false;
+    if (!hasPublicArt) {
+      for (const file of files) {
+        if (!isJsxFile(file)) continue;
+        const relPath = path.relative(targetDir, file).replace(/\\/g, "/");
+        if (isAdminPath(relPath)) continue;
+        const code = stripCommentsPreservingLines(readFileSync(file, "utf8"));
+        if (/<(?:Image|img)[^>]*\bsrc\s*=\s*(?:["']https?:\/\/|\{["'`]https?:\/\/)/.test(code)) {
+          hasRemoteVisual = true;
+          break;
+        }
+      }
+    }
+    if (!hasPublicArt && !hasRemoteVisual) {
+      findings.push({
+        id: "P06-NO-BESPOKE-VISUAL-ASSETS",
+        tier: "finish",
+        file: "public",
+        line: 1,
+        message:
+          "Only starter SVGs in public/ and no bespoke imagery; generate studio visuals or photography in public/images/ to avoid sterile wireframe sites.",
+      });
+    }
+  }
+
+  // Finish P07: motion or gsap installed in package.json without active scroll/entrance choreography
+  const pkgPath = path.join(targetDir, "package.json");
+  if (existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+      const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+      const hasMotionPkg = Boolean(deps.motion || deps["framer-motion"] || deps.gsap);
+      if (hasMotionPkg) {
+        let hasActiveChoreography = false;
+        for (const file of files) {
+          if (!isScriptFile(file)) continue;
+          const relPath = path.relative(targetDir, file).replace(/\\/g, "/");
+          if (isAdminPath(relPath) || isUiPrimitivePath(relPath)) continue;
+          const code = stripCommentsPreservingLines(readFileSync(file, "utf8"));
+          if (/\b(?:whileInView|useScroll|ScrollTrigger|gsap\.(?:from|to|fromTo|timeline))\b/.test(code)) {
+            hasActiveChoreography = true;
+            break;
+          }
+        }
+        if (!hasActiveChoreography) {
+          findings.push({
+            id: "P07-MOTION-INSTALLED-BUT-STATIC",
+            tier: "finish",
+            file: "package.json",
+            line: 1,
+            message:
+              "motion/gsap is installed but public components have zero scroll or entrance choreography (whileInView / useScroll / ScrollTrigger).",
+          });
+        }
+      }
+    } catch {
+      // Ignore malformed package.json
+    }
+  }
+
+  return findings;
+}
+
 export function runLint(targetDir, options = {}) {
   const absTarget = path.resolve(targetDir);
   const mode = options.mode || "all";
@@ -870,6 +980,7 @@ export function runLint(targetDir, options = {}) {
   findings.push(...checkLenisCssConflict(files, absTarget, mode));
   if (existsSync(absTarget) && statSync(absTarget).isDirectory()) {
     findings.push(...checkProjectSeoEssentials(absTarget, mode));
+    findings.push(...checkProjectVisualAndMotionCraft(absTarget, files, mode));
   }
 
   const counts = {

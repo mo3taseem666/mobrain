@@ -4,6 +4,18 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-03
+
+### Added
+- **Visual Gravity, Third-Order AI-Slop Ban & Reference-Beating Engine (`mo-web-design`, `mo-web-init`, `mo-web-motion`, `mo-web-audit`)**:
+  - Added **Third-Order AI-Slop** catalog (`ai-slop-catalog.md`) explicitly rejecting sterile text/border wireframes, box-inside-box hero clutter (`> 2` nesting levels), timid desktop `H2` headings (`< 38px`), and empty `public/` asset folders.
+  - Added **Visual Gravity & Hero Density Contract** (`design-directions.md`): `H1` `52–76px` (`4–9` punchy words), `H2` `38–56px`, `>= 40%` visual breathing room, and mandatory studio artwork/renders (`public/images/`).
+  - Added **Reference-Beating Protocol**: inspect & screenshot any user-supplied URL at `1440×900` + `390×844` first and beat its lighting, scale, navbar morphing, and centerpiece quality.
+  - Restructured `mo-web-init` into **Two-Phase Build Discipline** (Hero + Navbar visual sign-off before scaffolding 20+ backend/admin pages).
+- **2 New Mechanical Lint Rules (`scripts/mobrain-lint.mjs` -> 35 rules total)**:
+  - `P06-NO-BESPOKE-VISUAL-ASSETS`: catches Next.js projects shipping only starter SVGs (`next.svg`, `vercel.svg`, etc.) with zero bespoke artwork or external imagery.
+  - `P07-MOTION-INSTALLED-BUT-STATIC`: catches projects installing `motion` / `gsap` without real `whileInView` / `useScroll` / `ScrollTrigger` choreography.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added

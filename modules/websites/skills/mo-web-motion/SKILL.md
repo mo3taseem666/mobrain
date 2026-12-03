@@ -30,6 +30,7 @@ Motion separates forgettable templates from studio-grade websites—**when it se
 4. **Single RAF Loop with Lenis**: Set `html { scroll-behavior: auto; }` (`scroll-behavior: smooth` conflicts with Lenis!). For long below-the-fold sections, consider CSS `content-visibility: auto; contain-intrinsic-size: auto 700px;`. Read [lenis-and-scroll-sync.md](./references/lenis-and-scroll-sync.md).
 5. **Reduced Motion & Mobile Parity**: Honor `(prefers-reduced-motion: reduce)` globally (`gsap.matchMedia()` or `useReducedMotion`). Disable desktop-only mouse parallax and custom cursors on touch devices (`pointer: coarse` / `< 1024px`).
 6. **Arabic-Safe Text Reveals**: NEVER split Arabic strings character-by-character (`split("")` breaks cursive ligatures!). Reveal Arabic and Latin display lines safely via wrapper `overflow-hidden` + `clipPath: "inset(0 0 100% 0)" -> "inset(0 0 0% 0)"`.
+7. **Zero Installed-But-Dead Motion (`P07`)**: When `motion` or `gsap` is installed in `package.json`, marketing sections on `(site)/` MUST use active scroll-triggered choreography (`whileInView` / `ScrollTrigger`), subtle hero ambiance or spring mouse-parallax, floating-to-sticky morph navbars with scroll-progress hairline, and smooth CSS Grid accordions—never leave sections completely static while shipping the motion runtime.
 
 ## 4. Reference Playbooks (Read Per Task)
 

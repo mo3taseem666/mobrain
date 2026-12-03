@@ -15,7 +15,7 @@
    - مهارات (`SKILL.md <= 300 سطر`) مع ملفات `references/` عميقة تتقرأ فقط وقت الحاجة.
    - **Citation Discipline** + **`worker.md`** علشان أي Subagent يشتغل تحت إيد الـ Agent الرئيسي يلتزم بنفس الشروط.
 2. **الطبقة الثانية — الفاحص الميكانيكي (`mobrain lint`)**:
-   - أداة Node.js بدون أي dependencies بتفحص الكود بـ **33 قاعدة** عبر 3 مستويات:
+   - أداة Node.js بدون أي dependencies بتفحص الكود بـ **35 قاعدة** عبر 3 مستويات:
      - **Floor (`Exit 2`)**: ممنوع يتشحن نهائياً (Emojis في الـ UI، `window.alert/confirm/prompt`، `Sparkles`/`lucide-react`، غياب `sitemap.ts`/`robots.ts`/`metadata`، أكتر من `<h1>`، تسريب أسرار في الكود أو `NEXT_PUBLIC_*`، `eval`/`innerHTML`، `dangerouslySetInnerHTML` غير المعقم، `sql.raw` بمتغيرات، أو Server Actions بدون Auth/Zod).
      - **Reflex (`Exit 1` مع `--strict`)**: عادات الـ AI ومشاكل الـ Lag (Eyebrow pills، تدرج بنفسجي، `bg-clip-text`، `01/02/03` ديكوري، عبارات "Elevate your..."، كلاسات RTL الفيزيائية، فورم inline أو `<table>` خام في الداشبورد، خط `Inter` وحيد، تعارض `scroll-behavior: smooth` مع Lenis، تحريك `top/left/width/height` أو `filter: blur()`، `transition-all`، عدم تنظيف `rAF`/Lenis، `setState` جوا `mousemove`، وتحويل صفحات `app/page.tsx` العامة لـ `"use client"`).
      - **Finish**: تفاصيل الصنعة والأداء (`<img>` بدل `next/image`، غياب `alt`، غياب `motion-reduce:` أو `prefers-reduced-motion`، واستيراد `motion` كاملة بدل `<LazyMotion>`).
@@ -35,7 +35,7 @@
 | **OpenAI Codex / المشروع العام** | `npx mobrain install --codex` *(أو `npx mobrain install`)* | `.agents/skills/` و`AGENTS.md` المدمج بأمان و`.agents/scripts/mobrain-lint.mjs` |
 | **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 14 القياسية (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | البلجنز العالمية (`mobrain-core` + `mobrain-websites`) بالـ Hooks والمراجع داخل `~/.gemini/config/plugins/` |
-| **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 33 قاعدة أمان وأداء وتصميم (بدون dependencies) |
+| **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 35 قاعدة أمان وأداء وتصميم (بدون dependencies) |
 
 ### التطوير المحلي والتعديل على MoBrain
 ```bash

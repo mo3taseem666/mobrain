@@ -1,0 +1,7 @@
+{
+  "name": "bad-ai-slop-site",
+  "private": true,
+  "dependencies": {
+    "motion": "^14.0.0"
+  }
+}

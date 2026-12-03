@@ -8,6 +8,7 @@ Execute these checks on the live running application (`375px`, `768px`, `1280px`
 - [ ] **Zero Horizontal Overflow**: `document.documentElement.scrollWidth <= window.innerWidth` at every viewport width.
 - [ ] **Text-Clipping Integrity**: Inspect `range.getClientRects()` across visible `h1, h2, h3, p, a, button, li` at `1920`, `1440`, `768`, and `390` (plus RTL) to confirm zero clipped lines or off-screen text.
 - [ ] **Hero Silhouette Test**: At `1440x900`, the Hero + Navbar immediately identify the product's domain rather than looking like a centered 3-card template.
+- [ ] **Visual Gravity & Reference Comparison**: Verify bespoke studio artwork/photography (`public/images/`, `naturalWidth > 0`), desktop `H1 >= 52px` & `H2 >= 38px`, `>= 40%` hero breathing room (max 2 border-nesting levels, no `11px` box-inside-box clutter), atmospheric lighting/polarity contrast, and clear visual superiority over any user-provided reference URL.
 - [ ] **Typography Loaded**: `document.fonts.status === "loaded"` and computed `font-family` matches `DESIGN.md` (both Arabic and Latin faces!).
 - [ ] **No Visual AI Tells**: No eyebrow pills, no gradient text headings, no `01/02/03` decorative stamps, no emojis, no gray placeholder boxes.
 - [ ] **Image Integrity**: Every `<img>` has `naturalWidth > 0`, valid `alt` text, and sharp aspect ratio without distortion.

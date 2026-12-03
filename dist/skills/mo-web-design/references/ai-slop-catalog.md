@@ -36,6 +36,18 @@ When told "don't look like AI", models repeatedly flee into these predictable cl
 
 ---
 
+## Third-Order AI Slop (Sterile Wireframe / Box-Inside-Box Slop)
+
+When agents over-correct against slop and gradients by removing all color drama, imagery, and scale contrast, sites turn into dead wireframes. **Reject these patterns immediately:**
+
+1. **Zero Bespoke Visual Assets (`P06`)**: Shipping `public/` with only starter icons (`next.svg`, `vercel.svg`) and zero studio photography, custom 3D artwork, or rich interactive canvas scenes—leaving every section as flat text boxes.
+2. **Sterile Stone/Beige `1px`-Box Monotony**: Repeating pale beige (`#F7F6F2` / `#FAF9F5`) + faint border boxes (`rounded-md border`) across 5+ sections with zero lighting depth or contrast polarity shifts.
+3. **Wall-of-Text / Box-Inside-Box Hero**: Cramming 120+ words, `11px` micro-labels, 4 summary chips, and 4–5 nested bordered containers into the hero column or hero frame instead of one punchy focal point with `>= 40%` breathing room.
+4. **Timid Typographic Scale**: Hero `H1` under `48px` (`< 3rem`) or section `H2` stuck at `text-2xl`/`text-3xl` (`24–30px`) on desktop instead of bold `42px–72px` editorial scale.
+5. **Installed-But-Dead Motion (`P07`)**: Adding `motion` or `gsap` to `package.json` while marketing sections remain completely static with zero scroll choreography or morphing navbar state.
+
+---
+
 ## Layout & Motion Hygiene
 
 - **No Card-Grid Monotony**: Never place two consecutive sections using the same 3-column card grid.

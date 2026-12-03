@@ -66,3 +66,22 @@ Before building sections 2..N of any homepage:
 2. Run the **Silhouette Test**: If you blur out or block-fill the screenshot, could it belong to a specific product or does it look like every AI centered-3-card template?
 3. Verify: Does the primary CTA and core value proposition read within 2 seconds above the fold without horizontal overflow or crowding?
 4. Only after the Hero passes cold review, build the remaining pages and sections.
+
+---
+
+## Visual Gravity & Hero Density Contract (Anti-Wireframe Standard)
+
+Enforce these tangible thresholds across all bespoke public websites (`(site)/`):
+- **Monumental Typographic Contrast**: Desktop `H1` between `52px–76px` (`clamp(2.75rem, 5.2vw, 4.75rem)`), `H2` between `38px–56px` (`clamp(2.1rem, 3.8vw, 3.5rem)`), paired with airy `16px–18px` body copy. Never flatten section headings down to timid `24px–30px`.
+- **De-Cluttered Hero Budget**: Keep Hero text to **4–9 punchy words** + **1 concise value paragraph** + **2 tactile CTAs** (pill buttons or crisp architectural frames with circular arrow badges), preserving **`>= 40%` open visual breathing room** and **max 2 border-nesting levels** inside any hero UI frame.
+- **Mandatory Studio Visual Centerpiece (`public/images/`)**: When a client provides no photography or 3D renders, use `image-generator` (or verified photography / WebGL lighting stage) to generate bespoke studio artwork blended seamlessly into the Hero and showcase bands—never ship a text-and-borders-only page with an empty `public/` folder!
+- **Editorial Polarity Drama**: Alternate atmospheric dark studio bands (hero / control showcase / footer) with calm high-contrast light bands rather than washing the entire site in one muted gray/beige tone.
+
+---
+
+## Reference-Beating Protocol (When the User Supplies a Reference URL)
+
+Whenever a user says *"build an alternative to / something better than `<URL>`"*:
+1. **Inspect & Screenshot First**: Open the live reference URL at `1440×900` and `390×844` BEFORE writing `DESIGN.md`. Note its lighting mood, polarity shifts, headline scale, navbar morph behavior, centerpiece artwork quality, AND its exact flaws (e.g., blurry static screenshots, cropped mobile heroes, uneven pricing height, broken modals).
+2. **Match or Beat Its Production Value**: If the reference uses a dark studio-lit hero, bespoke 3D focal art, floating-to-sticky morph navbar, and bold scale, **never** downgrade your replacement into a flat beige text wireframe!
+3. **Beat Its Weaknesses Explicitly**: Fix mobile artwork framing, replace blurry screenshots with crisp interactive React UI or sharp high-res artwork, and maintain continuous scroll choreography throughout every band.

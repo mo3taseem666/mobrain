@@ -1,0 +1,7 @@
+{
+  "name": "clean-mobrain-site",
+  "private": true,
+  "dependencies": {
+    "motion": "^14.0.0"
+  }
+}
