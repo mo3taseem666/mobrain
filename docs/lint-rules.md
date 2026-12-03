@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (41 Rules)
+## Complete Rules Catalog (42 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -77,6 +77,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `P08-HERO-NOT-FULL-VIEWPORT` | Public homepage / Hero | Hero lacks full-viewport height (`min-h-[100svh]` / `min-h-screen`), leaking section #2 above fold | Enforce `min-h-[100svh]` container so Hero + docked proof strip fills initial screen cleanly |
 | `P09-MISSING-DISPLAY-BODY-FONT-PAIRING` | Public root `layout.tsx` | Fewer than 2 distinct bespoke non-default fonts in root layout | Pair separate Display + Body `next/font` faces (and AR+EN pairs on bilingual sites) |
 | `P10-HOVER-TRANSITION-HYGIENE` | Interactive `<button>` / `<a>` / `<Link>` | Visual `hover:` state missing `transition-*` (`0ms` snap) OR paired with sluggish `duration-500+` (`>=500ms`) | Pair `transition-colors`/`transition-transform` with crisp `duration-200 ease-out` (`200–250ms`) |
+| `P11-PERSISTENT-CLIPPATH-CROP` | `.tsx/.jsx` | Settled `clipPath: "inset(0 ...)"` without resetting `clipPath: "none"` (slices serif/Arabic descenders & shaves card borders) | Animate `opacity` + `y` instead, or reset `clipPath: "none"` on completion |
 
 ---
 

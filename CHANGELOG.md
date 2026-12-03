@@ -4,6 +4,15 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-03
+
+### Added
+- **Optical Control Parity, CSS Subgrid Divider Alignment, Low-Alpha Hairline Hover Borders, & `P11` Clip-Path Descender Guard (42 lint rules)**:
+  - Fixed persistent `clipPath: "inset(0 0 0% 0)"` slicing tall serif descenders (`g`/`y`/`p`) and shaving rounded card borders/shadows: added **`P11-PERSISTENT-CLIPPATH-CROP`** to `scripts/mobrain-lint.mjs`, updated `clean-mobrain-site/components/MotionReveal.tsx`, `mo-web-motion/SKILL.md`, `scroll-scenes-and-microinteractions.md`, and `arabic-rtl-typography.md` to favor clean `opacity + y` transforms (`clipPath: "none"` on completion).
+  - Codified **Adjacent Control Height Parity** (`0px` height difference across navbar pills, hero CTAs, and active/inactive filter chips), **CSS `subgrid` Horizontal Divider Alignment** (`md:grid-rows-[auto_auto]` + `md:row-span-2 md:grid-rows-subgrid` + `h-full` reveal wrappers for `<= 1px` `border-t` alignment), **Low-Alpha Optical Hairline Hover Borders** (banning harsh opaque accent borders on neutral light pills/cards), and **Calligraphic Serif Descender Headroom** (`ltr:leading-[1.15+]`) in `design-directions.md`, `browser-audit-rubric.md`, `AGENTS.md`, `worker.md`, and `docs/lint-rules.md`.
+  - Documented Next.js 16.4+ `cacheComponents: true` pattern (`"use cache"` around `DOMPurify.sanitize()` and `<Suspense>` around `usePathname()`/`params`) in `mo-web-security` and `mo-web-init`.
+  - Added Test 16 (`16/16` passing).
+
 ## [1.10.0] - 2026-12-03
 
 ### Added

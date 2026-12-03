@@ -24,17 +24,17 @@ export const DURATION = {
 
 ---
 
-## 2. Arabic-Safe Masked Line Reveal (`[data-reveal]` / `<RevealLine />`)
+## 2. Arabic-Safe & Descender-Safe Line Reveal (`[data-reveal]` / `<RevealLine />`)
 
-- **Works cleanly in both English (LTR) and Arabic (RTL)** because it never splits joined Arabic characters:
+- **Works cleanly in both English (LTR) and Arabic (RTL)** without breaking cursive Arabic ligatures or clipping tall calligraphic serif descenders (`g`, `y`, `p`, `j`) and rounded card borders (`P11-PERSISTENT-CLIPPATH-CROP`):
 ```tsx
-// Parent wrapper: className="overflow-hidden"
-// Motion child:
-initial={{ clipPath: "inset(0 0 100% 0)", y: 16 }}
-whileInView={{ clipPath: "inset(0 0 0% 0)", y: 0 }}
+// Prefer clean GPU opacity + transform (no persistent clipPath inset box):
+initial={{ opacity: 0, y: 16 }}
+whileInView={{ opacity: 1, y: 0 }}
 viewport={{ once: true, margin: "-60px" }}
-transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
 ```
+- **Avoid leaving `clipPath: "inset(0 0 0% 0)"` permanently applied** on headings or bordered cards: a zero-inset `clip-path` clips at the exact border-box edge, slicing calligraphic descenders when line-height is compact and shaving subpixel border/shadow anti-aliasing. If a rectangular media shutter uses `clipPath`, reset `clipPath: "none"` on completion.
 *(In RTL hover menus/buttons, flip directional hover arrows with `rtl:rotate-180` and inverse translate direction `group-hover:translate-x-1 rtl:group-hover:-translate-x-1`.)*
 
 ---

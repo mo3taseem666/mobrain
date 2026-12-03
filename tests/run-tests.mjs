@@ -770,3 +770,80 @@ export default function Page() {
     rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("16. P11 catches persistent clipPath: inset(0%) cropping serif descenders/card borders", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-p11-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+    writeFileSync(path.join(tmpDir, "public", "images", "studio.jpg"), "img");
+    writeFileSync(
+      path.join(tmpDir, "package.json"),
+      JSON.stringify({ dependencies: { next: "16.0.0", motion: "12.0.0" } })
+    );
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function sitemap() { return []; }\n");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function robots() { return { rules: {} }; }\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import { Alexandria, Readex_Pro, Bricolage_Grotesque, Outfit } from "next/font/google";
+export const metadata = { title: "Sanad" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" dir="ltr"><body>{children}</body></html>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `"use client";
+import { m, LazyMotion, domAnimation, useReducedMotion } from "motion/react";
+export function Reveal({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <div>{children}</div>;
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <m.div initial={{ opacity: 0, clipPath: "inset(0 0 18% 0)", y: 16 }} whileInView={{ opacity: 1, clipPath: "inset(0 0 0% 0)", y: 0 }}>
+        {children}
+      </m.div>
+    </LazyMotion>
+  );
+}
+export default function Page() {
+  return <main className="min-h-[100svh]"><h1>Aging</h1><Reveal><h2>Heading with g descender</h2></Reveal></main>;
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    const failReport = JSON.parse(failRes.stdout);
+    const p11Findings = failReport.findings.filter((f) => f.id === "P11-PERSISTENT-CLIPPATH-CROP");
+    assert.equal(p11Findings.length, 1, `Expected 1 P11 finding, got ${p11Findings.length}`);
+
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `"use client";
+import { m, LazyMotion, domAnimation, useReducedMotion } from "motion/react";
+export function Reveal({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <div>{children}</div>;
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <m.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }}>
+        {children}
+      </m.div>
+    </LazyMotion>
+  );
+}
+export default function Page() {
+  return <main className="min-h-[100svh]"><h1>Aging</h1><Reveal><h2>Heading with g descender</h2></Reveal></main>;
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    const passReport = JSON.parse(passRes.stdout);
+    const p11Pass = passReport.findings.filter((f) => f.id === "P11-PERSISTENT-CLIPPATH-CROP");
+    assert.equal(p11Pass.length, 0, `Expected 0 P11 findings after cleanup, got ${JSON.stringify(p11Pass)}`);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

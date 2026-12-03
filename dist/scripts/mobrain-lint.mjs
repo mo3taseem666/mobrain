@@ -594,6 +594,24 @@ function lintFile(filePath, rootDir, mode) {
           });
         }
       }
+
+      // Finish P11: Persistent clipPath: inset(0...) after scroll/hover reveals slices serif/Arabic descenders & shaves rounded borders
+      const persistentClipRe =
+        /clipPath\s*:\s*["'`]inset\(\s*0(?:%|px)?(?:\s+0(?:%|px)?){0,3}\s*\)["'`]/g;
+      const hasClipResetToNone = /clipPath\s*:\s*["'`]none["'`]/.test(code);
+      if (!hasClipResetToNone) {
+        let clipMatch;
+        while ((clipMatch = persistentClipRe.exec(code)) !== null) {
+          pushFinding(findings, ignores, {
+            id: "P11-PERSISTENT-CLIPPATH-CROP",
+            tier: "finish",
+            file: relPath,
+            line: lineNumberAt(code, clipMatch.index),
+            message:
+              "Persistent clipPath: inset(0%) slices tall serif/Arabic descenders and shaves rounded card borders/shadows; animate opacity + y instead or reset clipPath to 'none' on completion.",
+          });
+        }
+      }
     }
 
     // Floor F10: dangerouslySetInnerHTML without DOMPurify or XSS-safe JSON-LD escaping

@@ -20,7 +20,7 @@ Next.js App Router applications have distinct security boundaries: every exporte
 
 ### 3. Zero Injection (XSS, SQLi, Eval)
 - Use parameterized Drizzle queries ONLY. **Never** interpolate variables into `sql.raw(\`...${...}\`)` or `.execute(...)`.
-- Sanitize any rich HTML from CMS or markdown before rendering with `isomorphic-dompurify` (`DOMPurify.sanitize(...)`).
+- Sanitize any rich HTML from CMS or markdown before rendering with `isomorphic-dompurify` (`DOMPurify.sanitize(...)`). With Next.js 16+ `cacheComponents: true`, wrap `DOMPurify.sanitize()` inside an `async function sanitizeHtml(html) { "use cache"; ... }` helper (since `jsdom` reads current time during SSR prerender).
 - Escape JSON-LD `<script>` output with `.replace(/</g, "\\u003c")`.
 - Never use `eval()`, `new Function()`, or direct DOM `.innerHTML =`.
 

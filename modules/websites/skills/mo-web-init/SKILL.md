@@ -32,7 +32,7 @@ Bootstrap every new website with solid architecture, locked product truth, and l
 pnpm create next-app@latest <project-name> --yes
 ```
 - `--yes` gives TypeScript, ESLint, Tailwind CSS v4, App Router, and Next.js's official `AGENTS.md` pointing to `node_modules/next/dist/docs/`.
-- **Never delete Next.js's `AGENTS.md`**; read local version-matched Next.js docs in `node_modules/next/dist/docs/` for Next.js 16+ conventions (`proxy.ts`/`middleware.ts`, async `params`/`searchParams`, `cacheComponents`, `metadata`).
+- **Never delete Next.js's `AGENTS.md`**; read local version-matched Next.js docs in `node_modules/next/dist/docs/` for Next.js 16+ conventions (`proxy.ts`/`middleware.ts`, async `params`/`searchParams`, `cacheComponents: true` requiring `<Suspense>` around `usePathname()`/`params` reads and `"use cache"` around `DOMPurify.sanitize()`, `metadata`).
 
 ### 5. Establish Full-Stack & Route Group Architecture
 Organize routes cleanly per [architecture-blueprint.md](./references/architecture-blueprint.md):

@@ -82,7 +82,7 @@ useEffect(() => {
   - Symmetrical / fixed-orientation icons: `Check`, `CheckCircle`, `ShieldCheck`, `Clock`, `MagnifyingGlass`, `Plus`, `X`, `GlobeSimple`, `Calculator`, `Trash`, `PencilSimple`, `Sparkles`-banned alternatives, and logos.
 - **Arabic Vertical Line-Height & Tracking (`R19-ARABIC-TIGHT-TYPOGRAPHY`)**:
   - **NEVER apply tight Latin leading (`leading-none`, `leading-tight`, `leading-[1.0]..leading-[1.29]`) directly to Arabic headings**—Arabic ascenders, hamzas (`أ/إ`), and shaddas (`ّ`) collide vertically with the descenders (`ع/ق/ي/م`) of the line above!
-  - Always set Arabic heading line-height cleanly (`H1`: `leading-[1.35–1.4]`, `H2`: `leading-[1.4–1.45]`, `H3`: `leading-[1.45–1.5]`, Body: `1.75–1.85`) and isolate tight Latin rhythm behind `ltr:` (e.g., `leading-[1.42] ltr:leading-[1.08] ltr:tracking-[-0.03em]`).
+  - Always set Arabic heading line-height cleanly (`H1`: `leading-[1.35–1.4]`, `H2`: `leading-[1.4–1.45]`, `H3`: `leading-[1.45–1.5]`, Body: `1.75–1.85`) and isolate tight Latin rhythm behind `ltr:` (`ltr:leading-[1.15–1.20]` minimum on calligraphic serifs like Cormorant/Fraunces so `g`/`y`/`p` descenders never clip; sans-serif geometric displays can use `1.08–1.15`; `ltr:tracking-[-0.025em]`).
   - **NEVER apply unprefixed negative `letter-spacing` (`tracking-tight`, `tracking-tighter`, `tracking-[-...]`) to Arabic text**—it breaks cursive glyph connections! Scope tight tracking strictly with `ltr:` (`ltr:tracking-tight`).
 - **Numbers & Codes**: Use `dir="ltr"` with `tabular-nums` on phone numbers, prices, API keys, slugs, and Google Analytics / GSC IDs inside RTL layouts so digits never reverse awkwardly.
 
@@ -101,4 +101,4 @@ useEffect(() => {
   ```
 - **BiDi Isolation for Mixed Metadata**: Wrap coordinates, timestamps, email addresses, and phone numbers inside `<bdi>` or `dir="ltr" style={{ unicodeBidi: "isolate" }}` (and enforce `text-align: start` inside RTL forms/lists).
 - **Horizontal Stack Tickers & Code Blocks**: Keep horizontal tech-stack marquees (`direction: ltr`) and `<pre><code>` blocks (`direction: ltr; text-align: left`) strictly LTR inside Arabic articles.
-- **Arabic-Safe Text Reveals**: NEVER split Arabic headlines into character spans (`split("")`). Always animate whole lines or masked wrappers using `overflow: hidden` + `clip-path: inset(0 0 100% 0)` -> `inset(0 0 0% 0)`.
+- **Arabic-Safe Text Reveals**: NEVER split Arabic headlines into character spans (`split("")`). Always animate whole lines or card groups cleanly using GPU `opacity + transform (y)` (`P11` — avoid leaving persistent `clip-path: inset(0%)` on text headings or rounded bordered cards, which slices tall descenders and subpixel borders).
