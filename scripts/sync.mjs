@@ -1,0 +1,308 @@
+#!/usr/bin/env node
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+const ALLOWED_PLUGIN_FIELDS = [
+  "name",
+  "displayName",
+  "description",
+  "version",
+  "author",
+  "homepage",
+  "repository",
+  "logo",
+  "suggestedPrompts",
+  "disabled",
+];
+
+function expandHome(inputPath) {
+  if (!inputPath) return inputPath;
+  if (inputPath === "~") return os.homedir();
+  if (inputPath.startsWith("~/")) return path.join(os.homedir(), inputPath.slice(2));
+  return inputPath;
+}
+
+function parseArgs(argv) {
+  const opts = {
+    target: "antigravity",
+    modules: null,
+    dest: null,
+    dryRun: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--dry-run") opts.dryRun = true;
+    else if (arg === "--target" && argv[i + 1]) opts.target = argv[++i];
+    else if (arg.startsWith("--target=")) opts.target = arg.split("=")[1];
+    else if (arg === "--modules" && argv[i + 1]) opts.modules = argv[++i].split(",").filter(Boolean);
+    else if (arg.startsWith("--modules=")) opts.modules = arg.split("=")[1].split(",").filter(Boolean);
+    else if (arg === "--dest" && argv[i + 1]) opts.dest = expandHome(argv[++i]);
+    else if (arg.startsWith("--dest=")) opts.dest = expandHome(arg.split("=")[1]);
+  }
+  return opts;
+}
+
+function loadConfig() {
+  return JSON.parse(readFileSync(path.join(REPO_ROOT, "mobrain.config.json"), "utf8"));
+}
+
+function resolveSelectedModules(config, requested) {
+  const selected = [];
+  for (const [key, entry] of Object.entries(config.modules || {})) {
+    if (requested && !requested.includes(key)) continue;
+    if (!requested && entry.status !== "active") continue;
+    const modDir = path.join(REPO_ROOT, entry.path);
+    const modJsonPath = path.join(modDir, "module.json");
+    if (!existsSync(modJsonPath)) continue;
+    const modMeta = JSON.parse(readFileSync(modJsonPath, "utf8"));
+    selected.push({ key, entry, modDir, modMeta });
+  }
+  return selected;
+}
+
+function pickPluginManifest(modMeta, fallbackName) {
+  const src = modMeta.plugin || {};
+  const manifest = {};
+  for (const field of ALLOWED_PLUGIN_FIELDS) {
+    if (src[field] !== undefined) {
+      manifest[field] = src[field];
+    }
+  }
+  if (!manifest.name) manifest.name = fallbackName;
+  return manifest;
+}
+
+function ensureCleanDir(dirPath, dryRun) {
+  if (dryRun) return;
+  rmSync(dirPath, { recursive: true, force: true });
+  mkdirSync(dirPath, { recursive: true });
+}
+
+function copyIfExists(src, dest, dryRun) {
+  if (!existsSync(src) || dryRun) return existsSync(src);
+  mkdirSync(path.dirname(dest), { recursive: true });
+  cpSync(src, dest, { recursive: true });
+  return true;
+}
+
+function syncAntigravity(modules, destRoot, dryRun) {
+  const root = path.resolve(destRoot || expandHome("~/.gemini/config/plugins"));
+  const synced = [];
+
+  for (const { entry, modDir, modMeta } of modules) {
+    const pluginDir = path.join(root, entry.pluginName);
+    ensureCleanDir(pluginDir, dryRun);
+
+    const manifest = pickPluginManifest(modMeta, entry.pluginName);
+    if (!dryRun) {
+      writeFileSync(path.join(pluginDir, "plugin.json"), JSON.stringify(manifest, null, 2) + "\n");
+    }
+
+    // Rules
+    copyIfExists(path.join(modDir, "rules", "AGENTS.md"), path.join(pluginDir, "rules", "AGENTS.md"), dryRun);
+    // Skills
+    copyIfExists(path.join(modDir, "skills"), path.join(pluginDir, "skills"), dryRun);
+    // Agents
+    copyIfExists(path.join(modDir, "agents"), path.join(pluginDir, "agents"), dryRun);
+
+    // Hooks (MUST place hooks.json at plugin root)
+    const hooksJsonSrc = path.join(modDir, "hooks", "hooks.json");
+    if (existsSync(hooksJsonSrc)) {
+      copyIfExists(hooksJsonSrc, path.join(pluginDir, "hooks.json"), dryRun);
+      const hooksScriptsSrc = path.join(modDir, "hooks", "scripts");
+      if (existsSync(hooksScriptsSrc)) {
+        const hooksDest = path.join(pluginDir, "hooks");
+        copyIfExists(hooksScriptsSrc, hooksDest, dryRun);
+        copyIfExists(
+          path.join(REPO_ROOT, "config", "approved-stack.json"),
+          path.join(hooksDest, "approved-stack.json"),
+          dryRun
+        );
+        if (!dryRun) {
+          for (const fname of readdirSync(hooksDest)) {
+            if (fname.endsWith(".mjs") || fname.endsWith(".sh")) {
+              chmodSync(path.join(hooksDest, fname), 0o755);
+            }
+          }
+        }
+      }
+    }
+
+    // Bundle self-contained mobrain-lint.mjs inside active plugins
+    copyIfExists(
+      path.join(REPO_ROOT, "scripts", "mobrain-lint.mjs"),
+      path.join(pluginDir, "scripts", "mobrain-lint.mjs"),
+      dryRun
+    );
+
+    synced.push({ plugin: entry.pluginName, path: pluginDir });
+  }
+
+  return synced;
+}
+
+function upsertManagedAgentsBlock(agentsPath, modules, dryRun) {
+  const START = "<!-- MOBRAIN:START -->";
+  const END = "<!-- MOBRAIN:END -->";
+  const blockSections = [START, ""];
+  for (const { entry, modDir } of modules) {
+    const ruleFile = path.join(modDir, "rules", "AGENTS.md");
+    if (existsSync(ruleFile)) {
+      blockSections.push(`<!-- Module: ${entry.pluginName} -->`);
+      blockSections.push(readFileSync(ruleFile, "utf8").trim());
+      blockSections.push("");
+    }
+  }
+  blockSections.push(END);
+  const block = blockSections.join("\n");
+
+  const existing = existsSync(agentsPath) ? readFileSync(agentsPath, "utf8") : "";
+  let nextContent;
+  const startIdx = existing.indexOf(START);
+  const endIdx = existing.indexOf(END);
+  if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+    nextContent =
+      existing.slice(0, startIdx) + block + existing.slice(endIdx + END.length);
+  } else if (existing.trim()) {
+    nextContent = existing.replace(/\s*$/, "") + "\n\n" + block + "\n";
+  } else {
+    nextContent = block + "\n";
+  }
+
+  if (!dryRun) {
+    writeFileSync(agentsPath, nextContent);
+  }
+}
+
+function syncProject(modules, destProject, dryRun) {
+  if (!destProject) {
+    throw new Error("--dest <project-path> is required when --target project");
+  }
+  const projectRoot = path.resolve(destProject);
+  const skillsDest = path.join(projectRoot, ".agents", "skills");
+  if (!dryRun) mkdirSync(skillsDest, { recursive: true });
+
+  const installedSkills = [];
+  for (const { modDir } of modules) {
+    const srcSkills = path.join(modDir, "skills");
+    if (!existsSync(srcSkills)) continue;
+    for (const entry of readdirSync(srcSkills, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const destSkill = path.join(skillsDest, entry.name);
+      ensureCleanDir(destSkill, dryRun);
+      copyIfExists(path.join(srcSkills, entry.name), destSkill, dryRun);
+      installedSkills.push(entry.name);
+    }
+  }
+
+  copyIfExists(
+    path.join(REPO_ROOT, "scripts", "mobrain-lint.mjs"),
+    path.join(projectRoot, ".agents", "scripts", "mobrain-lint.mjs"),
+    dryRun
+  );
+
+  upsertManagedAgentsBlock(path.join(projectRoot, "AGENTS.md"), modules, dryRun);
+  return { projectRoot, skillsCount: installedSkills.length, skills: installedSkills };
+}
+
+function syncPortable(modules, destDist, dryRun) {
+  const distRoot = path.resolve(destDist || path.join(REPO_ROOT, "dist"));
+  const skillsRoot = path.join(distRoot, "skills");
+  const claudePluginDir = path.join(distRoot, "claude-plugin");
+  const marketplaceDir = path.join(path.dirname(distRoot), ".claude-plugin");
+
+  ensureCleanDir(skillsRoot, dryRun);
+  ensureCleanDir(claudePluginDir, dryRun);
+
+  const exportedSkills = [];
+  for (const { modDir } of modules) {
+    const srcSkills = path.join(modDir, "skills");
+    if (!existsSync(srcSkills)) continue;
+    for (const entry of readdirSync(srcSkills, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const src = path.join(srcSkills, entry.name);
+      copyIfExists(src, path.join(skillsRoot, entry.name), dryRun);
+      copyIfExists(src, path.join(claudePluginDir, "skills", entry.name), dryRun);
+      exportedSkills.push(entry.name);
+    }
+    copyIfExists(path.join(modDir, "agents"), path.join(claudePluginDir, "agents"), dryRun);
+  }
+
+  copyIfExists(
+    path.join(REPO_ROOT, "scripts", "mobrain-lint.mjs"),
+    path.join(distRoot, "scripts", "mobrain-lint.mjs"),
+    dryRun
+  );
+
+  const claudeManifest = {
+    name: "mobrain",
+    version: "1.0.0",
+    description:
+      "MoBrain modular engineering & Next.js website/CMS taste brain (Single Source of Truth).",
+  };
+  if (!dryRun) {
+    mkdirSync(path.join(claudePluginDir, ".claude-plugin"), { recursive: true });
+    writeFileSync(
+      path.join(claudePluginDir, ".claude-plugin", "plugin.json"),
+      JSON.stringify(claudeManifest, null, 2) + "\n"
+    );
+    mkdirSync(marketplaceDir, { recursive: true });
+    writeFileSync(
+      path.join(marketplaceDir, "marketplace.json"),
+      JSON.stringify(
+        {
+          name: "mobrain-marketplace",
+          owner: { name: "MoBrain" },
+          plugins: [
+            {
+              name: "mobrain",
+              source: "./dist/claude-plugin",
+              description: claudeManifest.description,
+              version: "1.0.0",
+            },
+          ],
+        },
+        null,
+        2
+      ) + "\n"
+    );
+  }
+
+  return { distRoot, marketplaceDir, skillsCount: exportedSkills.length, skills: exportedSkills };
+}
+
+export function runSync(rawArgs = []) {
+  const opts = parseArgs(rawArgs);
+  const config = loadConfig();
+  const modules = resolveSelectedModules(config, opts.modules);
+
+  if (opts.target === "antigravity") {
+    return { target: "antigravity", dryRun: opts.dryRun, result: syncAntigravity(modules, opts.dest, opts.dryRun) };
+  }
+  if (opts.target === "project") {
+    return { target: "project", dryRun: opts.dryRun, result: syncProject(modules, opts.dest, opts.dryRun) };
+  }
+  if (opts.target === "portable") {
+    return { target: "portable", dryRun: opts.dryRun, result: syncPortable(modules, opts.dest, opts.dryRun) };
+  }
+  throw new Error(`Unsupported target: ${opts.target}`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const outcome = runSync(process.argv.slice(2));
+  process.stdout.write(JSON.stringify(outcome, null, 2) + "\n");
+}

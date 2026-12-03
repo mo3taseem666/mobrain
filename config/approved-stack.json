@@ -1,0 +1,90 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-03",
+  "approved": {
+    "frameworkAndStyling": [
+      "next",
+      "react",
+      "react-dom",
+      "tailwindcss",
+      "@tailwindcss/postcss",
+      "clsx",
+      "tailwind-merge",
+      "class-variance-authority",
+      "tw-animate-css"
+    ],
+    "backendAndDatabase": [
+      "drizzle-orm",
+      "drizzle-kit",
+      "pg",
+      "postgres",
+      "zod",
+      "better-auth",
+      "tsx",
+      "dotenv"
+    ],
+    "dashboardUiAndForms": [
+      "@tanstack/react-table",
+      "sonner",
+      "react-hook-form",
+      "@hookform/resolvers",
+      "nuqs",
+      "cmdk",
+      "radix-ui",
+      "@radix-ui/*",
+      "@base-ui/*",
+      "recharts"
+    ],
+    "iconsI18nAndSeo": [
+      "@phosphor-icons/react",
+      "next-intl",
+      "@next/third-parties",
+      "schema-dts"
+    ],
+    "toolingAndTypes": [
+      "typescript",
+      "eslint",
+      "eslint-config-next",
+      "prettier",
+      "@types/*"
+    ]
+  },
+  "discouraged": {
+    "moment": {
+      "alternative": "Intl.DateTimeFormat or date-fns",
+      "reason": "Moment.js is deprecated, mutable, and bloats bundles."
+    },
+    "sweetalert2": {
+      "alternative": "shadcn AlertDialog + sonner",
+      "reason": "Breaks design system tokens, RTL styling, and accessibility patterns."
+    },
+    "react-toastify": {
+      "alternative": "sonner",
+      "reason": "MoBrain standardizes on Sonner for RTL-aware accessible toasts."
+    },
+    "lucide-react": {
+      "alternative": "@phosphor-icons/react",
+      "reason": "MoBrain enforces Phosphor Icons to avoid generic AI-slop icon tropes and library drift."
+    },
+    "next-auth": {
+      "alternative": "better-auth",
+      "reason": "MoBrain websites stack standardizes on Better Auth for clean TypeScript-first auth & RBAC."
+    },
+    "axios": {
+      "alternative": "native fetch (Next.js App Router extended fetch)",
+      "reason": "Native fetch integrates with Next.js caching/revalidation and avoids extra runtime weight."
+    },
+    "lodash": {
+      "alternative": "native JS/TS methods or small single-purpose utilities",
+      "reason": "Full lodash bloats client bundles unnecessarily."
+    },
+    "yup": {
+      "alternative": "zod",
+      "reason": "MoBrain uses Zod end-to-end across Drizzle, Server Actions, APIs, and React Hook Form."
+    },
+    "formik": {
+      "alternative": "react-hook-form + @hookform/resolvers + zod",
+      "reason": "React Hook Form + Zod offers superior performance and type inference."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "status": "active",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-websites",
+    "displayName": "MoBrain Websites",
+    "description": "Opinionated Next.js full-stack website & CMS/Dashboard craftsmanship: anti-AI-slop design, AR/EN RTL-first, Phosphor icons, multi-page IA & bespoke navbars, modal/table dashboard UX, and Technical SEO + GSC.",
+    "version": "1.0.0",
+    "author": "MoBrain",
+    "repository": "https://github.com/mo3taseem666/mobrain",
+    "suggestedPrompts": [
+      "Bootstrap a new Next.js full-stack website and admin CMS (/mo-web-init) following MoBrain standards",
+      "Run the 3-layer MoBrain audit (/mo-web-audit) on this website for AI slop, RTL, Dashboard UX, and SEO",
+      "Analyze an inspiring website URL and add its design DNA (/mo-taste-add) to my Taste Vault"
+    ]
+  }
+}

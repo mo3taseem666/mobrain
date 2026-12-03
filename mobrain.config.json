@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "approvedStackPath": "config/approved-stack.json",
+  "targets": {
+    "antigravity": {
+      "defaultDest": "~/.gemini/config/plugins"
+    },
+    "portable": {
+      "defaultDest": "dist",
+      "claudeMarketplacePath": ".claude-plugin/marketplace.json"
+    }
+  },
+  "lint": {
+    "defaultMode": "all",
+    "maxSkillLines": 300,
+    "maxAgentsBytes": 6144
+  },
+  "modules": {
+    "core": {
+      "path": "core",
+      "pluginName": "mobrain-core",
+      "status": "active",
+      "alwaysOn": true
+    },
+    "websites": {
+      "path": "modules/websites",
+      "pluginName": "mobrain-websites",
+      "status": "active",
+      "alwaysOn": false
+    },
+    "backend-apis": {
+      "path": "modules/backend-apis",
+      "pluginName": "mobrain-backend-apis",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "devops-deploy": {
+      "path": "modules/devops-deploy",
+      "pluginName": "mobrain-devops-deploy",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "security-testing": {
+      "path": "modules/security-testing",
+      "pluginName": "mobrain-security-testing",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "ai-agents": {
+      "path": "modules/ai-agents",
+      "pluginName": "mobrain-ai-agents",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "mobile": {
+      "path": "modules/mobile",
+      "pluginName": "mobrain-mobile",
+      "status": "planned",
+      "alwaysOn": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "mobrain-marketplace",
+  "owner": {
+    "name": "MoBrain"
+  },
+  "plugins": [
+    {
+      "name": "mobrain",
+      "source": "./dist/claude-plugin",
+      "description": "MoBrain modular engineering & Next.js website/CMS taste brain (Single Source of Truth).",
+      "version": "1.0.0"
+    }
+  ]
+}

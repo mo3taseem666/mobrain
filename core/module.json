@@ -1,0 +1,17 @@
+{
+  "status": "active",
+  "alwaysOn": true,
+  "plugin": {
+    "name": "mobrain-core",
+    "displayName": "MoBrain Core",
+    "description": "Personal engineering brain: research-before-install gate, alignment grilling, two-axis fresh-context review, and continuous self-learning.",
+    "version": "1.0.0",
+    "author": "MoBrain",
+    "repository": "https://github.com/mo3taseem666/mobrain",
+    "suggestedPrompts": [
+      "Start a MoBrain grilling session (/mo-grill) to align on a new feature or project before coding",
+      "Research and compare modern npm packages (/mo-research-pkg) before adding a new dependency",
+      "Run a MoBrain two-axis review (/mo-review) against standards and specs"
+    ]
+  }
+}

@@ -1,0 +1,600 @@
+#!/usr/bin/env node
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".next",
+  "dist",
+  ".git",
+  "coverage",
+  ".turbo",
+  ".vercel",
+]);
+
+const CODE_EXTENSIONS = new Set([".tsx", ".jsx", ".ts", ".js", ".css"]);
+
+function parseArgs(argv) {
+  const opts = { target: ".", strict: false, json: false, mode: "all" };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--strict") opts.strict = true;
+    else if (arg === "--json") opts.json = true;
+    else if (arg === "--mode" && argv[i + 1]) opts.mode = argv[++i];
+    else if (arg.startsWith("--mode=")) opts.mode = arg.split("=")[1];
+    else if (!arg.startsWith("-")) opts.target = arg;
+  }
+  return opts;
+}
+
+function walkFiles(rootDir) {
+  const results = [];
+  function visit(current) {
+    let entries;
+    try {
+      entries = readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (SKIP_DIRS.has(entry.name)) continue;
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        visit(full);
+      } else if (entry.isFile()) {
+        const ext = path.extname(entry.name);
+        if (!CODE_EXTENSIONS.has(ext)) continue;
+        if (
+          entry.name.endsWith(".d.ts") ||
+          entry.name.includes(".test.") ||
+          entry.name.includes(".spec.")
+        ) {
+          continue;
+        }
+        results.push(full);
+      }
+    }
+  }
+  if (existsSync(rootDir)) {
+    if (statSync(rootDir).isFile()) return [rootDir];
+    visit(rootDir);
+  }
+  return results.sort();
+}
+
+function extractIgnores(rawContent) {
+  const ignores = new Map();
+  const lines = rawContent.split("\n");
+  const re = /mobrain-ignore:\s*([A-Z]\d{2}(?:-[A-Z0-9-]+)?)/g;
+  lines.forEach((line, idx) => {
+    const lineNum = idx + 1;
+    let m;
+    while ((m = re.exec(line)) !== null) {
+      const ruleCode = m[1];
+      const prefix = ruleCode.slice(0, 3);
+      for (const targetLine of [lineNum, lineNum + 1]) {
+        if (!ignores.has(targetLine)) ignores.set(targetLine, new Set());
+        ignores.get(targetLine).add(ruleCode);
+        ignores.get(targetLine).add(prefix);
+      }
+    }
+  });
+  return ignores;
+}
+
+// Strip comments while preserving exact line count and string literals (URLs stay safe).
+function stripCommentsPreservingLines(src) {
+  let out = "";
+  let i = 0;
+  let quote = null;
+  let escaped = false;
+
+  while (i < src.length) {
+    const ch = src[i];
+    const next = src[i + 1];
+
+    if (quote) {
+      out += ch;
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\" && quote !== "`") {
+        escaped = true;
+      } else if (ch === "\\" && quote === "`") {
+        escaped = true;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      i++;
+      continue;
+    }
+
+    if (ch === "'" || ch === '"' || ch === "`") {
+      quote = ch;
+      out += ch;
+      i++;
+      continue;
+    }
+
+    // JSX comment {/* ... */}
+    if (src.slice(i, i + 3) === "{/*") {
+      const end = src.indexOf("*/}", i + 3);
+      const stop = end === -1 ? src.length : end + 3;
+      const chunk = src.slice(i, stop);
+      out += chunk.replace(/[^\n]/g, " ");
+      i = stop;
+      continue;
+    }
+
+    // Block comment /* ... */
+    if (ch === "/" && next === "*") {
+      const end = src.indexOf("*/", i + 2);
+      const stop = end === -1 ? src.length : end + 2;
+      const chunk = src.slice(i, stop);
+      out += chunk.replace(/[^\n]/g, " ");
+      i = stop;
+      continue;
+    }
+
+    // Line comment // ...
+    if (ch === "/" && next === "/") {
+      const end = src.indexOf("\n", i + 2);
+      const stop = end === -1 ? src.length : end;
+      out += " ".repeat(stop - i);
+      i = stop;
+      continue;
+    }
+
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+function isAdminPath(relPath) {
+  const norm = relPath.replace(/\\/g, "/");
+  return (
+    /(^|\/)(\(admin\)|admin)(\/|$)/.test(norm) ||
+    norm.includes("components/admin/")
+  );
+}
+
+function isJsxFile(filePath) {
+  return filePath.endsWith(".tsx") || filePath.endsWith(".jsx");
+}
+
+function isScriptFile(filePath) {
+  const ext = path.extname(filePath);
+  return ext === ".tsx" || ext === ".jsx" || ext === ".ts" || ext === ".js";
+}
+
+function lineNumberAt(text, index) {
+  let line = 1;
+  for (let i = 0; i < index && i < text.length; i++) {
+    if (text[i] === "\n") line++;
+  }
+  return line;
+}
+
+function pushFinding(findings, ignores, finding) {
+  const canIgnore = finding.tier !== "floor";
+  if (canIgnore && ignores) {
+    const lineSet = ignores.get(finding.line);
+    const shortId = finding.id.slice(0, 3);
+    if (lineSet && (lineSet.has(finding.id) || lineSet.has(shortId))) {
+      return;
+    }
+  }
+  findings.push(finding);
+}
+
+function scanRegexPerLine(lines, regex, buildFinding, findings, ignores) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    regex.lastIndex = 0;
+    const match = regex.exec(line);
+    if (match) {
+      pushFinding(findings, ignores, buildFinding(i + 1, match));
+    }
+  }
+}
+
+function lintFile(filePath, rootDir, mode) {
+  const relPath = path.relative(rootDir, filePath).replace(/\\/g, "/") || path.basename(filePath);
+  const adminFile = isAdminPath(relPath);
+  if (mode === "site" && adminFile) return [];
+  if (mode === "dashboard" && !adminFile) return [];
+
+  const raw = readFileSync(filePath, "utf8");
+  const ignores = extractIgnores(raw);
+  const code = stripCommentsPreservingLines(raw);
+  const lines = code.split("\n");
+  const findings = [];
+  const jsx = isJsxFile(filePath);
+  const script = isScriptFile(filePath);
+
+  if (jsx) {
+    // F01: Unicode UI Emojis (exclude copyright/registered/trademark)
+    scanRegexPerLine(
+      lines,
+      /(?![\u00A9\u00AE\u2122])\p{Extended_Pictographic}/u,
+      (line, m) => ({
+        id: "F01-NO-UI-EMOJI",
+        tier: "floor",
+        file: relPath,
+        line,
+        message: `Unicode emoji '${m[0]}' in UI code; replace with @phosphor-icons/react.`,
+      }),
+      findings,
+      ignores
+    );
+
+    // F06: Multiple <h1> tags in one JSX file
+    const h1Matches = [...code.matchAll(/<h1(?=[\s>])/g)];
+    if (h1Matches.length > 1) {
+      pushFinding(findings, ignores, {
+        id: "F06-SINGLE-H1",
+        tier: "floor",
+        file: relPath,
+        line: lineNumberAt(code, h1Matches[1].index),
+        message: `Multiple <h1> tags (${h1Matches.length}) found in one file; keep strictly one <h1> per page.`,
+      });
+    }
+  }
+
+  if (script) {
+    // F02: Native browser alert/confirm/prompt
+    scanRegexPerLine(
+      lines,
+      /(?<![.\w$]|function\s)(?:window\.)?(?:alert|confirm|prompt)\s*\(/,
+      (line, m) => ({
+        id: "F02-NO-BROWSER-DIALOG",
+        tier: "floor",
+        file: relPath,
+        line,
+        message: `Browser native dialog '${m[0].trim()}' blocked; use Sonner toast or shadcn AlertDialog.`,
+      }),
+      findings,
+      ignores
+    );
+
+    // F03: Cliché AI icons
+    scanRegexPerLine(
+      lines,
+      /\b(?:Sparkles|Wand2|WandSparkles)\b/,
+      (line, m) => ({
+        id: "F03-NO-CLICHE-SPARKLES",
+        tier: "floor",
+        file: relPath,
+        line,
+        message: `Cliché AI icon '${m[0]}' detected; pick domain-specific Phosphor icons.`,
+      }),
+      findings,
+      ignores
+    );
+
+    // F04: Icon library drift (lucide-react)
+    scanRegexPerLine(
+      lines,
+      /(?:from\s+["']lucide-react["']|require\(["']lucide-react["']\))/,
+      (line) => ({
+        id: "F04-ICON-LIBRARY-DRIFT",
+        tier: "floor",
+        file: relPath,
+        line,
+        message: "Avoid lucide-react; standardize on @phosphor-icons/react.",
+      }),
+      findings,
+      ignores
+    );
+  }
+
+  // R01: Tracked uppercase eyebrow pills
+  scanRegexPerLine(
+    lines,
+    /(?=.*\buppercase\b)(?=.*\b(?:tracking-widest|tracking-\[0\.[1-3]\d*(?:em|rem)\])\b)(?=.*\brounded-full\b)/,
+    (line) => ({
+      id: "R01-EYEBROW-PILL",
+      tier: "reflex",
+      file: relPath,
+      line,
+      message: "Tracked uppercase rounded-full eyebrow pill detected; avoid cliché template chrome.",
+    }),
+    findings,
+    ignores
+  );
+
+  // R02: Purple/indigo to blue gradients
+  scanRegexPerLine(
+    lines,
+    /\bfrom-(?:indigo|purple|violet)-\d{2,3}\b[^"'`\n]*\bto-(?:blue|cyan|pink|purple)-\d{2,3}\b|linear-gradient\([^)]*#(8b5cf6|7c3aed|6d28d9)[^)]*#(3b82f6|2563eb)/i,
+    (line) => ({
+      id: "R02-PURPLE-BLUE-GRADIENT",
+      tier: "reflex",
+      file: relPath,
+      line,
+      message: "Default AI purple/indigo-to-blue gradient detected; pick an intentional DESIGN.md palette.",
+    }),
+    findings,
+    ignores
+  );
+
+  // R03: bg-clip-text gradient headline text
+  scanRegexPerLine(
+    lines,
+    /(?=.*\bbg-clip-text\b)(?=.*\btext-transparent\b)|background-clip:\s*text/i,
+    (line) => ({
+      id: "R03-GRADIENT-TEXT-HEADING",
+      tier: "reflex",
+      file: relPath,
+      line,
+      message: "Gradient-clipped transparent text detected; prefer crisp high-contrast ink.",
+    }),
+    findings,
+    ignores
+  );
+
+  if (jsx) {
+    // R04: Second-order decorative 01 / 02 / 03 steps
+    const has01 = /(?:>|\s|["'])01(?:<|\s|["'])/.test(code);
+    const has02 = /(?:>|\s|["'])02(?:<|\s|["'])/.test(code);
+    const has03 = /(?:>|\s|["'])03(?:<|\s|["'])/.test(code);
+    if (has01 && has02 && has03) {
+      const m = /(?:>|\s|["'])01(?:<|\s|["'])/.exec(code);
+      pushFinding(findings, ignores, {
+        id: "R04-SECOND-ORDER-SLOP",
+        tier: "reflex",
+        file: relPath,
+        line: m ? lineNumberAt(code, m.index) : 1,
+        message: "Decorative 01 / 02 / 03 numbering cluster detected (second-order AI slop).",
+      });
+    }
+
+    // R05: Generic AI copy tropes
+    scanRegexPerLine(
+      lines,
+      /\b(?:elevate your|seamless experience|supercharge your|revolutionize your|trusted by 10,000\+|all-in-one platform for modern teams)\b/i,
+      (line, m) => ({
+        id: "R05-GENERIC-AI-COPY",
+        tier: "reflex",
+        file: relPath,
+        line,
+        message: `Generic AI marketing copy '${m[0]}' detected; write specific product copy.`,
+      }),
+      findings,
+      ignores
+    );
+
+    // R06: RTL physical Tailwind directional classes
+    scanRegexPerLine(
+      lines,
+      /(?<![-\w])(?:(?:ml|mr|pl|pr|left|right|rounded-l|rounded-r|border-l|border-r)-(?:\d+|px|auto|full|\[\S+?\])|text-(?:left|right)(?![-\w]))/,
+      (line, m) => ({
+        id: "R06-RTL-PHYSICAL-CLASSES",
+        tier: "reflex",
+        file: relPath,
+        line,
+        message: `Physical directional class '${m[0]}' breaks RTL; use logical ms-/me-/ps-/pe-/start-/end-/text-start/text-end.`,
+      }),
+      findings,
+      ignores
+    );
+
+    // R07 & R08: Dashboard UX checks
+    const baseName = path.basename(relPath);
+    if (
+      adminFile &&
+      (baseName === "page.tsx" || baseName === "page.jsx") &&
+      !/\/(edit|new|settings|seo|login)\//.test(`/${relPath}`) &&
+      !relPath.endsWith("settings/page.tsx") &&
+      !relPath.endsWith("seo/page.tsx")
+    ) {
+      const hasForm = /<form(?=[\s>])/.test(code);
+      const usesModal = /\b(?:Dialog|DialogContent|Sheet|SheetContent)\b/.test(code);
+      if (hasForm && !usesModal) {
+        const m = /<form(?=[\s>])/.exec(code);
+        pushFinding(findings, ignores, {
+          id: "R07-DASHBOARD-INLINE-FORM",
+          tier: "reflex",
+          file: relPath,
+          line: m ? lineNumberAt(code, m.index) : 1,
+          message: "Inline <form> inside Admin page without Dialog/Sheet; move CRUD forms into Modal/Sheet.",
+        });
+      }
+    }
+
+    if (adminFile && !relPath.includes("components/ui/table")) {
+      const hasRawTable = /<table(?=[\s>])/.test(code);
+      const usesTanStack = /@tanstack\/react-table|\bDataTable\b|\buseReactTable\b/.test(code);
+      if (hasRawTable && !usesTanStack) {
+        const m = /<table(?=[\s>])/.exec(code);
+        pushFinding(findings, ignores, {
+          id: "R08-DASHBOARD-RAW-TABLE",
+          tier: "reflex",
+          file: relPath,
+          line: m ? lineNumberAt(code, m.index) : 1,
+          message: "Raw <table> in Admin route; use reusable TanStack DataTable + nuqs pagination.",
+        });
+      }
+    }
+
+    // R09: Inter-only font in root layout
+    if (/(?:^|\/)layout\.(?:tsx|jsx)$/.test(relPath) && !adminFile) {
+      const importsInter = /import\s*\{[^}]*\bInter\b[^}]*\}\s*from\s*["']next\/font\/google["']/.exec(code);
+      if (importsInter) {
+        const fontListMatch = /import\s*\{([^}]*)\}\s*from\s*["']next\/font\/google["']/.exec(code);
+        const importedFonts = (fontListMatch?.[1] || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (importedFonts.length === 1 && importedFonts[0] === "Inter") {
+          pushFinding(findings, ignores, {
+            id: "R09-UNTOUCHED-INTER-FONT",
+            tier: "reflex",
+            file: relPath,
+            line: lineNumberAt(code, importsInter.index),
+            message: "Inter imported as sole font in layout; pair Arabic + Display/Body fonts per DESIGN.md.",
+          });
+        }
+      }
+    }
+
+    // Finish P01: Raw <img> instead of next/image
+    scanRegexPerLine(
+      lines,
+      /<img(?=[\s>])/,
+      (line) => ({
+        id: "P01-RAW-IMG-TAG",
+        tier: "finish",
+        file: relPath,
+        line,
+        message: "Raw <img> element detected; prefer next/image for LCP & optimization.",
+      }),
+      findings,
+      ignores
+    );
+
+    // Finish P02: <img or <Image missing alt attribute (handles single and multiline JSX tags)
+    const imgTagRe = /<(?:img|Image)(?=[\s>])(?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^}]*\})*?>/g;
+    let imgMatch;
+    while ((imgMatch = imgTagRe.exec(code)) !== null) {
+      if (!/\balt\s*=/.test(imgMatch[0])) {
+        pushFinding(findings, ignores, {
+          id: "P02-MISSING-ALT",
+          tier: "finish",
+          file: relPath,
+          line: lineNumberAt(code, imgMatch.index),
+          message: "Image tag missing explicit alt attribute.",
+        });
+      }
+    }
+
+    // Finish P03: Bounce/pulse animation without reduced-motion guard
+    if (/\banimate-(?:bounce|pulse)\b/.test(code) && !/motion-reduce:/.test(code)) {
+      const m = /\banimate-(?:bounce|pulse)\b/.exec(code);
+      pushFinding(findings, ignores, {
+        id: "P03-MISSING-REDUCED-MOTION",
+        tier: "finish",
+        file: relPath,
+        line: m ? lineNumberAt(code, m.index) : 1,
+        message: "Animation class without motion-reduce: guard.",
+      });
+    }
+  }
+
+  return findings;
+}
+
+function findNextAppRoots(targetDir) {
+  const candidates = [path.join(targetDir, "app"), path.join(targetDir, "src", "app")];
+  return candidates.filter((dir) => existsSync(dir) && statSync(dir).isDirectory());
+}
+
+function checkProjectSeoEssentials(targetDir, mode) {
+  if (mode === "dashboard") return [];
+  const appRoots = findNextAppRoots(targetDir);
+  if (appRoots.length === 0) return [];
+
+  const findings = [];
+  for (const appRoot of appRoots) {
+    const rootLayoutCandidates = ["layout.tsx", "layout.jsx", "layout.ts", "layout.js"]
+      .map((f) => path.join(appRoot, f))
+      .filter((p) => existsSync(p));
+    if (rootLayoutCandidates.length === 0) continue;
+
+    const relRoot = path.relative(targetDir, appRoot).replace(/\\/g, "/") || "app";
+    const hasSitemap = ["sitemap.ts", "sitemap.tsx", "sitemap.js"].some((f) =>
+      existsSync(path.join(appRoot, f))
+    );
+    const hasRobots = ["robots.ts", "robots.tsx", "robots.js"].some((f) =>
+      existsSync(path.join(appRoot, f))
+    );
+
+    if (!hasSitemap) {
+      findings.push({
+        id: "F05-SEO-MISSING-ESSENTIALS",
+        tier: "floor",
+        file: `${relRoot}/sitemap.ts`,
+        line: 1,
+        message: "Missing dynamic sitemap.ts in Next.js App Router root.",
+      });
+    }
+    if (!hasRobots) {
+      findings.push({
+        id: "F05-SEO-MISSING-ESSENTIALS",
+        tier: "floor",
+        file: `${relRoot}/robots.ts`,
+        line: 1,
+        message: "Missing robots.ts in Next.js App Router root.",
+      });
+    }
+
+    const layoutPath = rootLayoutCandidates[0];
+    const layoutText = stripCommentsPreservingLines(readFileSync(layoutPath, "utf8"));
+    const hasMetadata = /\bexport\s+(?:const\s+metadata|async\s+function\s+generateMetadata|function\s+generateMetadata)\b/.test(
+      layoutText
+    );
+    if (!hasMetadata) {
+      findings.push({
+        id: "F05-SEO-MISSING-ESSENTIALS",
+        tier: "floor",
+        file: path.relative(targetDir, layoutPath).replace(/\\/g, "/"),
+        line: 1,
+        message: "Root layout lacks exported metadata or generateMetadata().",
+      });
+    }
+  }
+  return findings;
+}
+
+export function runLint(targetDir, options = {}) {
+  const absTarget = path.resolve(targetDir);
+  const mode = options.mode || "all";
+  const files = walkFiles(absTarget);
+  const findings = [];
+
+  for (const file of files) {
+    findings.push(...lintFile(file, absTarget, mode));
+  }
+  if (existsSync(absTarget) && statSync(absTarget).isDirectory()) {
+    findings.push(...checkProjectSeoEssentials(absTarget, mode));
+  }
+
+  const counts = {
+    floor: findings.filter((f) => f.tier === "floor").length,
+    reflex: findings.filter((f) => f.tier === "reflex").length,
+    finish: findings.filter((f) => f.tier === "finish").length,
+  };
+
+  let exitCode = 0;
+  if (counts.floor > 0) exitCode = 2;
+  else if (options.strict && counts.reflex > 0) exitCode = 1;
+
+  return { target: absTarget, filesScanned: files.length, counts, findings, exitCode };
+}
+
+function formatTextReport(result) {
+  const lines = [
+    `MoBrain Lint Report — ${result.target}`,
+    `Files scanned: ${result.filesScanned} | Floor: ${result.counts.floor} | Reflex: ${result.counts.reflex} | Finish: ${result.counts.finish}`,
+    "",
+  ];
+  if (result.findings.length === 0) {
+    lines.push("PASS — Zero MoBrain findings.");
+    return lines.join("\n");
+  }
+  for (const f of result.findings) {
+    lines.push(`[${f.tier.toUpperCase()}] ${f.id} — ${f.file}:${f.line} — ${f.message}`);
+  }
+  return lines.join("\n");
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const opts = parseArgs(process.argv.slice(2));
+  const result = runLint(opts.target, opts);
+  if (opts.json) {
+    process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  } else {
+    process.stdout.write(formatTextReport(result) + "\n");
+  }
+  process.exit(result.exitCode);
+}

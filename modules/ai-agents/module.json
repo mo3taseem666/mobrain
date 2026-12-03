@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-ai-agents",
+    "displayName": "MoBrain AI Agents",
+    "description": "LLM application patterns, structured outputs, tool calling, evals, RAG pipelines, and multi-agent workflows.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

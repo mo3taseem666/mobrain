@@ -1,0 +1,37 @@
+# Lifecycle Hooks & Approved Stack Gate
+
+MoBrain uses Antigravity lifecycle hooks (`core/hooks/hooks.json`) so engineering discipline stays active automatically across turns.
+
+---
+
+## 1. `SessionStart` Hook (`session-start.mjs`)
+
+Runs once when a new agent session begins, injecting a lightweight `systemMessage` step reminding the agent that MoBrain Core is active, to cite applied skills briefly, pass `worker.md` to subagents, research unlisted dependencies, and run `mobrain lint` before finishing website work.
+
+---
+
+## 2. `PreToolUse` Research-Before-Install Gate (`research-install-gate.mjs`)
+
+Intercepts `run_command` tool calls before execution whenever a package installation command is detected (`npm i|install|add`, `pnpm add`, `yarn add`, `bun add|install` with explicit package targets).
+
+### Smart Gate Behavior
+
+| Scenario | Hook Decision | Explanation |
+| :--- | :--- | :--- |
+| Bare `pnpm install`, `npm ci`, `npm install --frozen-lockfile` | **`allow`** | Restoring existing `package.json` lockfiles never blocks. |
+| All requested packages exist in `config/approved-stack.json` (`approved`) | **`allow`** | Pre-vetted MoBrain stack passes seamlessly. |
+| Any package is listed under `discouraged` (e.g., `moment`, `sweetalert2`, `lucide-react`, `next-auth`, `axios`) | **`deny`** | Explains why the package is discouraged and names the approved MoBrain alternative. |
+| Any package is unlisted in `approved-stack.json` | **`deny`** | Instructs the agent to run `mo-research-pkg` first (check latest release, bundle footprint, Next.js/React 19 compatibility, compare 2–3 alternatives) before re-running with `MOBRAIN_RESEARCHED=1`. |
+| Command is prefixed with `MOBRAIN_RESEARCHED=1` | **`allow`** | Unlocks installation once research comparison has been completed. |
+
+---
+
+## 3. Customizing `config/approved-stack.json`
+
+Edit `config/approved-stack.json` to add new pre-vetted packages (exact names or trailing `*` scope wildcards like `@radix-ui/*`) or expand `discouraged` entries with reasons and preferred replacements. Always run:
+
+```bash
+npm run validate && npm test && npm run sync:all
+```
+
+so the bundled copy inside `~/.gemini/config/plugins/mobrain-core/hooks/approved-stack.json` stays current.

@@ -1,0 +1,40 @@
+name: MoBrain CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Validate MoBrain manifests, budgets, and links
+        run: npm run validate
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Run CLI doctor
+        run: node bin/mobrain.mjs doctor
+
+      - name: Ensure portable exports match source modules
+        run: |
+          npm run sync:dist
+          git diff --exit-code dist/ .claude-plugin/
+
+      - name: Verify npm package dry-run
+        run: npm pack --dry-run

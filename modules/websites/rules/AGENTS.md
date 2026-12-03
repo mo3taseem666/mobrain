@@ -1,0 +1,25 @@
+# MoBrain Websites Rules
+
+Whenever building, editing, or auditing a Next.js website, marketing site, or Admin/CMS Dashboard, enforce these non-negotiable standards.
+
+## Hard Floors (Never Ship Violations)
+
+1. **Zero UI Emojis**: Never place Unicode emojis in JSX, buttons, cards, badges, headings, or nav links. Use `@phosphor-icons/react` exclusively.
+2. **Phosphor Icons Only**: Never import `lucide-react`, mix icon libraries, or use cliché AI icons (`Sparkles`, `Wand2`, `WandSparkles`).
+3. **No Browser Native Dialogs**: Never use `window.alert`, `window.confirm`, or `window.prompt`. Use `Sonner` toasts and `shadcn/ui` `AlertDialog`.
+4. **Multi-Page By Default**: Unless the user explicitly asks for a single-page landing page, build real multi-page routes (`/` + subpages) with real content—never cram a whole website onto one scrolling page.
+5. **Bespoke Anti-AI-Slop Design**: Reject both First-Order slop (Inter-only, purple-blue gradients, centered 3-card hero, eyebrow pills, `bg-clip-text`) and Second-Order AI escapes (cream+terracotta, near-black+acid-green, `01/02/03` decorative numbers, one-colored-word headlines). Lock direction in `DESIGN.md` before coding.
+6. **AR/EN & RTL-First Logical CSS**: Always use Tailwind logical properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`) and pair Arabic/English fonts cleanly.
+7. **Next.js Recommended Defaults**: Use `create-next-app@latest --yes` defaults (TS, App Router, Tailwind v4, ESLint, bundled `AGENTS.md` docs) and separate `(site)` and `(admin)` route groups.
+8. **Dashboard & CMS UX Laws**: Dedicated sidebar routes (no full pages inside tabs); standard CRUD in `Dialog`/`Sheet` (heavy rich-text editors in Wide Sheet or sub-route only); TanStack Table + `nuqs` URL pagination; direct Phosphor row actions (`<=3`) or `DropdownMenu` (`>3`).
+9. **Full Technical SEO & GSC**: Ship `metadataBase`, `generateMetadata`, canonicals, `hreflang`, dynamic `sitemap.ts`, `robots.ts`, XSS-safe JSON-LD, and `/admin/seo` (GSC verification, GA4/GTM/Pixel, SERP preview, 301 redirects).
+
+## Skill Routing
+
+- Bootstrapping a new web app -> read `mo-web-init`
+- Public site layout, typography, colors, RTL, hero -> read `mo-web-design`
+- Page routes, information architecture, Navbar/Menus -> read `mo-web-ia-nav`
+- Admin Dashboard, CRUD modals, DataTable, alerts -> read `mo-web-dashboard`
+- SEO, GSC verification, SERP editor, Redirects -> read `mo-web-seo`
+- Final lint, browser check, cold-eyes review -> read `mo-web-audit`
+- Saving a new reference site -> read `mo-taste-add`

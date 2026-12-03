@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-backend-apis",
+    "displayName": "MoBrain Backend & APIs",
+    "description": "API design, database modeling, authentication, rate limiting, caching, and background jobs.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

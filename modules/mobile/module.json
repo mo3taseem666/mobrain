@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-mobile",
+    "displayName": "MoBrain Mobile",
+    "description": "React Native / Expo and Flutter mobile engineering, RTL-first layouts, offline sync, and store readiness.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

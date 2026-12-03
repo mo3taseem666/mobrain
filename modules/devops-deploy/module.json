@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-devops-deploy",
+    "displayName": "MoBrain DevOps & Deploy",
+    "description": "Dockerfiles, multi-stage builds, CI/CD pipelines, VPS hardening, reverse proxies, and observability.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

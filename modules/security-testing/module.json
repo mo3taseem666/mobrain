@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-security-testing",
+    "displayName": "MoBrain Security & Testing",
+    "description": "OWASP security hardening, TDD workflows, Playwright E2E, and Core Web Vitals / load performance.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

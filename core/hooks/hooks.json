@@ -1,0 +1,25 @@
+{
+  "mobrain-session-router": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./hooks/session-start.mjs",
+        "timeout": 5
+      }
+    ]
+  },
+  "mobrain-research-install-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/research-install-gate.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

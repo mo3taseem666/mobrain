@@ -1,0 +1,245 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+function runNode(relScript, args = [], stdinJson = null) {
+  const scriptPath = path.isAbsolute(relScript) ? relScript : path.join(REPO_ROOT, relScript);
+  return spawnSync(process.execPath, [scriptPath, ...args], {
+    cwd: REPO_ROOT,
+    input: stdinJson === null ? undefined : typeof stdinJson === "string" ? stdinJson : JSON.stringify(stdinJson),
+    encoding: "utf8",
+  });
+}
+
+test("1. validate.mjs passes on entire MoBrain repository", () => {
+  const res = runNode("scripts/validate.mjs");
+  assert.equal(res.status, 0, `validate failed:\n${res.stdout}\n${res.stderr}`);
+  assert.match(res.stdout, /MoBrain Validation PASSED/);
+});
+
+test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on bad-ai-slop-site", () => {
+  const fixture = path.join(REPO_ROOT, "tests/fixtures/bad-ai-slop-site");
+  const res = runNode("scripts/mobrain-lint.mjs", [fixture, "--json"]);
+  assert.equal(res.status, 2, `Expected exit 2 for Floor violations, got ${res.status}`);
+
+  const report = JSON.parse(res.stdout);
+  const foundIds = new Set(report.findings.map((f) => f.id));
+
+  for (const expectedId of [
+    "F01-NO-UI-EMOJI",
+    "F02-NO-BROWSER-DIALOG",
+    "F03-NO-CLICHE-SPARKLES",
+    "F04-ICON-LIBRARY-DRIFT",
+    "F05-SEO-MISSING-ESSENTIALS",
+    "F06-SINGLE-H1",
+    "R01-EYEBROW-PILL",
+    "R02-PURPLE-BLUE-GRADIENT",
+    "R03-GRADIENT-TEXT-HEADING",
+    "R04-SECOND-ORDER-SLOP",
+    "R05-GENERIC-AI-COPY",
+    "R06-RTL-PHYSICAL-CLASSES",
+    "R07-DASHBOARD-INLINE-FORM",
+    "R08-DASHBOARD-RAW-TABLE",
+    "R09-UNTOUCHED-INTER-FONT",
+    "P01-RAW-IMG-TAG",
+    "P02-MISSING-ALT",
+    "P03-MISSING-REDUCED-MOTION",
+  ]) {
+    assert.ok(foundIds.has(expectedId), `Missing expected finding ${expectedId}. Found: ${[...foundIds].join(", ")}`);
+  }
+});
+
+test("3. mobrain-lint --strict passes cleanly with zero findings on clean-mobrain-site", () => {
+  const fixture = path.join(REPO_ROOT, "tests/fixtures/clean-mobrain-site");
+  const res = runNode("scripts/mobrain-lint.mjs", [fixture, "--strict", "--json"]);
+  assert.equal(res.status, 0, `Expected exit 0, got ${res.status}:\n${res.stdout}`);
+
+  const report = JSON.parse(res.stdout);
+  assert.equal(report.counts.floor, 0);
+  assert.equal(report.counts.reflex, 0);
+  assert.equal(report.counts.finish, 0);
+});
+
+test("4. mobrain-ignore suppresses Reflex rules but CANNOT suppress Floor rules", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-ignore-test-"));
+  try {
+    const file = path.join(tmpDir, "Sample.tsx");
+    writeFileSync(
+      file,
+      `export function Sample() {
+  // mobrain-ignore: R01 intentionally styled pill for legacy badge
+  const pill = <span className="uppercase tracking-widest rounded-full">Tag</span>;
+  // mobrain-ignore: F01 try to suppress emoji
+  return <div>{pill}<button>🚀 Go</button></div>;
+}
+`
+    );
+
+    const res = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(res.status, 2);
+    const report = JSON.parse(res.stdout);
+    const ids = report.findings.map((f) => f.id);
+    assert.ok(!ids.includes("R01-EYEBROW-PILL"), "R01 should be suppressed by mobrain-ignore");
+    assert.ok(ids.includes("F01-NO-UI-EMOJI"), "F01 Floor rule must NOT be suppressed by mobrain-ignore");
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("5. research-install-gate.mjs enforces approved, discouraged, unlisted, and researched commands", () => {
+  const hook = "core/hooks/scripts/research-install-gate.mjs";
+  const cases = [
+    { cmd: "pnpm add @phosphor-icons/react zod nuqs", expected: "allow" },
+    { cmd: "pnpm install --frozen-lockfile", expected: "allow" },
+    { cmd: "ls -la", expected: "allow" },
+    { cmd: "pnpm add some-random-unlisted-pkg", expected: "deny", mustMatch: /mo-research-pkg.*MOBRAIN_RESEARCHED=1/ },
+    { cmd: "npm install moment", expected: "deny", mustMatch: /Discouraged.*Intl\.DateTimeFormat|date-fns/ },
+    { cmd: "MOBRAIN_RESEARCHED=1 pnpm add some-random-unlisted-pkg", expected: "allow" },
+  ];
+
+  for (const tc of cases) {
+    const res = runNode(hook, [], { toolCall: { name: "run_command", args: { CommandLine: tc.cmd } } });
+    assert.equal(res.status, 0, `Hook crashed for '${tc.cmd}': ${res.stderr}`);
+    const out = JSON.parse(res.stdout);
+    assert.equal(out.decision, tc.expected, `Command '${tc.cmd}' expected ${tc.expected}, got ${res.stdout}`);
+    if (tc.mustMatch) {
+      assert.match(out.reason, tc.mustMatch);
+    }
+  }
+});
+
+test("6. session-start.mjs emits valid Antigravity SessionStart injectSteps contract", () => {
+  const res = runNode("core/hooks/scripts/session-start.mjs", [], { conversationId: "test-123" });
+  assert.equal(res.status, 0);
+  const out = JSON.parse(res.stdout);
+  assert.ok(Array.isArray(out.injectSteps));
+  assert.ok(typeof out.injectSteps[0]?.systemMessage?.systemMessage === "string");
+  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("MoBrain Core"));
+});
+
+test("7. sync.mjs cleanly generates antigravity, project, and portable targets", () => {
+  const tmpRoot = mkdtempSync(path.join(os.tmpdir(), "mobrain-sync-test-"));
+  try {
+    // 7a: Antigravity target
+    const agyDest = path.join(tmpRoot, "agy-plugins");
+    const agyRes = runNode("scripts/sync.mjs", ["--target", "antigravity", "--dest", agyDest]);
+    assert.equal(agyRes.status, 0, agyRes.stderr);
+
+    const corePluginDir = path.join(agyDest, "mobrain-core");
+    const webPluginDir = path.join(agyDest, "mobrain-websites");
+    assert.ok(existsSync(path.join(corePluginDir, "plugin.json")));
+    assert.ok(existsSync(path.join(corePluginDir, "hooks.json")), "hooks.json must live at plugin root");
+    assert.ok(existsSync(path.join(corePluginDir, "hooks", "research-install-gate.mjs")));
+    assert.ok(existsSync(path.join(corePluginDir, "hooks", "approved-stack.json")));
+    assert.ok(existsSync(path.join(corePluginDir, "rules", "AGENTS.md")));
+    assert.ok(existsSync(path.join(corePluginDir, "agents", "mobrain-reviewer.md")));
+    assert.ok(existsSync(path.join(corePluginDir, "scripts", "mobrain-lint.mjs")));
+    assert.ok(existsSync(path.join(webPluginDir, "plugin.json")));
+    assert.ok(existsSync(path.join(webPluginDir, "skills", "mo-web-init", "SKILL.md")));
+
+    const coreManifest = JSON.parse(readFileSync(path.join(corePluginDir, "plugin.json"), "utf8"));
+    assert.equal(coreManifest.name, "mobrain-core");
+    assert.equal(coreManifest.status, undefined, "Disallowed field 'status' must be stripped");
+
+    // Verify synced hook runs self-contained from plugin directory
+    const syncedHookRes = runNode(
+      path.join(corePluginDir, "hooks", "research-install-gate.mjs"),
+      [],
+      { toolCall: { name: "run_command", args: { CommandLine: "pnpm add unlisted-lib-xyz" } } }
+    );
+    assert.equal(JSON.parse(syncedHookRes.stdout).decision, "deny");
+
+    // 7b: Project target preserves existing AGENTS.md content
+    const projDest = path.join(tmpRoot, "sample-next-app");
+    mkdirSyncSafe(projDest);
+    writeFileSync(path.join(projDest, "AGENTS.md"), "# Next.js Official Docs Pointer\nKeep this intact.\n");
+    const projRes = runNode("scripts/sync.mjs", ["--target", "project", "--dest", projDest]);
+    assert.equal(projRes.status, 0, projRes.stderr);
+
+    const updatedAgents = readFileSync(path.join(projDest, "AGENTS.md"), "utf8");
+    assert.ok(updatedAgents.includes("# Next.js Official Docs Pointer"));
+    assert.ok(updatedAgents.includes("<!-- MOBRAIN:START -->"));
+    assert.ok(existsSync(path.join(projDest, ".agents", "skills", "mo-web-seo", "SKILL.md")));
+    assert.ok(existsSync(path.join(projDest, ".agents", "scripts", "mobrain-lint.mjs")));
+
+    // 7c: Portable target
+    const portDest = path.join(tmpRoot, "portable-out", "dist");
+    const portRes = runNode("scripts/sync.mjs", ["--target", "portable", "--dest", portDest]);
+    assert.equal(portRes.status, 0, portRes.stderr);
+    assert.ok(existsSync(path.join(portDest, "skills", "mo-brain", "SKILL.md")));
+    assert.ok(existsSync(path.join(portDest, "skills", "mo-web-dashboard", "SKILL.md")));
+    assert.ok(existsSync(path.join(portDest, "claude-plugin", ".claude-plugin", "plugin.json")));
+    assert.ok(existsSync(path.join(tmpRoot, "portable-out", ".claude-plugin", "marketplace.json")));
+  } finally {
+    rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+import { mkdirSync as mkdirSyncSafe, readdirSync, statSync } from "node:fs";
+
+test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and lint", () => {
+  const cli = "bin/mobrain.mjs";
+
+  const ver = runNode(cli, ["--version"]);
+  assert.equal(ver.status, 0);
+  assert.match(ver.stdout.trim(), /^\d+\.\d+\.\d+$/);
+
+  const help = runNode(cli, ["--help"]);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /Commands:/);
+
+  const val = runNode(cli, ["validate"]);
+  assert.equal(val.status, 0);
+  assert.match(val.stdout, /MoBrain Validation PASSED/);
+
+  const doc = runNode(cli, ["doctor", "--json"]);
+  assert.equal(doc.status, 0);
+  const report = JSON.parse(doc.stdout);
+  assert.ok(report.activeModules.includes("core"));
+  assert.ok(report.activeModules.includes("websites"));
+  assert.equal(report.validation.valid, true);
+
+  const cleanLint = runNode(cli, ["lint", path.join(REPO_ROOT, "tests/fixtures/clean-mobrain-site"), "--strict"]);
+  assert.equal(cleanLint.status, 0);
+});
+
+test("9. portability check ensures zero hardcoded /home/ paths in source files", () => {
+  const roots = [
+    "bin",
+    "config",
+    "core",
+    "modules",
+    "scripts",
+    "docs",
+    "mobrain.config.json",
+    "package.json",
+    "README.md",
+  ];
+  const hits = [];
+
+  function scanPath(target) {
+    const full = path.join(REPO_ROOT, target);
+    if (!existsSync(full)) return;
+    const st = statSync(full);
+    if (st.isDirectory()) {
+      for (const entry of readdirSync(full)) {
+        scanPath(path.join(target, entry));
+      }
+    } else if (st.isFile()) {
+      const content = readFileSync(full, "utf8");
+      if (/\/home\/[A-Za-z0-9_.-]+/.test(content)) {
+        hits.push(target);
+      }
+    }
+  }
+
+  for (const r of roots) scanPath(r);
+  assert.deepEqual(hits, [], `Found hardcoded /home/ path(s) in: ${hits.join(", ")}`);
+});
