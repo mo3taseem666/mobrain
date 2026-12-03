@@ -17,6 +17,7 @@ MoBrain is active. Follow these non-negotiable standards across every project.
 | User says "never do X again", "always do Y", or gives a new preference | `mo-learn` |
 | Bootstrapping a new Next.js website + CMS/Dashboard | `mo-web-init` |
 | Designing or styling public website pages | `mo-web-design` |
+| Motion, Lenis smooth scroll, splash, hero visual choreography | `mo-web-motion` |
 | Planning website routes, multi-page IA, or Navbar/Menus | `mo-web-ia-nav` |
 | Building Dashboard/Admin tables, forms, modals, pagination, toasts | `mo-web-dashboard` |
 | Implementing Next.js SEO, GSC verification, SERP preview, or redirects | `mo-web-seo` |

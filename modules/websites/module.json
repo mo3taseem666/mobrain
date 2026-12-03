@@ -5,7 +5,7 @@
     "name": "mobrain-websites",
     "displayName": "MoBrain Websites",
     "description": "Opinionated Next.js full-stack website & CMS/Dashboard craftsmanship: anti-AI-slop design, AR/EN RTL-first, Phosphor icons, multi-page IA & bespoke navbars, modal/table dashboard UX, and Technical SEO + GSC.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [

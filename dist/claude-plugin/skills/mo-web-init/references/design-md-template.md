@@ -45,7 +45,7 @@ Write both files at the project root before building UI so every agent turn and 
 # Design System — <Project Name>
 
 ## 1. Visual Direction
-- **School**: <Clean Editorial | Precision SaaS | Warm Minimal | Bold Interactive | Custom>
+- **School**: <Clean Editorial | Precision SaaS | Warm Minimal | Bold Interactive | Swiss Architectural | Custom>
 - **Core Idea**: <One concept derived from the product itself, not generic SaaS>
 - **Navbar Archetype**: <e.g., Editorial Split Bar with Full-Width Drawer>
 
@@ -69,4 +69,11 @@ Write both files at the project root before building UI so every agent turn and 
 ## 5. Icons & Media Rules
 - **Icons**: `@phosphor-icons/react` ONLY (`regular` default, `duotone` for emphasis, `bold` for active nav). ZERO Unicode emojis in UI.
 - **Imagery**: Real product screenshots or verified photography only; zero gradient blobs or empty decorative card grids.
+
+## 6. Motion, Scroll & Splash Profile (`mo-web-motion`)
+- **Primary Motion Engine**: `<gsap + @gsap/react | motion/react | CSS-only>`
+- **Smooth Scroll**: `lenis` mounted on `(site)/` ONLY (`html { scroll-behavior: auto; }`, disabled on `/admin` and under `prefers-reduced-motion`)
+- **Opening / Splash Mode**: `<Zero-Veil Instant LCP | Session-Gated Shutter <= 1.4s>`
+- **Hero Visual Choreography**: `<e.g., Spring mouse parallax + scroll zoom / Watermark scrub / Ambient low-power WebGL>`
+- **Performance Budget**: `LCP < 1.5s`, `CLS < 0.05`, `60fps` GPU compositor properties (`transform`, `opacity`, `clip-path` only)
 ```

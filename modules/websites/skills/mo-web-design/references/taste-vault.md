@@ -6,6 +6,21 @@ Use `/mo-taste-add <url>` to analyze any new site you love and append its DNA he
 
 ---
 
+## Owner's Signature Benchmarks (Live-Verified Craft)
+
+### 0A. `moataseem.com` — *Swiss Architectural Editorial & Zero-Veil Speed*
+- **Hero DNA**: Zero blocking splash screen (instant LCP); 4-column hairline architectural grid (`25%` stripes); monumental `clamp(3.9rem, 9.4vw, 10rem)` stacked headline combining solid & hollow `-webkit-text-stroke` display lines; scrubbed horizontal watermark parallax; crisp `1.2s` GSAP `.hero-rule` draw.
+- **Navbar DNA**: Fixed `72px` `1fr auto 1fr` grid with numbered `01–05` links, Paper/Ink theme switch, live Signal Color Picker (`clip-path` wipe), and full-viewport `clip-path` mobile curtain pausing Lenis cleanly.
+- **Craft Lesson**: Dramatic full-bleed color-band polarity shifts (`#f1eee6` paper -> `#11110f` carbon -> `--signal` cobalt `#2349ff` -> `#e3ded2` deep paper), adaptive `mix-blend-mode: hue` project art tinting, zero rounded corners (`--radius: 0`), and a zero-rerender floating progress HUD (`--project-progress` SVG ring) solve long-list navigation without generic card grids.
+- **Watch Out For**: Keep any header utility popovers clamped inside `390px` viewports and mutually dismissed when opening the mobile menu.
+
+### 0B. `p-perfect.moataseem.com` — *Cinematic Obsidian Studio & Multi-Layer Motion Craft*
+- **Hero DNA**: Interactive low-power WebGL1 GLSL fluid aurora shader (pointer wake ripples + click shockwaves + `IntersectionObserver` offscreen pause + `24/30fps` cap) + inline SVG film grain + 3-layer spring-tilting & scroll-zooming centerpiece crystal (`/hero-diamond-clean.png` with mouse `useSpring`, `mix-blend-overlay` sheen, and ambient GPU halo).
+- **Motion & Scroll DNA**: `10`-column vertical shutter curtain splash, silk-damped Lenis (`duration: 1.5, lerp: 0.07`), physics `MagneticButton`s, `mix-blend-difference` custom pointer cursor (desktop `pointer: fine` only), sticky dual-column FAQ accordions, and a pinned `800vh` horizontal 6-phase card showcase.
+- **Craft Lesson**: Layering subtle physical motion (shader wake + spring hero object + masked line reveals + magnetic CTAs) creates unmistakable studio craft—as long as splash duration stays capped/session-gated (`1.1–1.5s`) and pinned track fade-outs finish cleanly before finale zooms begin.
+
+---
+
 ## Curated Benchmarks
 
 ### 1. Stripe (`stripe.com`) — *Clean Editorial & Studio Craft*

@@ -6,19 +6,25 @@ Execute these checks on the live running application (`375px`, `768px`, `1280px`
 
 ## 1. Layout & Anti-Slop Visual Check (Public Site)
 - [ ] **Zero Horizontal Overflow**: `document.documentElement.scrollWidth <= window.innerWidth` at every viewport width.
+- [ ] **Text-Clipping Integrity**: Inspect `range.getClientRects()` across visible `h1, h2, h3, p, a, button, li` at `1920`, `1440`, `768`, and `390` (plus RTL) to confirm zero clipped lines or off-screen text.
 - [ ] **Hero Silhouette Test**: At `1440x900`, the Hero + Navbar immediately identify the product's domain rather than looking like a centered 3-card template.
 - [ ] **Typography Loaded**: `document.fonts.status === "loaded"` and computed `font-family` matches `DESIGN.md` (both Arabic and Latin faces!).
 - [ ] **No Visual AI Tells**: No eyebrow pills, no gradient text headings, no `01/02/03` decorative stamps, no emojis, no gray placeholder boxes.
 - [ ] **Image Integrity**: Every `<img>` has `naturalWidth > 0`, valid `alt` text, and sharp aspect ratio without distortion.
 
-## 2. Navbar & Multi-Page Flow Check
+## 2. Motion, Lenis Scroll & Splash Check
+- [ ] **LCP & Splash Hygiene**: If a splash curtain exists, total intro completes `<= 1.6s`, sets `sessionStorage` so repeat visits skip, and never permanently hides SSR hero content.
+- [ ] **Reduced Motion Emulation**: With `prefers-reduced-motion: reduce`, splash bypasses immediately, Lenis disables smoothly, and reveals render cleanly without hidden text.
+- [ ] **60fps Scroll & Handoffs**: Scroll entire page including pinned horizontal sections—zero scroll stutter, zero overlapping transition text, and WebGL canvases pause offscreen.
+
+## 3. Navbar & Multi-Page Flow Check
 - [ ] Click every top-level Navbar link and dropdown item -> verifies real routes load with HTTP 200 and distinct content.
 - [ ] Resize to `768px` and `1024px` -> top-level nav links stay single-row without awkward 2-line wrapping.
-- [ ] On `375px`: open mobile menu drawer -> verify body scroll locks -> press `Escape` -> drawer closes and focus returns to trigger -> reopen and click a route link -> drawer auto-closes on navigation.
+- [ ] On `375px–390px`: open any utility popover -> confirm it stays within viewport bounds; open mobile menu drawer -> confirms utility popover auto-closes, Lenis pauses, body scroll locks -> press `Escape` -> drawer closes and focus returns -> reopen and click route -> auto-closes on navigation.
 - [ ] In RTL (`dir="rtl"`): verify menu alignment, drawer direction, and flipped `rtl:rotate-180` arrows.
 
-## 3. Admin Dashboard UX Check (`/admin`)
-- [ ] **Sidebar Routes**: Every section (`/admin/posts`, `/admin/users`, `/admin/seo`, `/admin/seo/redirects`, `/admin/settings`) opens its own dedicated route.
+## 4. Admin Dashboard UX Check (`/admin`)
+- [ ] **Sidebar Routes**: Every section (`/admin/posts`, `/admin/users`, `/admin/seo`, `/admin/seo/redirects`, `/admin/settings`) opens its own dedicated route (zero Lenis inertia on `/admin`).
 - [ ] **DataTable & Pagination**: Search `?q=`, change page size (`10 -> 20`), click Next Page -> URL updates via `nuqs` and rows update cleanly.
 - [ ] **Row Actions & Modals**:
   - Click `View` -> read-only Sheet/Dialog renders full details.
@@ -26,5 +32,5 @@ Execute these checks on the live running application (`375px`, `768px`, `1280px`
   - Click `Delete` -> `AlertDialog` opens naming the record (never browser `confirm()`).
 - [ ] **SEO Panel (`/admin/seo`)**: Saving a GSC verification code updates `<meta name="google-site-verification">` on the public site; SERP Preview updates live as title/description change.
 
-## 4. Console & Network Cleanliness
+## 5. Console & Network Cleanliness
 - [ ] Zero uncaught JavaScript errors, hydration mismatch warnings, or failed `4xx/5xx` API requests in DevTools Console/Network.

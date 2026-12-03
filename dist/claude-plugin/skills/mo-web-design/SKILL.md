@@ -28,7 +28,7 @@ Read [ai-slop-catalog.md](./references/ai-slop-catalog.md) for the complete Firs
 - **No Second-Order Escapes**: Unprompted cream+terracotta ("Claude look"), near-black+acid-green, fake `01 / 02 / 03` card badges, coloring one word in the headline, or fake macOS window dots.
 
 ### 3. FINISH Craft & Workflow
-1. **Commit `DESIGN.md` First**: Pick one direction from [design-directions.md](./references/design-directions.md) + [taste-vault.md](./references/taste-vault.md) (or derive a Dynamic per-client direction) before coding sections.
-2. **Hero-First Cold Review**: Build and render the Hero + Navbar *alone* first. Check silhouette, proportion, typography scale, and real imagery before generating the rest of the page.
-3. **Vary Section Cadence**: Never repeat the same 3-column card grid across adjacent sections. Alternate between editorial splits, interactive product frames, dense spec tables, and asymmetric proof bands.
-4. **AR/EN RTL-First Execution**: Follow [arabic-rtl-typography.md](./references/arabic-rtl-typography.md) strictly—always use Tailwind logical properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`) and curated AR+EN font pairings.
+1. **Commit `DESIGN.md` First**: Pick one direction from [design-directions.md](./references/design-directions.md) + [taste-vault.md](./references/taste-vault.md) (including *Swiss Architectural Editorial* or Dynamic per-client) and lock its Motion Profile before coding sections.
+2. **Hero-First Cold Review**: Build and render the Hero + Navbar *alone* first. Check silhouette, proportion, typography scale, real imagery, and Hero motion choreography (`mo-web-motion`) before generating the rest of the page.
+3. **Motion, Lenis & Section Cadence**: Pair public pages with `mo-web-motion` (Lenis smooth scroll on `(site)/`, zero-veil vs. session-gated shutter splash, mouse-spring parallax on hero visuals, GPU-only `clip-path` reveals, and full-bleed color-band polarity shifts)—never repeat identical 3-column card grids down the page.
+4. **AR/EN RTL-First Execution**: Follow [arabic-rtl-typography.md](./references/arabic-rtl-typography.md) strictly—always use Tailwind logical properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`), curated AR+EN font pairings, and `paint-order: stroke fill` for outlined Arabic headings.

@@ -72,3 +72,20 @@ Never use physical left/right utilities in TSX/JSX. Always use logical equivalen
   - **NEVER apply negative `letter-spacing` (`tracking-tight`) to Arabic text**—it breaks cursive glyph connections! Keep `tracking-normal` (`0`) for Arabic and apply tight tracking only on `ltr:` (`ltr:tracking-tight`).
   - Give Arabic body text slightly taller line height (`leading-relaxed` / `1.65–1.8`) so diacritics and ascenders breathe cleanly.
 - **Numbers & Codes**: Use `dir="ltr"` with `tabular-nums` on phone numbers, prices, API keys, slugs, and Google Analytics / GSC IDs inside RTL layouts so digits never reverse awkwardly.
+
+---
+
+## 4. Advanced Arabic Display, Outline & Motion Craft
+
+- **Global Arabic Typographic Reset**: On Arabic containers (`.arabic-site` or `[dir="rtl"]`), enforce `letter-spacing: 0; text-transform: none;` so connected letters never break or clip.
+- **Outlined Arabic Display Headlines (`paint-order`)**: Standard `-webkit-text-stroke` with `color: transparent` causes ugly overlapping glyph joints on cursive Arabic characters. Fix it cleanly with:
+  ```css
+  [dir="rtl"] .display-outline {
+    color: var(--paper); /* match background surface */
+    -webkit-text-stroke: 1.5px var(--ink);
+    paint-order: stroke fill;
+  }
+  ```
+- **BiDi Isolation for Mixed Metadata**: Wrap coordinates, timestamps, email addresses, and phone numbers inside `<bdi>` or `dir="ltr" style={{ unicodeBidi: "isolate" }}` (and enforce `text-align: start` inside RTL forms/lists).
+- **Horizontal Stack Tickers & Code Blocks**: Keep horizontal tech-stack marquees (`direction: ltr`) and `<pre><code>` blocks (`direction: ltr; text-align: left`) strictly LTR inside Arabic articles.
+- **Arabic-Safe Text Reveals**: NEVER split Arabic headlines into character spans (`split("")`). Always animate whole lines or masked wrappers using `overflow: hidden` + `clip-path: inset(0 0 100% 0)` -> `inset(0 0 0% 0)`.

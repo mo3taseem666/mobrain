@@ -248,9 +248,10 @@ function syncPortable(modules, destDist, dryRun) {
     dryRun
   );
 
+  const pkgVersion = JSON.parse(readFileSync(path.join(REPO_ROOT, "package.json"), "utf8")).version || "1.0.0";
   const claudeManifest = {
     name: "mobrain",
-    version: "1.0.0",
+    version: pkgVersion,
     description:
       "MoBrain modular engineering & Next.js website/CMS taste brain (Single Source of Truth).",
   };
@@ -272,7 +273,7 @@ function syncPortable(modules, destDist, dryRun) {
               name: "mobrain",
               source: "./dist/claude-plugin",
               description: claudeManifest.description,
-              version: "1.0.0",
+              version: pkgVersion,
             },
           ],
         },

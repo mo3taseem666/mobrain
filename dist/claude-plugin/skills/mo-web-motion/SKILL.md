@@ -1,0 +1,38 @@
+---
+name: mo-web-motion
+description: Model-invoked web motion, Lenis smooth scroll, splash/preloader, hero visual choreography, and 60fps performance skill. Activate whenever adding Lenis scroll, GSAP ScrollTrigger, Motion (Framer Motion), splash shutters, hero image/parallax motion, WebGL shaders, pinned horizontal scenes, or micro-interactions on public websites.
+---
+
+# MoBrain Motion Choreography & Smooth Scroll (`mo-web-motion`)
+
+Motion separates forgettable templates from studio-grade websites—**when it serves hierarchy and preserves 60fps performance**. Never paste generic `fade-up` onto every div or block LCP behind a slow splash.
+
+## 1. Engine Selection Matrix (Pick One Primary Engine Per Site)
+
+| Project Shape | Primary Engine | Why |
+| :--- | :--- | :--- |
+| **Editorial, Scroll Storytelling, Pinned Timelines, Scrubbed Parallax** | `gsap` + `@gsap/react` (`useGSAP`) + `lenis` | Free `ScrollTrigger`, `SplitText`, `Flip`, scrubbed timelines, single-RAF ticker sync |
+| **Interactive Product UI, Spring Physics, Layout Transitions, Modals/Menus** | `motion` (`motion/react` / `framer-motion`) + `lenis` | Declarative React `AnimatePresence`, `useSpring` mouse parallax, magnetic pulls |
+| **Pure Editorial / Fast SaaS Docs** | CSS transitions + `lenis` (optional) | Zero extra JS weight when choreography is light |
+
+> Use **one** primary engine per project unless a specific flagship studio site genuinely pairs `lenis` + `motion` for UI springs and a WebGL/canvas backdrop.
+
+## 2. Surface Boundary: Public `(site)/` ONLY
+
+- **Enable** Lenis smooth scroll, splash choreography, hero image motion, and scroll scenes strictly inside public **`(site)/`** layouts.
+- **NEVER** mount Lenis, custom cursors, or cinematic splash curtains inside **`(admin)/admin/`**—dashboards demand instant input responsiveness and zero scroll inertia.
+
+## 3. Non-Negotiable Motion & Performance Laws
+
+1. **GPU Compositor-Only Properties**: Animate ONLY `transform` (`x`, `y`, `scale`, `rotate`), `opacity`, and `clip-path`. **NEVER** animate layout properties (`top`, `left`, `right`, `bottom`, `width`, `height`, `margin`, `padding`) or heavy CSS `drop-shadow` filters on large elements.
+2. **Zero-Rerender Tracking**: Drive mouse parallax, scroll progress rings, and cursors via `useMotionValue`/`useSpring`, `gsap.quickTo`, or direct DOM CSS custom properties (`element.style.setProperty("--progress", ...)`) inside `rAF`—**never `useState` inside `scroll` or `mousemove`**.
+3. **Single RAF Loop with Lenis**: Set `html { scroll-behavior: auto; }` (`scroll-behavior: smooth` conflicts with Lenis!). Always clean up `cancelAnimationFrame` + `lenis.destroy()`, or bind Lenis inside GSAP's ticker. Read [lenis-and-scroll-sync.md](./references/lenis-and-scroll-sync.md).
+4. **Reduced Motion & Mobile Parity**: Honor `(prefers-reduced-motion: reduce)` globally (`gsap.matchMedia()` or `useReducedMotion`). Disable desktop-only mouse parallax and custom cursors on touch devices (`pointer: coarse` / `< 1024px`).
+5. **Arabic-Safe Text Reveals**: NEVER split Arabic strings character-by-character (`split("")` breaks cursive ligatures!). Reveal Arabic and Latin display lines safely via wrapper `overflow-hidden` + `clipPath: "inset(0 0 100% 0)" -> "inset(0 0 0% 0)"`.
+
+## 4. Reference Playbooks (Read Per Task)
+
+- **Lenis + GSAP ScrollTrigger Single-RAF & Modal Pause**: [lenis-and-scroll-sync.md](./references/lenis-and-scroll-sync.md)
+- **Zero-Veil LCP vs. Session-Gated Shutter Splash + Hero Image & WebGL Motion**: [splash-and-hero-choreography.md](./references/splash-and-hero-choreography.md)
+- **Pinned Horizontal Tracks, Progress HUD, Magnetic CTAs, & Easing Tokens**: [scroll-scenes-and-microinteractions.md](./references/scroll-scenes-and-microinteractions.md)
+- **Core Web Vitals Budget (`LCP < 1.5s`, `60fps`) & Mobile Downgrade Rules**: [performance-motion-budget.md](./references/performance-motion-budget.md)

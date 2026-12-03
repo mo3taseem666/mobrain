@@ -13,11 +13,13 @@ Whenever building, editing, or auditing a Next.js website, marketing site, or Ad
 7. **Next.js Recommended Defaults**: Use `create-next-app@latest --yes` defaults (TS, App Router, Tailwind v4, ESLint, bundled `AGENTS.md` docs) and separate `(site)` and `(admin)` route groups.
 8. **Dashboard & CMS UX Laws**: Dedicated sidebar routes (no full pages inside tabs); standard CRUD in `Dialog`/`Sheet` (heavy rich-text editors in Wide Sheet or sub-route only); TanStack Table + `nuqs` URL pagination; direct Phosphor row actions (`<=3`) or `DropdownMenu` (`>3`).
 9. **Full Technical SEO & GSC**: Ship `metadataBase`, `generateMetadata`, canonicals, `hreflang`, dynamic `sitemap.ts`, `robots.ts`, XSS-safe JSON-LD, and `/admin/seo` (GSC verification, GA4/GTM/Pixel, SERP preview, 301 redirects).
+10. **Performance-Safe Motion & Smooth Scroll**: Mount `lenis` + GPU-composited motion (`transform`, `opacity`, `clip-path`) on `(site)/` ONLY (`html { scroll-behavior: auto; }`, reduced-motion guarded, Arabic-safe line reveals, LCP `< 1.5s`); never on `/admin`.
 
 ## Skill Routing
 
 - Bootstrapping a new web app -> read `mo-web-init`
 - Public site layout, typography, colors, RTL, hero -> read `mo-web-design`
+- Motion, Lenis scroll, splash, hero visual choreography, shaders -> read `mo-web-motion`
 - Page routes, information architecture, Navbar/Menus -> read `mo-web-ia-nav`
 - Admin Dashboard, CRUD modals, DataTable, alerts -> read `mo-web-dashboard`
 - SEO, GSC verification, SERP editor, Redirects -> read `mo-web-seo`

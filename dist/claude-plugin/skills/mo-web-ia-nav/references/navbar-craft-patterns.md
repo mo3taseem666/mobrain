@@ -63,10 +63,19 @@ export function SiteNavbar({ items, locale }: NavbarProps) {
     };
   }, [mobileOpen]);
 
-  // 3. Body scroll-lock while mobile drawer is open
+  // 3. Body scroll-lock + Lenis pause while mobile drawer is open
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (mobileOpen) {
+      setOpenDropdown(null); // Mutually dismiss utility popovers
+      window.__mobrainLenis?.stop();
+    } else {
+      window.__mobrainLenis?.start();
+    }
+    return () => {
+      document.body.style.overflow = "";
+      window.__mobrainLenis?.start();
+    };
   }, [mobileOpen]);
   // ...
 }
@@ -77,4 +86,7 @@ export function SiteNavbar({ items, locale }: NavbarProps) {
 - [ ] **No Multi-Line Wrapping**: Test between `768px` and `1280px`—links never wrap onto two ugly lines (`whitespace-nowrap`, collapse early to drawer if >5 top-level links).
 - [ ] **Hover + Click Parity**: If a mega-menu opens on hover, include `150ms` enter/leave timeout so diagonal cursor transit doesn't drop the panel, AND allow click/Enter toggle for touch and keyboard users.
 - [ ] **Safe Z-Index Layering**: Header uses `z-40`, dropdown/mobile drawer uses `z-50`, modals use `z-60`—never eclipsed by hero images or sticky elements.
+- [ ] **GPU-Only Drawer & Popover Motion**: Animate drawers/menus via `clip-path` or `transform` (`y: "-100%" -> 0`), NEVER layout `top: "-100%" -> 0`.
+- [ ] **Mutually Exclusive & Mobile-Clamped Popovers**: Opening the mobile drawer MUST auto-dismiss any open utility popover (theme, color, locale), and dropdown panels MUST use `max-w-[calc(100vw-2rem)]` so they never clip off-screen at `375px–390px`.
+- [ ] **Lenis Anchor Integration**: Same-page anchor links scroll smoothly via `window.__mobrainLenis?.scrollTo(target, { offset: -(headerHeight + 16) })` and call `stop()`/`start()` cleanly around drawers.
 - [ ] **RTL Parity**: Mobile drawer slides from `end` or covers cleanly (`inset-0` / `end-0`), icons flip via `rtl:rotate-180`, spacing uses `ms-`/`me-`.

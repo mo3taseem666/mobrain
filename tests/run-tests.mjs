@@ -48,9 +48,12 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "R07-DASHBOARD-INLINE-FORM",
     "R08-DASHBOARD-RAW-TABLE",
     "R09-UNTOUCHED-INTER-FONT",
+    "R10-LENIS-SMOOTH-SCROLL-CONFLICT",
+    "R11-LAYOUT-THRASH-ANIMATION",
     "P01-RAW-IMG-TAG",
     "P02-MISSING-ALT",
     "P03-MISSING-REDUCED-MOTION",
+    "P04-ANIMATION-MISSING-REDUCED-MOTION",
   ]) {
     assert.ok(foundIds.has(expectedId), `Missing expected finding ${expectedId}. Found: ${[...foundIds].join(", ")}`);
   }
@@ -97,10 +100,13 @@ test("5. research-install-gate.mjs enforces approved, discouraged, unlisted, and
   const hook = "core/hooks/scripts/research-install-gate.mjs";
   const cases = [
     { cmd: "pnpm add @phosphor-icons/react zod nuqs", expected: "allow" },
+    { cmd: "pnpm add lenis gsap @gsap/react motion", expected: "allow" },
     { cmd: "pnpm install --frozen-lockfile", expected: "allow" },
     { cmd: "ls -la", expected: "allow" },
     { cmd: "pnpm add some-random-unlisted-pkg", expected: "deny", mustMatch: /mo-research-pkg.*MOBRAIN_RESEARCHED=1/ },
     { cmd: "npm install moment", expected: "deny", mustMatch: /Discouraged.*Intl\.DateTimeFormat|date-fns/ },
+    { cmd: "pnpm add @studio-freight/lenis", expected: "deny", mustMatch: /Discouraged.*lenis/ },
+    { cmd: "pnpm add aos", expected: "deny", mustMatch: /Discouraged.*ScrollTrigger/ },
     { cmd: "MOBRAIN_RESEARCHED=1 pnpm add some-random-unlisted-pkg", expected: "allow" },
   ];
 

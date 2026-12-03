@@ -16,17 +16,17 @@ npx mobrain lint <project-dir> --strict
 # node <mobrain-repo>/scripts/mobrain-lint.mjs <project-dir> --strict
 ```
 - **Exit 2 (Floor violations)**: Fix ALL `F01–F06` unconditionally (emojis, `window.alert/confirm/prompt`, `Sparkles`, `lucide-react`, missing `sitemap.ts`/`robots.ts`/`metadata`, multiple `<h1>`).
-- **Exit 1 (Reflex violations)**: Fix every `R01–R09` or record a specific architectural reason via `// mobrain-ignore: <ID> <reason>`.
+- **Exit 1 (Reflex violations)**: Fix every `R01–R11` (AI tells, RTL classes, Dashboard UX, Lenis/CSS scroll conflict, layout-thrashing animations) or record a specific architectural reason via `// mobrain-ignore: <ID> <reason>`.
 - Also run `pnpm typecheck` (or `npx tsc --noEmit`) and `pnpm build`.
 
 ## Layer 2: Live Browser Visual & Functional Audit
 
 Use the `browser` subagent (or Chrome DevTools MCP) against the running dev/production server (`http://localhost:3000`), following [browser-audit-rubric.md](./references/browser-audit-rubric.md):
-1. Check **4 widths**: `375px` (mobile), `768px` (tablet), `1280px` (laptop), `1440px` (desktop), PLUS **RTL mode (`dir="rtl"`)** if Arabic is supported.
-2. Verify **Public Site**:
-   - Hero Silhouette Test & fold balance
-   - Multi-page navigation (all Navbar/Footer links load real pages, zero 404s)
-   - Navbar open/close, mobile drawer scroll-lock, `Escape` key dismissal, no wrapping
+1. Check **4 widths**: `390px` (mobile), `768px` (tablet), `1280px`/`1440px` (desktop), `1920px` (wide), PLUS **RTL mode (`dir="rtl"`)** and **`prefers-reduced-motion: reduce`**.
+2. Verify **Public Site, Motion & Scroll**:
+   - Hero Silhouette Test, text-clipping (`range.getClientRects()`), and splash/LCP performance (`<= 1.6s` session-gated or zero-veil)
+   - Smooth Lenis scroll + pinned scenes (no overlapping zoom handoffs) + WebGL/parallax mobile downgrades
+   - Multi-page navigation (zero 404s), popover viewport clamping at `390px`, mobile drawer scroll-lock & auto-dismiss
    - Rendered `<head>` SEO (`<title>`, `<meta name="description">`, `canonical`, `application/ld+json`, `/sitemap.xml`, `/robots.txt`)
 3. Verify **Admin Dashboard (`/admin`)**:
    - Sidebar navigation to independent routes (no pages crammed into tabs)

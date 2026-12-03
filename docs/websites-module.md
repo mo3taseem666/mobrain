@@ -14,24 +14,31 @@
 ## 2. Anti-AI-Slop Public Design (`mo-web-design`)
 - **First-Order Bans**: Unicode UI emojis (`F01`), `lucide-react` / `Sparkles` (`F03`/`F04`), Inter-only typography (`R09`), purple-to-blue gradients (`R02`), `bg-clip-text` headlines (`R03`), centered 3-card heroes, "Elevate your workflow" copy (`R05`).
 - **Second-Order Bans**: Unchosen cream+terracotta, near-black+acid-green, decorative `01 / 02 / 03` badges (`R04`), eyebrow pills (`R01`), one-colored-word headlines, fake window dots.
-- **4 Design Schools + Dynamic Per-Client**: Clean Editorial & Studio Craft, Precision SaaS / Product-Led, Warm Minimal & Luxury Brand, Bold Interactive & Creative Agency, or derived per client and locked inside `DESIGN.md`.
+- **Design Schools + Dynamic Per-Client**: Swiss Architectural Editorial, Clean Editorial & Studio Craft, Precision SaaS / Product-Led, Warm Minimal & Luxury Brand, Bold Interactive & Creative Agency, or derived per client and locked inside `DESIGN.md`.
 - **Hero-First Cold Review**: Hero + Navbar are built and visually verified before the remaining sections are authored.
-- **AR/EN & RTL-First**: Paired Arabic/English Google Fonts (`IBM Plex Sans Arabic + Plus Jakarta Sans`, `Readex Pro + Instrument Sans`, etc.), Tailwind logical classes (`ms-/me-/ps-/pe-/start-/end-/text-start/text-end`), and `rtl:rotate-180` directional icons.
+- **AR/EN & RTL-First**: Paired Arabic/English Google Fonts (`IBM Plex Sans Arabic + Plus Jakarta Sans`, `Readex Pro + Instrument Sans`, etc.), Tailwind logical classes (`ms-/me-/ps-/pe-/start-/end-/text-start/text-end`), `paint-order: stroke fill` for outlined Arabic headings, BiDi isolation, and `rtl:rotate-180` directional icons.
 
-## 3. Multi-Page IA & Zero-Bug Navbars (`mo-web-ia-nav`)
+## 3. Motion Choreography, Lenis Scroll & Performance (`mo-web-motion`)
+- **Single-RAF Lenis + GSAP Sync**: Official `lenis` mounted on `(site)/` ONLY (`html { scroll-behavior: auto; }`, `syncTouch: false`, disabled on `/admin` and under `prefers-reduced-motion`).
+- **Opening Modes**: *Zero-Veil Instant LCP* (immediate SSR hero + crisp `1.2s` hairline draw) OR *Session-Gated Shutter Splash* (`<= 1.4s`, GPU `scaleY` columns, preloaded LCP hero visual).
+- **Hero Visual & Shader Craft**: Spring mouse-parallax + scroll zoom (`>= 1024px`), `mix-blend-mode: hue` adaptive artwork tinting, and low-power interactive WebGL1 GLSL backgrounds (`24/30fps` cap + `IntersectionObserver` offscreen pause).
+- **Scroll Scenes & Micro-Interactions**: Emil Kowalski easing curves, Arabic-safe `clip-path` masked line reveals (never splitting Arabic chars), pinned horizontal tracks with clean transition timing, zero-rerender floating progress HUDs, and physics `MagneticButton`s.
+- **Core Web Vitals Budget**: `LCP < 1.5s`, `CLS < 0.05`, `INP < 100ms`, `60fps` GPU compositor properties (`transform`, `opacity`, `clip-path` only).
+
+## 4. Multi-Page IA & Zero-Bug Navbars (`mo-web-ia-nav`)
 - **Multi-Page By Default**: Never cram a multi-section business site into one landing page unless explicitly requested. Ship real subpages (`/about`, `/services`, `/services/[slug]`, `/blog`, `/contact`, `/privacy`, `/terms`).
-- **Zero-Bug Nav Contract**: 5 distinct Navbar archetypes using ARIA Disclosure (`button[aria-expanded]`, never `role="menu"`), `usePathname()` auto-close, `Escape` + outside click dismissal, body scroll-lock, focus trap, hover-intent delay, and RTL mirroring.
+- **Zero-Bug Nav Contract**: 5 distinct Navbar archetypes using ARIA Disclosure (`button[aria-expanded]`, never `role="menu"`), `usePathname()` auto-close, `Escape` + outside click dismissal, GPU-only drawer transitions, Lenis `stop()`/`start()`, mutually exclusive & mobile-clamped popovers (`max-w-[calc(100vw-2rem)]`), and RTL mirroring.
 
-## 4. Dashboard & CMS UX Laws (`mo-web-dashboard`)
+## 5. Dashboard & CMS UX Laws (`mo-web-dashboard`)
 - **Dedicated Sidebar Routes**: Never cram whole pages into tabs.
 - **Smart Modal/Sheet CRUD Law**: Standard CRUD opens in `Dialog`/`Sheet`; only heavy rich-text article editors open in a Wide Sheet or `/admin/posts/[id]/edit`.
 - **DataTable + URL Pagination**: `@tanstack/react-table` + `nuqs` (`page`, `pageSize`, `q`, `sort`), direct Phosphor row icons (`<=3`) or `DropdownMenu` (`>3`), `AlertDialog` delete confirmation, and `Sonner` toasts.
 
-## 5. Technical SEO & Google Search Console (`mo-web-seo`)
+## 6. Technical SEO & Google Search Console (`mo-web-seo`)
 - **`metadataBase` + `generateMetadata()`** reading `site_seo_settings` from PostgreSQL (`verification.google`, `verification.other`, canonicals, `hreflang`, OG/Twitter).
 - **Dynamic `app/sitemap.ts` & `app/robots.ts`** + XSS-safe co-located JSON-LD.
 - **`/admin/seo` & `/admin/seo/redirects`**: Ready-made dashboard fields for GSC, Bing, GA4, GTM, Meta Pixel, Clarity; Per-Page SEO Editor with live Desktop/Mobile Google SERP Preview; and 301/302 Redirects Manager.
 
-## 6. Three-Layer Audit & Taste Vault (`mo-web-audit`, `mo-taste-add`)
-- Pre-delivery verification runs `mobrain lint --strict`, 4-viewport + RTL browser inspection, and fresh-context `mobrain-reviewer`.
-- Use `/mo-taste-add <url>` anytime to extract design DNA from inspiring sites into `taste-vault.md`.
+## 7. Three-Layer Audit & Taste Vault (`mo-web-audit`, `mo-taste-add`)
+- Pre-delivery verification runs `mobrain lint --strict`, 4-viewport + RTL + `prefers-reduced-motion` browser inspection (including `range.getClientRects()` text-clipping checks), and fresh-context `mobrain-reviewer`.
+- Taste Vault includes live-verified benchmarks from `moataseem.com` and `p-perfect.moataseem.com`, and grows anytime via `/mo-taste-add <url>`.

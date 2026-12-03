@@ -10,7 +10,7 @@ MoBrain is the owner's unified engineering and visual taste brain. Rather than g
 ## Invocation Model
 
 - **User-invoked orchestrators** (run when requested or at key lifecycle boundaries): `mo-grill`, `mo-review`, `mo-learn`, `mo-web-init`, `mo-web-audit`, `mo-taste-add`.
-- **Model-invoked disciplines** (activate automatically whenever the task touches their domain): `mo-research-pkg`, `mo-web-design`, `mo-web-ia-nav`, `mo-web-dashboard`, `mo-web-seo`.
+- **Model-invoked disciplines** (activate automatically whenever the task touches their domain): `mo-research-pkg`, `mo-web-design`, `mo-web-motion`, `mo-web-ia-nav`, `mo-web-dashboard`, `mo-web-seo`.
 
 ## Trigger Table
 
@@ -22,6 +22,7 @@ MoBrain is the owner's unified engineering and visual taste brain. Rather than g
 | Owner states a new rule, ban, or preference | `mo-learn` | Updates `<mobrain-repo>` + re-syncs |
 | Bootstrapping a Next.js website + CMS/Dashboard | `mo-web-init` | Sets up Next.js defaults, `(site)/(admin)`, Drizzle, Auth |
 | Designing/styling public marketing or content pages | `mo-web-design` | Enforces Anti-AI-Slop, Phosphor Icons, RTL-first |
+| Lenis smooth scroll, GSAP/Motion, splash, hero visual motion | `mo-web-motion` | 60fps compositor motion, single-RAF sync, LCP-safe splash |
 | Structuring multi-page IA, routes, or Navbar/Menus | `mo-web-ia-nav` | Prevents single-page cramming and broken menus |
 | Building Dashboard/CMS tables, forms, modals, alerts | `mo-web-dashboard` | Enforces Modal CRUD, TanStack Table, `nuqs`, `Sonner` |
 | Configuring Next.js SEO, GSC, SERP preview, Redirects | `mo-web-seo` | Technical SEO + `/admin/seo` + JSON-LD + `sitemap.ts` |

@@ -13,10 +13,10 @@
    - مهارات (`SKILL.md <= 300 سطر`) مع ملفات `references/` عميقة تتقرأ فقط وقت الحاجة.
    - **Citation Discipline** + **`worker.md`** علشان أي Subagent يشتغل تحت إيد الـ Agent الرئيسي يلتزم بنفس الشروط.
 2. **الطبقة الثانية — الفاحص الميكانيكي (`mobrain lint`)**:
-   - أداة Node.js بدون أي dependencies بتفحص الكود بـ **18 قاعدة** عبر 3 مستويات:
+   - أداة Node.js بدون أي dependencies بتفحص الكود بـ **21 قاعدة** عبر 3 مستويات:
      - **Floor (`Exit 2`)**: ممنوع يتشحن نهائياً (Emojis في الـ UI، `window.alert/confirm/prompt`، `Sparkles`/`lucide-react`، غياب `sitemap.ts`/`robots.ts`/`metadata`، أكتر من `<h1>`).
-     - **Reflex (`Exit 1` مع `--strict`)**: عادات الـ AI المكررة (Eyebrow pills، تدرج بنفسجي، `bg-clip-text`، ترقيم `01/02/03` ديكوري، عبارات "Elevate your..."، كلاسات RTL الفيزيائية `ml-/mr-/text-left`، فورم inline في الداشبورد، `<table>` خام، خط `Inter` وحيد).
-     - **Finish**: تفاصيل الصنعة (`<img>` بدل `next/image`، غياب `alt`، غياب `motion-reduce:`).
+     - **Reflex (`Exit 1` مع `--strict`)**: عادات الـ AI المكررة (Eyebrow pills، تدرج بنفسجي، `bg-clip-text`، ترقيم `01/02/03` ديكوري، عبارات "Elevate your..."، كلاسات RTL الفيزيائية `ml-/mr-/text-left`، فورم inline في الداشبورد، `<table>` خام، خط `Inter` وحيد، تعارض `scroll-behavior: smooth` مع Lenis، وتحريك `top/left/width/height` بدل GPU transforms).
+     - **Finish**: تفاصيل الصنعة (`<img>` بدل `next/image`، غياب `alt`، غياب `motion-reduce:` أو `prefers-reduced-motion`).
 3. **الطبقة الثالثة — Lifecycle Hooks + المراجعة البصرية**:
    - `SessionStart`: يحقن تذكير بتفعيل MoBrain عند بداية كل جلسة.
    - `PreToolUse` (`research-install-gate.mjs`): يمنع التثبيت الأعمى لأي مكتبة غير موجودة في `config/approved-stack.json` قبل ما الـ Agent يشغّل `mo-research-pkg` ويقارن البدائل.
@@ -51,7 +51,7 @@ node bin/mobrain.mjs sync --target project --dest /path/to/your-next-app
 
 ---
 
-## دليل المهارات (12 Skill مفعّلة في المرحلة الأولى)
+## دليل المهارات (13 Skill مفعّلة في المرحلة الأولى)
 
 ### الموديول الأساسي (`core/` -> `mobrain-core`)
 - **`mo-brain`**: العقل المركزي وجدول التوجيه وبروتوكول `worker.md` للـ Subagents.
@@ -62,7 +62,8 @@ node bin/mobrain.mjs sync --target project --dest /path/to/your-next-app
 
 ### موديول الويبسايتس (`modules/websites/` -> `mobrain-websites`)
 - **`mo-web-init`**: تأسيس Next.js Recommended Defaults (`create-next-app@latest --yes`) + فصل `(site)` عن `(admin)` + PostgreSQL/Drizzle + Better Auth + Zod + shadcn/ui بـ Phosphor Icons + Custom Tokens + TanStack Table + Sonner + `nuqs`.
-- **`mo-web-design`**: منع First-Order & Second-Order AI Slop + بروتوكول **Hero-First Cold Review** + 4 مدارس تصميم + Dynamic per-client + دعم عربي/إنجليزي و RTL-First + Personal Taste Vault.
+- **`mo-web-design`**: منع First-Order & Second-Order AI Slop + بروتوكول **Hero-First Cold Review** + 5 مدارس تصميم (بما فيها Swiss Architectural المستلهمة من `moataseem.com`) + دعم عربي/إنجليزي و RTL-First + Personal Taste Vault (بما فيه تحليل `moataseem.com` و `p-perfect.moataseem.com`).
+- **`mo-web-motion`**: هندسة الحركة والأداء (`Lenis` smooth scroll بـ Single-RAF مع `GSAP ScrollTrigger`، `motion/react`، شاشات Splash ذكية آمنة على LCP، حركة صور الهيرو و WebGL shaders منخفضة الاستهلاك، مشاهد scroll أفقية مثبتة، وقوانين `60fps` و `prefers-reduced-motion`).
 - **`mo-web-ia-nav`**: بناء مواقع متعددة الصفحات افتراضياً (إلا لو طلبت صفحة واحدة) + 5 أنماط Navbar احترافية + عقد **Zero-Bug Menus** (ARIA Disclosure، إغلاق تلقائي مع تغير المسار، `Escape`، Scroll-lock، Focus Trap، RTL).
 - **`mo-web-dashboard`**: قوانين الـ UX الصارمة للداشبورد (Routes مستقلة في Sidebar وممنوع صفحات في Tabs، Smart Modal/Sheet CRUD، أزرار Row مباشرة بـ Phosphor Icons أو `DropdownMenu`، Pagination مربوط بالـ URL بـ `nuqs`، `Sonner` و `AlertDialog`).
 - **`mo-web-seo`**: طبقة Technical SEO في Next.js (`generateMetadata`, `sitemap.ts`, `robots.ts`, `hreflang`, JSON-LD آمن من XSS) + لوحة `/admin/seo` الجاهزة لإضافة أكواد **Google Search Console** و GA4/GTM/Pixel + محرر SEO بـ **SERP Live Preview** + **301/302 Redirects Manager**.

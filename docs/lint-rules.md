@@ -14,7 +14,7 @@
 
 ---
 
-## Complete Rules Catalog (18 Rules)
+## Complete Rules Catalog (21 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -40,6 +40,8 @@
 | `R07-DASHBOARD-INLINE-FORM` | Admin `page.tsx` | `<form>` inside list page without `Dialog` or `Sheet` (excludes `settings`, `seo`, `edit`, `new`) | Move CRUD forms into `Dialog` / `Sheet` |
 | `R08-DASHBOARD-RAW-TABLE` | Admin files | Raw `<table>` without `@tanstack/react-table` / `DataTable` | Use reusable TanStack `DataTable` + `nuqs` |
 | `R09-UNTOUCHED-INTER-FONT` | Public `layout.tsx` | `Inter` imported as sole font from `next/font/google` | Pair Arabic + Display/Body fonts |
+| `R10-LENIS-SMOOTH-SCROLL-CONFLICT` | Project CSS + JS | `scroll-behavior: smooth` in CSS while `lenis` is imported | Set `html { scroll-behavior: auto; }` |
+| `R11-LAYOUT-THRASH-ANIMATION` | `.tsx/.jsx/.ts/.js` | Animating `top/left/right/bottom/width/height` in Motion or GSAP | Animate GPU `x/y/scale/clipPath` instead |
 
 ### Tier 3: `FINISH` Checks (Informational Craft Polish)
 
@@ -48,6 +50,7 @@
 | `P01-RAW-IMG-TAG` | `.tsx/.jsx` | Raw `<img>` tag | Use `next/image` with explicit dimensions/sizes |
 | `P02-MISSING-ALT` | `.tsx/.jsx` | `<img>` or `<Image>` lacking `alt=` | Add descriptive `alt` (or `alt=""` if decorative) |
 | `P03-MISSING-REDUCED-MOTION` | `.tsx/.jsx` | `animate-bounce` / `animate-pulse` without `motion-reduce:` | Guard motion with `motion-reduce:animate-none` |
+| `P04-ANIMATION-MISSING-REDUCED-MOTION` | `.tsx/.jsx/.ts/.js` | Importing `gsap` or `lenis` without `prefers-reduced-motion` / `useReducedMotion` | Disable or simplify motion when reduced motion is preferred |
 
 ---
 

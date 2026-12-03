@@ -1,6 +1,6 @@
 {
   "name": "mobrain",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Personal modular AI engineering & taste brain — Agent skills, mechanical anti-slop linter, research-before-install hooks, and multi-agent sync.",

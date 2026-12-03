@@ -5,7 +5,7 @@
     "name": "mobrain-core",
     "displayName": "MoBrain Core",
     "description": "Personal engineering brain: research-before-install gate, alignment grilling, two-axis fresh-context review, and continuous self-learning.",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [

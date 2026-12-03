@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updatedAt": "2026-12-03",
   "approved": {
     "frameworkAndStyling": [
@@ -40,6 +40,13 @@
       "next-intl",
       "@next/third-parties",
       "schema-dts"
+    ],
+    "motionAndScroll": [
+      "lenis",
+      "gsap",
+      "@gsap/react",
+      "motion",
+      "framer-motion"
     ],
     "toolingAndTypes": [
       "typescript",
@@ -85,6 +92,18 @@
     "formik": {
       "alternative": "react-hook-form + @hookform/resolvers + zod",
       "reason": "React Hook Form + Zod offers superior performance and type inference."
+    },
+    "@studio-freight/lenis": {
+      "alternative": "lenis",
+      "reason": "@studio-freight/lenis is deprecated; use the official 'lenis' package."
+    },
+    "@studio-freight/react-lenis": {
+      "alternative": "lenis (import from 'lenis/react')",
+      "reason": "@studio-freight/react-lenis is deprecated; official 'lenis' ships React bindings."
+    },
+    "aos": {
+      "alternative": "gsap ScrollTrigger or motion/react whileInView",
+      "reason": "AOS causes layout/scroll jank and lacks modern React App Router lifecycle cleanup."
     }
   }
 }

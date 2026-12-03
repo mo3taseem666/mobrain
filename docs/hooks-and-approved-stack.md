@@ -19,8 +19,8 @@ Intercepts `run_command` tool calls before execution whenever a package installa
 | Scenario | Hook Decision | Explanation |
 | :--- | :--- | :--- |
 | Bare `pnpm install`, `npm ci`, `npm install --frozen-lockfile` | **`allow`** | Restoring existing `package.json` lockfiles never blocks. |
-| All requested packages exist in `config/approved-stack.json` (`approved`) | **`allow`** | Pre-vetted MoBrain stack passes seamlessly. |
-| Any package is listed under `discouraged` (e.g., `moment`, `sweetalert2`, `lucide-react`, `next-auth`, `axios`) | **`deny`** | Explains why the package is discouraged and names the approved MoBrain alternative. |
+| All requested packages exist in `config/approved-stack.json` (`approved`) | **`allow`** | Pre-vetted MoBrain stack (`next`, `drizzle-orm`, `better-auth`, `@phosphor-icons/react`, `lenis`, `gsap`, `motion`, etc.) passes seamlessly. |
+| Any package is listed under `discouraged` (e.g., `moment`, `sweetalert2`, `lucide-react`, `next-auth`, `axios`, `@studio-freight/lenis`, `aos`) | **`deny`** | Explains why the package is discouraged and names the approved MoBrain alternative. |
 | Any package is unlisted in `approved-stack.json` | **`deny`** | Instructs the agent to run `mo-research-pkg` first (check latest release, bundle footprint, Next.js/React 19 compatibility, compare 2–3 alternatives) before re-running with `MOBRAIN_RESEARCHED=1`. |
 | Command is prefixed with `MOBRAIN_RESEARCHED=1` | **`allow`** | Unlocks installation once research comparison has been completed. |
 

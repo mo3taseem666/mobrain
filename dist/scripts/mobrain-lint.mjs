@@ -481,6 +481,89 @@ function lintFile(filePath, rootDir, mode) {
     }
   }
 
+  if (script) {
+    // R11: Animating layout-thrashing properties (top/left/right/bottom/width/height) in Motion or GSAP
+    const motionLayoutRe =
+      /\b(?:initial|animate|exit)\s*=\s*\{\{(?:(?!\}\})[\s\S])*\b(?:top|left|right|bottom|width|height)\s*:/g;
+    let mlMatch;
+    while ((mlMatch = motionLayoutRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "R11-LAYOUT-THRASH-ANIMATION",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, mlMatch.index),
+        message: "Animating layout properties (top/left/width/height); animate GPU-composited x/y/scale/clipPath instead.",
+      });
+    }
+
+    const gsapLayoutRe =
+      /\bgsap\.(?:to|from|fromTo)\s*\([\s\S]{0,180}?\{(?:(?!\})[\s\S])*\b(?:top|left|right|bottom|width|height)\s*:/g;
+    let glMatch;
+    while ((glMatch = gsapLayoutRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "R11-LAYOUT-THRASH-ANIMATION",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, glMatch.index),
+        message: "GSAP animating layout properties (top/left/width/height); prefer x/y/scale/clipPath.",
+      });
+    }
+
+    // Finish P04: GSAP or Lenis usage without prefers-reduced-motion handling
+    const motionImport = /\bfrom\s+["'](?:gsap|lenis)(?:\/[^"']+)?["']/.exec(code);
+    if (
+      motionImport &&
+      !/prefers-reduced-motion|useReducedMotion|matchMedia/.test(code)
+    ) {
+      pushFinding(findings, ignores, {
+        id: "P04-ANIMATION-MISSING-REDUCED-MOTION",
+        tier: "finish",
+        file: relPath,
+        line: lineNumberAt(code, motionImport.index),
+        message: "GSAP/Lenis imported without prefers-reduced-motion or useReducedMotion check.",
+      });
+    }
+  }
+
+  return findings;
+}
+
+function checkLenisCssConflict(files, rootDir, mode) {
+  if (mode === "dashboard") return [];
+  let usesLenis = false;
+  const cssSmoothHits = [];
+
+  for (const filePath of files) {
+    const raw = readFileSync(filePath, "utf8");
+    const code = stripCommentsPreservingLines(raw);
+    if (isScriptFile(filePath)) {
+      if (/\bfrom\s+["']lenis(?:\/react)?["']|require\(["']lenis(?:\/react)?["']\)/.test(code)) {
+        usesLenis = true;
+      }
+    } else if (filePath.endsWith(".css")) {
+      const ignores = extractIgnores(raw);
+      const relPath = path.relative(rootDir, filePath).replace(/\\/g, "/");
+      const m = /scroll-behavior\s*:\s*smooth\b/i.exec(code);
+      if (m) {
+        cssSmoothHits.push({
+          ignores,
+          finding: {
+            id: "R10-LENIS-SMOOTH-SCROLL-CONFLICT",
+            tier: "reflex",
+            file: relPath,
+            line: lineNumberAt(code, m.index),
+            message: "CSS scroll-behavior: smooth conflicts with Lenis; use scroll-behavior: auto on html.",
+          },
+        });
+      }
+    }
+  }
+
+  if (!usesLenis || cssSmoothHits.length === 0) return [];
+  const findings = [];
+  for (const hit of cssSmoothHits) {
+    pushFinding(findings, hit.ignores, hit.finding);
+  }
   return findings;
 }
 
@@ -555,6 +638,7 @@ export function runLint(targetDir, options = {}) {
   for (const file of files) {
     findings.push(...lintFile(file, absTarget, mode));
   }
+  findings.push(...checkLenisCssConflict(files, absTarget, mode));
   if (existsSync(absTarget) && statSync(absTarget).isDirectory()) {
     findings.push(...checkProjectSeoEssentials(absTarget, mode));
   }

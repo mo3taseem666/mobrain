@@ -32,11 +32,30 @@ Choose **one** direction per project (or derive a **Dynamic Per-Client** directi
 - **Color Strategy**: High-contrast editorial palettes (e.g., deep forest/bone, cobalt/chalk, oxblood/ivory) grounded in the client's physical world.
 - **Best For**: Launches, creative agencies, portfolios, events, standout brand experiences.
 
-## 5. Dynamic Per-Client Direction
-When none of the 4 schools above fits naturally:
+## 5. Swiss Architectural Editorial
+*Reference DNA: moataseem.com, Swiss International Typographic Style*
+- **Character**: Strict `0px` radii (`--radius: 0`), `1px` architectural grid columns (`25%` vertical hairlines), dramatic full-bleed section polarity shifts (Warm Paper `#f1eee6` -> Carbon Ink `#11110f` -> Signal Accent `#2349ff`), zero clutter.
+- **Hero Structure**: Zero-veil instant LCP paint; stacked monumental solid + outlined (`-webkit-text-stroke` / `paint-order: stroke fill`) display typography; horizontal rule draw + split bottom brief & rectangular CTAs.
+- **Color Strategy**: Paper/Ink dual theme + deliberate high-contrast signal accent (propagating into `mix-blend-mode: hue` artwork tinting).
+- **Best For**: Personal portfolios, architectural/engineering studios, editorial publications, technical agencies.
+
+## 6. Dynamic Per-Client Direction
+When none of the schools above fits naturally:
 1. Extract 3–5 physical/domain artifacts from the client's world (e.g., for logistics: container manifests, shipping routes, steel containers; for healthcare: calm clinical legibility, trust, clarity).
 2. Derive one visual concept, one typographic pairing, one tinted surface scale, and one bespoke Hero composition specific to that client.
 3. Document all choices in `DESIGN.md` so every route obeys the exact same system.
+
+---
+
+## Motion Profile Pairing Table (Coordinate with `mo-web-motion`)
+
+| Design School | Default Motion Profile | Splash Mode | Primary Engine |
+| :--- | :--- | :--- | :--- |
+| **Swiss Architectural Editorial** | *Zero-Veil Editorial* | None (instant LCP + `1.2s` hairline draw) | `gsap` + `lenis` |
+| **Clean Editorial & Studio Craft** | *Zero-Veil Editorial* | None (masked `clip-path` line reveals) | `gsap` + `lenis` |
+| **Precision SaaS / Product-Led** | *Precision Tactile* | None (instant paint + interactive UI preview) | `motion/react` (+ optional `lenis`) |
+| **Warm Minimal & Luxury Brand** | *Calm Minimal* | None (gentle slow image parallax & fades) | `motion/react` + `lenis` |
+| **Bold Interactive & Creative Agency** | *Cinematic Studio* | Session-gated 10-column shutter (`<= 1.4s`) | `motion/react` or `gsap` + `lenis` |
 
 ---
 

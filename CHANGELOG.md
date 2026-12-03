@@ -4,6 +4,23 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-03
+
+### Added
+- **New `mo-web-motion` Skill + 4 Reference Playbooks**:
+  - `lenis-and-scroll-sync.md`: Production Lenis v1.3+ provider, single-RAF GSAP ScrollTrigger sync, `html { scroll-behavior: auto; }`, drawer/modal pause, and `/admin` isolation.
+  - `splash-and-hero-choreography.md`: Zero-Veil Instant LCP vs. Session-Gated 10-column shutter splash (`<= 1.4s`), spring mouse parallax + scroll zoom, `mix-blend-mode: hue` artwork tinting, and low-power interactive WebGL1 GLSL shaders (`24/30fps` cap + `IntersectionObserver`).
+  - `scroll-scenes-and-microinteractions.md`: Emil Kowalski easing/duration tokens, Arabic-safe `clip-path` masked line reveals, pinned horizontal scroll tracks, zero-rerender floating progress HUDs, physics `MagneticButton`s, and CSS grid accordions.
+  - `performance-motion-budget.md`: Core Web Vitals budget (`LCP < 1.5s`, `CLS < 0.05`, `INP < 100ms`, `60fps`) and mobile downgrade rules.
+- **Taste Vault Benchmarks**: Added live-inspected DNA breakdowns for `moataseem.com` and `p-perfect.moataseem.com`, plus the *Swiss Architectural Editorial* direction & Motion Profile pairing table.
+- **3 New Mechanical Motion Lint Rules (`scripts/mobrain-lint.mjs` -> 21 rules total)**:
+  - `R10-LENIS-SMOOTH-SCROLL-CONFLICT`, `R11-LAYOUT-THRASH-ANIMATION`, and `P04-ANIMATION-MISSING-REDUCED-MOTION`.
+- **Approved Stack Motion Updates**: Approved `lenis`, `gsap`, `@gsap/react`, `motion`, `framer-motion`; blocked deprecated `@studio-freight/lenis`, `@studio-freight/react-lenis`, and `aos`.
+
+### Improved
+- **Arabic Display Craft**: Added `paint-order: stroke fill` for outlined Arabic headings, global Arabic `letter-spacing: 0` reset, and BiDi isolation.
+- **Zero-Bug Navbar & Browser Audit**: Enforced GPU-only drawer transitions, mutually exclusive & viewport-clamped (`390px`) popovers, and Playwright-style `range.getClientRects()` text-clipping checks.
+
 ## [1.0.0] - 2026-12-03
 
 ### Added

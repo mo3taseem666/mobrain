@@ -10,7 +10,7 @@ Bootstrap every new website with solid architecture, locked product truth, and l
 ## Prerequisites & Research
 
 1. Read [architecture-blueprint.md](./references/architecture-blueprint.md) and [design-md-template.md](./references/design-md-template.md).
-2. Read `mo-web-design`, `mo-web-ia-nav`, `mo-web-dashboard`, and `mo-web-seo` before generating UI or schema files.
+2. Read `mo-web-design`, `mo-web-motion`, `mo-web-ia-nav`, `mo-web-dashboard`, and `mo-web-seo` before generating UI or schema files.
 3. For any package outside `config/approved-stack.json` (e.g., rich-text editor, storage SDK, email provider), run `mo-research-pkg` first.
 
 ## Bootstrap Sequence (Execute in Order)
@@ -43,7 +43,7 @@ pnpm add drizzle-orm postgres zod better-auth @phosphor-icons/react @tanstack/re
 pnpm add -D drizzle-kit tsx
 pnpm dlx shadcn@latest init --icon-library phosphor
 ```
-*(Note: add `next-intl` when bilingual or Arabic/English routing is needed.)*
+*(Note: add `next-intl` when bilingual or Arabic/English routing is needed; add `lenis` plus `gsap` + `@gsap/react` or `motion` on `(site)/` per `DESIGN.md` Motion Profile.)*
 - Apply MoBrain's non-generic `:root` / `.dark` custom tokens from `mo-web-dashboard` (`custom-tokens-preset.md`) so shadcn never looks stock.
 - Add core shadcn primitives: `button`, `dialog`, `sheet`, `alert-dialog`, `dropdown-menu`, `table`, `input`, `textarea`, `select`, `badge`, `tooltip`, `skeleton`, `sidebar`, `command`, `tabs`.
 
