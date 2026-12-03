@@ -20,12 +20,12 @@ AI agents routinely make two structural mistakes on websites:
 
 Read [navbar-craft-patterns.md](./references/navbar-craft-patterns.md) before coding any navigation component:
 
-1. **Choose an Intentional Navbar Archetype** (never a flat stock logo + 4 gray links + `Get Started` button unless `DESIGN.md` justifies it):
-   - *Editorial Split Bar* / *Floating Precision Pill* / *Minimalist Brand + Full-Bleed Drawer* / *Structured Command & Utility Bar* / *Two-Tier Editorial Masthead*
+1. **Choose One of 10 Signature Menu Archetypes** (see `navbar-craft-patterns.md` — never ship a dull unstyled bar unless `DESIGN.md` justifies quietness):
+   - *Floating-to-Sticky Morph*, *Dynamic-Island Pill*, *Top Capsule-to-Media Card*, *Progressive Bento Morph*, *Staggered Multi-Band Curtain*, *Matte Dark Side + Micro-Accents*, *Bottom Morph Dock*, *Detached Card + Sibling-Dimming Serif*, *Diagonal Fullscreen + Portrait*, or *Physical Canvas Displacement* (`Push-Down` / `Page-Drop`).
 2. **Zero-Bug Engineering Contract**:
    - **ARIA Disclosure Pattern**: Use `<nav aria-label="...">` + `<button aria-expanded={open} aria-controls="...">` for dropdown triggers—NEVER use `role="menu"` / `role="menubar"` for website navigation links (that pattern breaks Tab navigation and screen readers).
-   - **Auto-Close on Route Change**: Watch `usePathname()` and close mobile drawers and dropdowns automatically whenever the route changes.
+   - **Asymmetric Timing & Auto-Close**: Open sheets deliberately (`550–600ms`, `[0.32, 0.72, 0, 1]`), dismiss crisply (`220–260ms`), and watch `usePathname()` to close drawers/dropdowns automatically on route change.
    - **Keyboard & Outside Dismissal**: Close cleanly on `Escape` (returning focus to the trigger button) and outside pointer click.
    - **Scroll-Lock, GPU Wipe & Focus Trap**: Mobile drawers MUST pause Lenis (`lenis.stop()`/`start()`), lock body scroll, animate with GPU-only `clip-path` or `transform` (never `top: "-100%"`), auto-dismiss any open utility popovers, trap focus, and stay above content (`z-40` header, `z-50` drawer/popover clamped to `max-w-[calc(100vw-2rem)]`).
    - **Hover Intent & Click Support**: Mega-menus / dropdowns MUST work via click/keyboard AND, if hover-enabled, include a ~150–250ms open/close hover intent delay so diagonal pointer movement never flickers.
-   - **Active Link & RTL**: Highlight current route (`aria-current="page"`), keep top-level items to 4–6 concise links (no wrapping onto 2 lines at `md`/`lg`), and mirror all directional spacing/arrows via logical CSS (`ms-`, `me-`, `start-`, `end-`, `rtl:rotate-180`).
+   - **Active Link & RTL**: Highlight current route (`aria-current="page"`), keep top-level items to 4–6 concise links (no wrapping onto 2 lines at `md`/`lg`), animate whole-word masks cleanly in `[dir="rtl"]` (never letter-split Arabic), and mirror spacing/arrows via logical CSS (`ms-`, `me-`, `start-`, `end-`, `rtl:rotate-180`).

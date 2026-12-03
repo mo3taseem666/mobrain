@@ -60,3 +60,8 @@ Use `/mo-taste-add <url>` to analyze any new site you love and append its DNA he
 *(Add new sites via `/mo-taste-add <url>` below this line.)*
 
 <!-- TASTE_VAULT_CUSTOM_ENTRIES -->
+
+### 0D. Curated Interaction Craft & 10-Pattern Navigation Benchmark (`mo-web-ia-nav`)
+- **Surface & Type Craft**: Warm stone neutral ramps (`hsl(30, 7%, 95%)`), hairline-ring depth (`0 4px 4px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.08)` instead of muddy shadows), generous nested corner radii (`28px / 24px / 18px / 8px`), subtle optical dark-mode font-weight reduction (`~40–50` units less than light mode), nested pill-in-pill utility capsules, and hairline-outlined giant ghost footer wordmarks.
+- **Tactile & Interactive Micro-Craft**: `scale(0.97)` press response, asymmetric open (`0.55–0.6s`, `[0.32, 0.72, 0, 1]`) vs. close (`0.24s`) drawers, zero-jitter segmented tabs (dual stacked weights + sliding pill indicator), sticky-left / `1px`-hairline numbered onboarding steppers, curved orbital preview rings, and sibling-dimming focus hovers (`opacity-35` on non-hovered items).
+- **Navigation Craft Library**: Match site domain deliberately to one of the **10 Signature Menu Archetypes** in `mo-web-ia-nav` (`navbar-craft-patterns.md`) — including *Dynamic-Island Top Pill* (menu + theme + live scroll `%`), *Top Capsule-to-Media Card*, *Two-Stage Progressive Bento Morph*, *Staggered Multi-Band Curtain*, *Bottom Floating Morph Dock*, *Detached Serif Inset Card*, *Angled Diagonal Fullscreen*, and *Physical Canvas Displacement* (`Push-Down` / `Page-Drop`).

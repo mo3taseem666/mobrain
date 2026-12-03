@@ -76,3 +76,14 @@ Animate FAQ/archive disclosures smoothly with CSS Grid instead of `height: auto`
 
 ### E. Full-Bleed Color-Band Polarity Shifts
 Alternate full-bleed surface polarities across major sections (e.g., Warm Paper -> Deep Carbon Ink -> Brand Primary Signal -> Deep Paper) rather than trapping every section in identical gray boxes. Keep section transitions smooth (`450ms`).
+
+---
+
+## 4. Tactile Micro-Physics, Tabs & Navigation Kinetics
+
+1. **Tactile Press Feedback**: Apply consistent downward compression on interactive pills/buttons (`active:scale-[0.97] transition-transform duration-150 ease-out`) so clicks feel physically grounded.
+2. **Asymmetric Sheet Open / Close Timing**: Use deliberate opening momentum (`0.55s–0.6s`, `cubic-bezier(0.32, 0.72, 0, 1)`) paired with snappy closing dismissal (`0.22s–0.26s`). Use subtle custom `linear()` or Motion springs (~4% overshoot) for tactile tab/pill settle.
+3. **Choreographed Hero Entry Ladder**: Stagger chrome and headline arrival slightly (`header island 0ms` -> `header sides 120ms` -> `H1 mask 160ms` -> `subtitle 260ms` -> `CTAs 340ms`), keeping LCP media painted without a blocking curtain.
+4. **Zero-Jitter Dual-Label Segmented Tabs**: Reserve bold label width statically (render regular label overlaid with invisible/crossfading semibold label inside the same CSS Grid cell, plus a crisp sliding white/contrast indicator pill) so switching active tab weight **never shifts neighbor tabs**.
+5. **Sibling-Dimming Focus Hover**: On quiet editorial menus or logo strips, hold the hovered item at full `opacity-100` while softly dimming sibling items (`group-hover/list:opacity-35 hover:!opacity-100 transition-opacity duration-200`) to spotlight focus effortlessly.
+6. **Kinetic Label Roll (LTR vs. RTL-Safe)**: In LTR Latin menus, staggered vertical character slot-rolls (`overflow-hidden` clip-mask with per-letter stagger) create playful precision; in **Arabic (`[dir="rtl"]`)**, NEVER split ligatures by character—animate whole words or whole lines smoothly inside an `overflow-hidden` mask instead.

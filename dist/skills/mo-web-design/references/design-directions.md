@@ -85,3 +85,14 @@ Whenever a user says *"build an alternative to / something better than `<URL>`"*
 1. **Inspect & Screenshot First**: Open the live reference URL at `1440×900` and `390×844` BEFORE writing `DESIGN.md`. Note its lighting mood, polarity shifts, headline scale, navbar morph behavior, centerpiece artwork quality, AND its exact flaws (e.g., blurry static screenshots, cropped mobile heroes, uneven pricing height, broken modals).
 2. **Match or Beat Its Production Value**: If the reference uses a dark studio-lit hero, bespoke 3D focal art, floating-to-sticky morph navbar, and bold scale, **never** downgrade your replacement into a flat beige text wireframe!
 3. **Beat Its Weaknesses Explicitly**: Fix mobile artwork framing, replace blurry screenshots with crisp interactive React UI or sharp high-res artwork, and maintain continuous scroll choreography throughout every band.
+
+---
+
+## Tactile Surface & Optical Micro-Craft
+
+Apply these studio-level finishing techniques whenever crafting light stone, warm minimal, or dark flagship layouts:
+- **Optical Dark-Mode Weight Compensation**: Drop variable font weight ~40–50 units on dark surfaces (`560 -> 510/520`) so light ink never blooms aggressively against dark canvas fills.
+- **Hairline-Ring Elevation (Ban Muddy Drop Shadows)**: Prefer crisp `1px` optical rings + whisper-soft ambient lift (`box-shadow: 0 4px 4px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.08)` on light; `ring-1 ring-white/12` on dark) over cloudy `shadow-xl` boxes. Maintain disciplined nested radii (`28px / 24px / 18px / 8px`, plus progressive squircle `corner-shape` styling where crisp curves fit).
+- **Warm-Hue Tinted Neutrals**: Shift gray surfaces slightly warm (`24°–36°` stone tint) or mineral cool rather than dead `#f5f5f5` neutral grays.
+- **Nested Pill-in-Pill Controls**: House an inset raised primary CTA pill inside a soft capsule (`[ Label  [Action Pill] ]`) for crisp header utilities and inline newsletter/trial forms.
+- **Editorial Signature Setpieces**: Consider curved orbital media card arcs under centered editorial heroes, sticky-left / `1px`-hairline vertical numbered steppers (`1–6`) with tool-switcher tiles and copyable commands, masked split-line testimonial switchers paired with dimmed brand-logo strips, and giant hairline-outlined footer watermarks.

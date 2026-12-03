@@ -1,32 +1,44 @@
 # Bespoke Navbar & Zero-Bug Menu Craft Patterns
 
-Never repeat the generic "logo left, 4 gray links center, generic pill button right" header blindly. Select one archetype matching `DESIGN.md` and enforce the engineering contract below.
+Never repeat the generic "logo left, 4 gray links center, generic pill button right" header blindly. Pick one **Bespoke Navigation Archetype** suited to the brand's domain in `DESIGN.md` and enforce the zero-bug contract below.
 
 ---
 
-## 1. Five Distinct Navbar Archetypes
+## 1. Ten Signature Navigation Archetypes
 
-1. **Editorial Split Bar**: Brand wordmark at `start`, concise top navigation grouped cleanly with generous whitespace, single high-contrast CTA or subtle language/theme switcher at `end` separated by a `1px` architectural hairline border.
-2. **Floating Precision Pill**: Compact centered floating container (`max-w-4xl`, subtle border + clean backdrop, NO heavy blurred glow) that shrinks slightly on scroll without hiding navigation or overlapping text.
-3. **Minimalist Brand + Full-Bleed Menu Drawer**: Quiet top bar showing brand mark + clean `Menu` button + primary CTA; opening the menu reveals a full-screen structured editorial grid with primary routes, contact info, and language switch (ideal for Creative Studios & Luxury brands).
-4. **Structured Command / Utility Bar**: Two-tier or utility-enhanced bar with top compact meta strip (locale toggle, support/status link, search trigger `Cmd+K`) above a crisp primary row with category mega-panels (ideal for Content Hubs, SaaS Docs, E-Commerce).
-5. **Two-Tier Editorial Masthead**: Centered bold publication/brand title in top band + balanced horizontal category strip with crisp dividers below (ideal for Media, Magazines, and Editorial platforms).
+1. **Floating-to-Sticky Morph Bar** *(SaaS & Multi-Page Platforms)*: Floating inset rounded glass capsule (`max-w-6xl`) over the dark/full-bleed Hero at `y=0`, smoothly morphing into a crisp full-width sticky header on scroll backed by a GPU `scaleX` scroll-progress hairline.
+2. **Dynamic-Island Top Morph Pill** *(AI Tools & Modern Product Sites)*: Compact top-center dark capsule combining `[=] Menu | Theme Toggle | Live Scroll %`; clicking expands a narrow (`~200–240px`), translucent frosted vertical drawer cleanly beneath the dark header cap *without dimming or blocking the live canvas behind it*, paired with LTR per-character slot-machine hover roll (or RTL masked whole-word roll in Arabic).
+3. **Top Capsule-to-Floating Media Card** *(Hardware, Robotics, Flagship Tech)*: Whisper-quiet centered floating white pill `[mark | Brand | =]` that expands downward and outward into a bounded ~50%-width rounded modal card splitting navigation links (`start`) from a live contextual video/photo preview (`end`) that swaps as each link is hovered.
+4. **Two-Stage Progressive Bento Morph** *(Multi-Category Retail & Industrial Brands)*: Compact trigger opens Stage 1 as a 50%-width stacked Bento drawer (`Primary Nav Card` over a full-bleed photographic `Contact` Bento card); hovering or selecting a top category dynamically unfolds Stage 2 into a full-viewport modular Bento grid of sub-collections and texture photography.
+5. **Staggered Multi-Band Color Curtain** *(Aerospace, Automotive, Bold Launches)*: Full-width cream/surface top pill opens by dropping 3–4 horizontal brand-color layers (deep navy -> cobalt -> thin warm accent leading trim) down at staggered velocities/delays into a ~55%-height solid band with large scannable white links.
+6. **Matte Obsidian Side Drawer + Electric Micro-Accents** *(Deep Tech, Clean Energy, Industrial)*: 50%-width matte dark (`#111310`) `end`-side drawer sliding over dimmed photography, featuring a 2x2 dot-grid toggle, 1 razor-sharp signal accent, a leading active bullet (`•`), inverted accent-fill secondary links, and chamfered CTAs.
+7. **Bottom Floating Morph Dock** *(Mobile-First SaaS, Consumer Apps, Launch Microsites)*: Compact bottom-center floating capsule (`[=] | [Mark] | [Primary CTA]`) anchored in thumb reach; clicking dims the canvas lightly and morphs the dock upward into a concise frosted card directly above a circular `[×]` dismiss anchor.
+8. **Detached Floating Card + Sibling-Dimming Serif List** *(Luxury, Fashion, Hospitality, Boutiques)*: Detached white rounded card inset cleanly from top/start/bottom viewport margins (never glued flush to screen edges) over a deeply blurred backdrop; large serif links highlight cleanly on hover while gently **dimming sibling items (`~0.3`)**.
+9. **Angled Diagonal Fullscreen Curtain + Hover Portrait** *(Creative Studios, Design Agencies, Portfolios)*: A restrained `2–4°` diagonal plane wipe reveals a dark fullscreen studio canvas pairing a tall portrait frame (`start`, crossfading per hovered link) against stacked underlined links (`end`) and compact bottom studio metadata.
+10. **Physical Canvas Displacement (`Push-Down Drawer` / `Page-Drop Spatial Deck`)** *(Architecture, Real Estate, Heavy Industry)*: Either physically pushes the entire page canvas downward into a dark shell to expose a crisp 3-column architectural top drawer (exiting with upward masked clip-out motion), OR scales and drops the live webpage to bottom-center (`~40%` preview) beneath 3–5 tall vertical category monolith cards with rotated editorial titles.
+
+### Domain -> Archetype Selection Matrix
+
+| Website Type | Top Recommended Archetypes |
+| :--- | :--- |
+| **B2B SaaS / AI Platform** | #1 Floating-to-Sticky Morph, #2 Dynamic-Island Pill, or #7 Bottom Morph Dock |
+| **Hardware / Robotics / Deep Tech** | #3 Top Capsule-to-Media Card, #5 Multi-Band Color Curtain, or #6 Matte Obsidian Side |
+| **Creative Studio / Architecture** | #9 Diagonal Fullscreen + Hover Portrait or #10 Canvas Displacement |
+| **Luxury / E-Commerce / Multi-Category** | #4 Two-Stage Progressive Bento Morph or #8 Detached Card + Sibling Dimming |
 
 ---
 
 ## 2. Zero-Bug Nav Engineering Contract
 
-Apply this exact pattern to prevent common AI menu bugs (stuck mobile drawers, broken keyboard nav, layout wrapping, z-index collisions):
+Apply this contract to prevent stuck drawers, broken keyboard navigation, multi-line wrapping, layout jitter, or RTL breaks:
 
 ```tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { List, X, CaretDown } from "@phosphor-icons/react";
 
-export function SiteNavbar({ items, locale }: NavbarProps) {
+export function SiteNavbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -39,7 +51,7 @@ export function SiteNavbar({ items, locale }: NavbarProps) {
     setOpenDropdown(null);
   }, [pathname]);
 
-  // 2. Escape key & outside-click dismissal
+  // 2. Escape key & outside-click dismissal (return focus to trigger)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -82,11 +94,10 @@ export function SiteNavbar({ items, locale }: NavbarProps) {
 ```
 
 ### Checklist Before Approving Any Navbar
-- [ ] **No `role="menu"` on site links**: Use Disclosure (`button[aria-expanded]` + `<div id="...">` containing standard `<Link>` elements).
-- [ ] **No Multi-Line Wrapping**: Test between `768px` and `1280px`—links never wrap onto two ugly lines (`whitespace-nowrap`, collapse early to drawer if >5 top-level links).
-- [ ] **Hover + Click Parity**: If a mega-menu opens on hover, include `150ms` enter/leave timeout so diagonal cursor transit doesn't drop the panel, AND allow click/Enter toggle for touch and keyboard users.
-- [ ] **Safe Z-Index Layering**: Header uses `z-40`, dropdown/mobile drawer uses `z-50`, modals use `z-60`—never eclipsed by hero images or sticky elements.
-- [ ] **GPU-Only Drawer & Popover Motion**: Animate drawers/menus via `clip-path` or `transform` (`y: "-100%" -> 0`), NEVER layout `top: "-100%" -> 0`.
-- [ ] **Mutually Exclusive & Mobile-Clamped Popovers**: Opening the mobile drawer MUST auto-dismiss any open utility popover (theme, color, locale), and dropdown panels MUST use `max-w-[calc(100vw-2rem)]` so they never clip off-screen at `375px–390px`.
-- [ ] **Lenis Anchor Integration**: Same-page anchor links scroll smoothly via `window.__mobrainLenis?.scrollTo(target, { offset: -(headerHeight + 16) })` and call `stop()`/`start()` cleanly around drawers.
-- [ ] **RTL Parity**: Mobile drawer slides from `end` or covers cleanly (`inset-0` / `end-0`), icons flip via `rtl:rotate-180`, spacing uses `ms-`/`me-`.
+- [ ] **No `role="menu"` on site links**: Use ARIA Disclosure (`<nav aria-label="...">`, `<button aria-expanded aria-controls>` + `<div id="...">` containing standard `<Link>` elements).
+- [ ] **Asymmetric Open/Close Timing**: Sheets/drawers open with deliberate ease (`550–600ms`, `cubic-bezier(0.32, 0.72, 0, 1)`) and dismiss crisply (`220–260ms`) so they feel refined without feeling sluggish.
+- [ ] **No Multi-Line Wrapping & Single Utility Controls**: Test `768px`–`1280px`—links stay `whitespace-nowrap`, and locale/theme controls never duplicate awkwardly between header and open mobile drawer.
+- [ ] **Hover Intent + Click Parity**: Mega-menus include `150ms` enter/leave delay so diagonal pointer transit never drops the panel, AND support keyboard/click toggling.
+- [ ] **Safe Z-Index Layering & GPU Motion**: Header `z-40`, drawer/dropdown `z-50`, modals `z-60`; animate strictly via `clip-path` or `transform` (`x/y/scale`, never `top: "-100%"` or `filter: blur()`).
+- [ ] **Mutually Exclusive & Mobile-Clamped Popovers**: Utility popovers use `max-w-[calc(100vw-2rem)]` and close automatically when opening mobile navigation.
+- [ ] **Arabic RTL Kinetic Safety**: Mirror drawers cleanly (`start-`/`end-`), flip directional arrows (`rtl:rotate-180`), and animate **whole-word/line masks** in `[dir="rtl"]` (never split cursive Arabic words into per-letter roll spans).

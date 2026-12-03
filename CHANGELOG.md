@@ -4,6 +4,16 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-03
+
+### Added
+- **10 Signature Menu & Navigation Archetypes (`mo-web-ia-nav`)**:
+  - Upgraded `navbar-craft-patterns.md` and `SKILL.md` with 10 distinct domain-mapped architectures (*Floating-to-Sticky Morph*, *Dynamic-Island Top Morph Pill*, *Top Capsule-to-Floating Media Card*, *Two-Stage Progressive Bento Morph*, *Staggered Multi-Band Color Curtain*, *Matte Obsidian Side Drawer*, *Bottom Floating Morph Dock*, *Detached Floating Serif Card + Sibling Dimming*, *Angled Diagonal Fullscreen Curtain + Hover Portrait*, and *Physical Canvas Displacement*: `Push-Down` / `Page-Drop`).
+  - Enforced asymmetric open/close sheet durations (`550–600ms` `[0.32, 0.72, 0, 1]` open vs. `220–260ms` close) and Arabic RTL-safe kinetic word/line masks (no character splitting on cursive links).
+- **Tactile Micro-Craft & Optical Surface Principles (`mo-web-design`, `mo-web-motion`)**:
+  - Added optical dark-mode font-weight compensation (`-40..50` units to avoid halation), hairline-ring shadows (`1px` crisp edge instead of muddy drop shadows), warm-hue neutral palettes, nested pill-in-pill utility capsules, and editorial setpieces (curved orbital rings, sticky-left / vertical hairline-stepper onboarding, masked testimonial logo switchers, giant hairline ghost footer wordmarks).
+  - Added `scale(0.97)` tactile press feedback, zero-jitter dual-label segmented tabs, choreographed hero entry staggers, sibling-dimming focus hovers (`opacity-35`), and Taste Vault benchmark `0D`.
+
 ## [1.6.0] - 2026-12-03
 
 ### Added

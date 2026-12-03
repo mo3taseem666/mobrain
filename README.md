@@ -109,7 +109,7 @@ npm run sync:all
 | `mo-web-init` | User-invoked | Bootstraps Next.js (`--yes` defaults), `(site)`/`(admin)` groups, Drizzle, Better Auth, shadcn + Phosphor |
 | `mo-web-design` | Model-invoked | Prevents First & Second-Order AI Slop; enforces AR/EN RTL-first, Phosphor icons, Hero-First cold review |
 | `mo-web-motion` | Model-invoked | Lenis smooth scroll, GSAP/`motion/react` choreography, LCP-safe splash, hero image motion, WebGL & 60fps budget |
-| `mo-web-ia-nav` | Model-invoked | Multi-page architecture by default + 5 Navbar archetypes & zero-bug menu engineering |
+| `mo-web-ia-nav` | Model-invoked | Multi-page architecture by default + 10 bespoke menu archetypes & zero-bug engineering |
 | `mo-web-dashboard` | Model-invoked | Dedicated sidebar routes, Smart Modal/Sheet CRUD, TanStack Table + `nuqs`, `Sonner`, `AlertDialog` |
 | `mo-web-seo` | Model-invoked | Next.js Metadata API, `sitemap.ts`, `robots.ts`, JSON-LD, `/admin/seo` GSC/GA4 + SERP Preview + 301 Redirects |
 | `mo-web-security` | Model-invoked | `server-only` DAL, auth+RBAC+Zod Server Actions, CSP/headers, DOMPurify, safe uploads, rate limiting |
