@@ -7,14 +7,18 @@ All MoBrain tooling runs with pure Node.js (`>= 22.0.0`) and zero third-party ru
 ## 1. Unified CLI (`bin/mobrain.mjs`)
 
 ### `mobrain install [options]`
-One-command installer wrapping `sync` with sensible defaults:
-- *(default)* — Installs active Antigravity plugins (`mobrain-core` and `mobrain-websites`) under `~/.gemini/config/plugins/`.
-- `--project` — Installs skills into `<cwd>/.agents/skills/`, copies `mobrain-lint.mjs` into `<cwd>/.agents/scripts/`, and merges MoBrain rules safely into `<cwd>/AGENTS.md` (use `--dest <path>` to target a different directory).
+Universal one-command installer wrapping `sync` with sensible defaults:
+- *(default)* / `--project` — Installs skills into `<cwd>/.agents/skills/`, copies `mobrain-lint.mjs` into `<cwd>/.agents/scripts/`, and merges MoBrain rules safely into `<cwd>/AGENTS.md`.
+- `--claude` — Installs `.claude/skills/`, `.claude/agents/`, `CLAUDE.md`, `.claude/hooks/research-install-gate.mjs`, `.claude/scripts/mobrain-lint.mjs`, and wires the `PreToolUse` `Bash` hook into `.claude/settings.json`.
+- `--cursor` — Generates `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`), plus `.agents/skills/`, `.agents/scripts/mobrain-lint.mjs`, and `AGENTS.md`.
+- `--codex` — Alias for universal project setup (`.agents/skills/` + `AGENTS.md` + linter).
+- `--antigravity` — Installs active plugins (`mobrain-core` and `mobrain-websites`) under `~/.gemini/config/plugins/`.
+- `--dest <path>` — Override destination directory (defaults to current working directory for project/agent targets).
 - `--modules core,websites` — Install only specific modules.
 - `--dry-run` / `--json` — Preview changes or emit JSON summary.
 
 ### `mobrain doctor [--json]`
-Inspects your Node runtime, active/planned modules from `mobrain.config.json`, whether `mobrain-core` and `mobrain-websites` are installed under `~/.gemini/config/plugins/`, and executes `validateRepo()`.
+Inspects your Node runtime, active/planned modules from `mobrain.config.json`, installed Antigravity plugins under `~/.gemini/config/plugins/`, and executes `validateRepo()`.
 
 ### `mobrain validate`
 Validates the MoBrain repository itself:
@@ -32,9 +36,11 @@ Scans any Next.js / React project for MoBrain standards:
 
 ### `mobrain sync [options]`
 Exports active modules from the repository to target agent harnesses:
-- `--target antigravity` *(default)* — Builds self-contained plugins under `~/.gemini/config/plugins/mobrain-<module>/` (override path with `--dest`). Places `hooks.json` at plugin root, bundles `approved-stack.json` inside `hooks/`, bundles `scripts/mobrain-lint.mjs`, and strips internal keys from `plugin.json`.
-- `--target project --dest <repo-path>` — Installs skills into `<repo-path>/.agents/skills/`, copies `mobrain-lint.mjs` into `<repo-path>/.agents/scripts/`, and updates `<repo-path>/AGENTS.md` between `<!-- MOBRAIN:START -->` and `<!-- MOBRAIN:END -->` markers without clobbering existing content (such as Next.js's built-in `AGENTS.md`).
-- `--target portable` — Generates `dist/skills/` (flat `skills.sh` format compatible with Cursor, Codex, OpenCode, Windsurf), `dist/claude-plugin/`, and `.claude-plugin/marketplace.json`.
+- `--target project` / `--target codex` — Installs skills into `<repo-path>/.agents/skills/`, copies `mobrain-lint.mjs` into `<repo-path>/.agents/scripts/`, and updates `<repo-path>/AGENTS.md` between `<!-- MOBRAIN:START -->` and `<!-- MOBRAIN:END -->` markers without clobbering existing content (such as Next.js's built-in `AGENTS.md`).
+- `--target claude --dest <repo-path>` — Builds `.claude/skills/`, `.claude/agents/`, `.claude/hooks/` + `approved-stack.json`, `.claude/scripts/mobrain-lint.mjs`, updates `CLAUDE.md`, and registers the `PreToolUse` `Bash` gate inside `.claude/settings.json`.
+- `--target cursor --dest <repo-path>` — Generates `.cursor/rules/<pluginName>.mdc` (`alwaysApply: true`) plus `.agents/skills/`, linter, and `AGENTS.md`.
+- `--target antigravity` *(default for `sync`)* — Builds self-contained plugins under `~/.gemini/config/plugins/mobrain-<module>/` (override path with `--dest`). Places `hooks.json` at plugin root, bundles `approved-stack.json` inside `hooks/`, bundles `scripts/mobrain-lint.mjs`, and strips internal keys from `plugin.json`.
+- `--target portable` — Generates `dist/skills/` (flat `skills.sh` format), `dist/claude-plugin/` (with `hooks/hooks.json` + dual-protocol gate), and `.claude-plugin/marketplace.json`.
 - `--modules core,websites` — Sync only specific modules.
 - `--dry-run` — Preview sync actions without writing files.
 

@@ -50,5 +50,5 @@ pnpm dlx shadcn@latest init -t next -d --rtl --yes
 - Add core shadcn primitives: `button`, `dialog`, `sheet`, `alert-dialog`, `dropdown-menu`, `table`, `input`, `textarea`, `select`, `badge`, `tooltip`, `skeleton`, `sidebar`, `command`, `tabs`.
 
 ### 6. Verify Baseline
-- Run `pnpm typecheck` (or `npx tsc --noEmit`), `pnpm build`, and `node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --strict` (or `mobrain lint . --strict` if CLI is linked globally).
+- Run `pnpm typecheck` (or `npx tsc --noEmit`), `pnpm build`, and `npx mobrain lint . --strict` (or `node .agents/scripts/mobrain-lint.mjs . --strict`).
 - Only proceed to feature sprints once the baseline builds and lints cleanly.

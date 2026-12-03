@@ -26,15 +26,16 @@ Usage:
   mobrain <command> [options]
 
 Commands:
-  install   One-command setup for Antigravity plugins (default) or a project (--project)
-              Options: --project  --dest <path>  --modules core,websites  --dry-run  --json
-  sync      Sync modules into Antigravity, a project, or portable dist/
-              Options: --target antigravity|project|portable
+  install   Universal setup into the current project (default), or target a specific agent
+              Options: --claude  --cursor  --codex  --antigravity  --project
+                       --dest <path>  --modules core,websites  --dry-run  --json
+  sync      Sync modules into any target harness
+              Options: --target project|claude|cursor|codex|antigravity|portable
                        --modules core,websites  --dest <path>  --dry-run
   lint      Run the zero-dependency anti-slop, RTL, Dashboard UX & SEO scanner
               Usage: mobrain lint <target-dir> [--strict] [--json] [--mode site|dashboard|all]
   validate  Validate SKILL.md frontmatter, AGENTS.md budgets, links, and manifests
-  doctor    Inspect environment, installed Antigravity plugins, and repo health
+  doctor    Inspect environment, active modules, installed plugins, and repo health
               Options: --json
 
 Options:
@@ -129,7 +130,8 @@ function runDoctor(args) {
 }
 
 function runInstall(subArgs) {
-  let target = "antigravity";
+  let target = "project";
+  let explicitTarget = false;
   let dest = null;
   let modules = null;
   let dryRun = false;
@@ -137,18 +139,43 @@ function runInstall(subArgs) {
 
   for (let i = 0; i < subArgs.length; i++) {
     const arg = subArgs[i];
-    if (arg === "--project") target = "project";
-    else if (arg === "--dry-run") dryRun = true;
-    else if (arg === "--json") asJson = true;
-    else if (arg === "--target" && subArgs[i + 1]) target = subArgs[++i];
-    else if (arg.startsWith("--target=")) target = arg.split("=")[1];
-    else if (arg === "--dest" && subArgs[i + 1]) dest = subArgs[++i];
-    else if (arg.startsWith("--dest=")) dest = arg.split("=")[1];
-    else if (arg === "--modules" && subArgs[i + 1]) modules = subArgs[++i];
-    else if (arg.startsWith("--modules=")) modules = arg.split("=")[1];
+    if (arg === "--project") {
+      target = "project";
+      explicitTarget = true;
+    } else if (arg === "--claude") {
+      target = "claude";
+      explicitTarget = true;
+    } else if (arg === "--cursor") {
+      target = "cursor";
+      explicitTarget = true;
+    } else if (arg === "--codex") {
+      target = "codex";
+      explicitTarget = true;
+    } else if (arg === "--antigravity") {
+      target = "antigravity";
+      explicitTarget = true;
+    } else if (arg === "--dry-run") {
+      dryRun = true;
+    } else if (arg === "--json") {
+      asJson = true;
+    } else if (arg === "--target" && subArgs[i + 1]) {
+      target = subArgs[++i];
+      explicitTarget = true;
+    } else if (arg.startsWith("--target=")) {
+      target = arg.split("=")[1];
+      explicitTarget = true;
+    } else if (arg === "--dest" && subArgs[i + 1]) {
+      dest = subArgs[++i];
+    } else if (arg.startsWith("--dest=")) {
+      dest = arg.split("=")[1];
+    } else if (arg === "--modules" && subArgs[i + 1]) {
+      modules = subArgs[++i];
+    } else if (arg.startsWith("--modules=")) {
+      modules = arg.split("=")[1];
+    }
   }
 
-  if (target === "project" && !dest) {
+  if (["project", "codex", "claude", "cursor"].includes(target) && !dest) {
     dest = process.cwd();
   }
 
@@ -171,11 +198,26 @@ function runInstall(subArgs) {
       console.log(`  - ${item.plugin} -> ${item.path}`);
     }
     console.log("\nRun 'mobrain doctor' to verify or 'mobrain lint . --strict' in any Next.js project.");
-  } else if (outcome.target === "project") {
-    console.log(`MoBrain v${pkg.version} installed into project${suffix}: ${outcome.result.projectRoot}`);
+  } else if (outcome.target === "claude") {
+    console.log(`MoBrain v${pkg.version} installed for Claude Code${suffix}: ${outcome.result.projectRoot}`);
+    console.log(`  - ${outcome.result.skillsCount} skills -> .claude/skills/`);
+    console.log("  - reviewer agent -> .claude/agents/mobrain-reviewer.md");
+    console.log("  - install gate hook -> .claude/hooks/research-install-gate.mjs + .claude/settings.json");
+    console.log("  - rules merged -> CLAUDE.md");
+  } else if (outcome.target === "cursor") {
+    console.log(`MoBrain v${pkg.version} installed for Cursor${suffix}: ${outcome.result.projectRoot}`);
+    console.log(`  - ${outcome.result.mdcFiles.length} .mdc rules -> .cursor/rules/`);
+    console.log(`  - ${outcome.result.skillsCount} skills -> .agents/skills/`);
+    console.log("  - rules merged -> AGENTS.md");
+  } else if (outcome.target === "project" || outcome.target === "codex") {
+    const label = outcome.target === "codex" ? "for Codex / Universal Agents" : "into project";
+    console.log(`MoBrain v${pkg.version} installed ${label}${suffix}: ${outcome.result.projectRoot}`);
     console.log(`  - ${outcome.result.skillsCount} skills -> .agents/skills/`);
     console.log("  - linter -> .agents/scripts/mobrain-lint.mjs");
     console.log("  - rules merged -> AGENTS.md");
+    if (!explicitTarget) {
+      console.log("\nTip: For agent-specific extras, pass --claude, --cursor, --codex, or --antigravity.");
+    }
   } else if (outcome.target === "portable") {
     console.log(`MoBrain v${pkg.version} exported portable bundle${suffix}: ${outcome.result.distRoot}`);
     console.log(`  - ${outcome.result.skillsCount} skills exported`);

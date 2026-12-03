@@ -127,12 +127,31 @@ test("5. research-install-gate.mjs enforces approved, discouraged, unlisted, and
   ];
 
   for (const tc of cases) {
-    const res = runNode(hook, [], { toolCall: { name: "run_command", args: { CommandLine: tc.cmd } } });
-    assert.equal(res.status, 0, `Hook crashed for '${tc.cmd}': ${res.stderr}`);
-    const out = JSON.parse(res.stdout);
-    assert.equal(out.decision, tc.expected, `Command '${tc.cmd}' expected ${tc.expected}, got ${res.stdout}`);
+    // Antigravity PreToolUse payload
+    const agyRes = runNode(hook, [], { toolCall: { name: "run_command", args: { CommandLine: tc.cmd } } });
+    assert.equal(agyRes.status, 0, `Antigravity hook crashed for '${tc.cmd}': ${agyRes.stderr}`);
+    const agyOut = JSON.parse(agyRes.stdout);
+    assert.equal(agyOut.decision, tc.expected, `Command '${tc.cmd}' expected ${tc.expected}, got ${agyRes.stdout}`);
     if (tc.mustMatch) {
-      assert.match(out.reason, tc.mustMatch);
+      assert.match(agyOut.reason, tc.mustMatch);
+    }
+
+    // Claude Code PreToolUse Bash payload
+    const claudeRes = runNode(hook, [], {
+      hook_event_name: "PreToolUse",
+      tool_name: "Bash",
+      tool_input: { command: tc.cmd },
+    });
+    assert.equal(claudeRes.status, 0, `Claude hook crashed for '${tc.cmd}': ${claudeRes.stderr}`);
+    const claudeOut = JSON.parse(claudeRes.stdout);
+    if (tc.expected === "allow") {
+      assert.deepEqual(claudeOut, {}, `Claude allow expected {}, got ${claudeRes.stdout}`);
+    } else {
+      assert.equal(claudeOut.hookSpecificOutput?.hookEventName, "PreToolUse");
+      assert.equal(claudeOut.hookSpecificOutput?.permissionDecision, "deny");
+      if (tc.mustMatch) {
+        assert.match(claudeOut.hookSpecificOutput?.permissionDecisionReason, tc.mustMatch);
+      }
     }
   }
 });
@@ -198,7 +217,42 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     assert.ok(existsSync(path.join(portDest, "skills", "mo-brain", "SKILL.md")));
     assert.ok(existsSync(path.join(portDest, "skills", "mo-web-dashboard", "SKILL.md")));
     assert.ok(existsSync(path.join(portDest, "claude-plugin", ".claude-plugin", "plugin.json")));
+    assert.ok(existsSync(path.join(portDest, "claude-plugin", "hooks", "hooks.json")));
+    assert.ok(existsSync(path.join(portDest, "claude-plugin", "hooks", "research-install-gate.mjs")));
+    assert.ok(existsSync(path.join(portDest, "claude-plugin", "hooks", "approved-stack.json")));
     assert.ok(existsSync(path.join(tmpRoot, "portable-out", ".claude-plugin", "marketplace.json")));
+
+    // 7d: Claude target merges CLAUDE.md + .claude/settings.json idempotently
+    const claudeDest = path.join(tmpRoot, "claude-next-app");
+    mkdirSyncSafe(path.join(claudeDest, ".claude"), { recursive: true });
+    writeFileSync(path.join(claudeDest, ".claude", "settings.json"), JSON.stringify({ customSetting: "keep" }, null, 2));
+    const claudeRes1 = runNode("scripts/sync.mjs", ["--target", "claude", "--dest", claudeDest]);
+    const claudeRes2 = runNode("scripts/sync.mjs", ["--target", "claude", "--dest", claudeDest]);
+    assert.equal(claudeRes1.status, 0, claudeRes1.stderr);
+    assert.equal(claudeRes2.status, 0, claudeRes2.stderr);
+    assert.ok(existsSync(path.join(claudeDest, ".claude", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(claudeDest, ".claude", "agents", "mobrain-reviewer.md")));
+    assert.ok(existsSync(path.join(claudeDest, ".claude", "hooks", "research-install-gate.mjs")));
+    assert.ok(existsSync(path.join(claudeDest, ".claude", "hooks", "approved-stack.json")));
+    assert.ok(existsSync(path.join(claudeDest, ".claude", "scripts", "mobrain-lint.mjs")));
+    assert.ok(readFileSync(path.join(claudeDest, "CLAUDE.md"), "utf8").includes("<!-- MOBRAIN:START -->"));
+    const claudeSettings = JSON.parse(readFileSync(path.join(claudeDest, ".claude", "settings.json"), "utf8"));
+    assert.equal(claudeSettings.customSetting, "keep");
+    assert.equal(claudeSettings.hooks.PreToolUse.length, 1);
+    assert.equal(claudeSettings.hooks.PreToolUse[0].matcher, "Bash");
+
+    // 7e: Cursor target creates .cursor/rules/*.mdc with alwaysApply: true + .agents/skills + AGENTS.md
+    const cursorDest = path.join(tmpRoot, "cursor-next-app");
+    mkdirSyncSafe(cursorDest);
+    const cursorRes = runNode("scripts/sync.mjs", ["--target", "cursor", "--dest", cursorDest]);
+    assert.equal(cursorRes.status, 0, cursorRes.stderr);
+    const coreMdc = readFileSync(path.join(cursorDest, ".cursor", "rules", "mobrain-core.mdc"), "utf8");
+    const webMdc = readFileSync(path.join(cursorDest, ".cursor", "rules", "mobrain-websites.mdc"), "utf8");
+    assert.match(coreMdc, /^---\ndescription: "/);
+    assert.ok(coreMdc.includes("alwaysApply: true"));
+    assert.ok(webMdc.includes("alwaysApply: true"));
+    assert.ok(existsSync(path.join(cursorDest, ".agents", "skills", "mo-web-design", "SKILL.md")));
+    assert.ok(existsSync(path.join(cursorDest, "AGENTS.md")));
   } finally {
     rmSync(tmpRoot, { recursive: true, force: true });
   }
@@ -233,21 +287,52 @@ test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and li
 
   const tmpInstallRoot = mkdtempSync(path.join(os.tmpdir(), "mobrain-cli-install-"));
   try {
+    // Default `install` targets universal project (.agents/skills + AGENTS.md + linter)
+    const tmpDefaultProj = path.join(tmpInstallRoot, "default-proj");
+    mkdirSyncSafe(tmpDefaultProj, { recursive: true });
+    const defaultInstall = runNode(cli, ["install", "--dest", tmpDefaultProj]);
+    assert.equal(defaultInstall.status, 0, defaultInstall.stderr);
+    assert.match(defaultInstall.stdout, /installed into project/);
+    assert.ok(existsSync(path.join(tmpDefaultProj, ".agents", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(tmpDefaultProj, ".agents", "scripts", "mobrain-lint.mjs")));
+    assert.ok(existsSync(path.join(tmpDefaultProj, "AGENTS.md")));
+
+    // Explicit --antigravity flag
     const tmpAgy = path.join(tmpInstallRoot, "agy");
-    const agyInstall = runNode(cli, ["install", "--dest", tmpAgy]);
+    const agyInstall = runNode(cli, ["install", "--antigravity", "--dest", tmpAgy]);
     assert.equal(agyInstall.status, 0, agyInstall.stderr);
     assert.match(agyInstall.stdout, /installed for Antigravity/);
     assert.ok(existsSync(path.join(tmpAgy, "mobrain-core", "hooks.json")));
     assert.ok(existsSync(path.join(tmpAgy, "mobrain-websites", "plugin.json")));
 
-    const tmpProj = path.join(tmpInstallRoot, "proj");
-    mkdirSyncSafe(tmpProj, { recursive: true });
-    const projInstall = runNode(cli, ["install", "--project", "--dest", tmpProj]);
-    assert.equal(projInstall.status, 0, projInstall.stderr);
-    assert.match(projInstall.stdout, /installed into project/);
-    assert.ok(existsSync(path.join(tmpProj, ".agents", "skills", "mo-web-init", "SKILL.md")));
-    assert.ok(existsSync(path.join(tmpProj, ".agents", "scripts", "mobrain-lint.mjs")));
-    assert.ok(existsSync(path.join(tmpProj, "AGENTS.md")));
+    // Explicit --claude flag
+    const tmpClaude = path.join(tmpInstallRoot, "claude");
+    mkdirSyncSafe(tmpClaude, { recursive: true });
+    const claudeInstall = runNode(cli, ["install", "--claude", "--dest", tmpClaude]);
+    assert.equal(claudeInstall.status, 0, claudeInstall.stderr);
+    assert.match(claudeInstall.stdout, /installed for Claude Code/);
+    assert.ok(existsSync(path.join(tmpClaude, ".claude", "settings.json")));
+    assert.ok(existsSync(path.join(tmpClaude, ".claude", "hooks", "research-install-gate.mjs")));
+    assert.ok(existsSync(path.join(tmpClaude, "CLAUDE.md")));
+
+    // Explicit --cursor flag
+    const tmpCursor = path.join(tmpInstallRoot, "cursor");
+    mkdirSyncSafe(tmpCursor, { recursive: true });
+    const cursorInstall = runNode(cli, ["install", "--cursor", "--dest", tmpCursor]);
+    assert.equal(cursorInstall.status, 0, cursorInstall.stderr);
+    assert.match(cursorInstall.stdout, /installed for Cursor/);
+    assert.ok(existsSync(path.join(tmpCursor, ".cursor", "rules", "mobrain-core.mdc")));
+    assert.ok(existsSync(path.join(tmpCursor, ".cursor", "rules", "mobrain-websites.mdc")));
+    assert.ok(existsSync(path.join(tmpCursor, "AGENTS.md")));
+
+    // Explicit --codex flag
+    const tmpCodex = path.join(tmpInstallRoot, "codex");
+    mkdirSyncSafe(tmpCodex, { recursive: true });
+    const codexInstall = runNode(cli, ["install", "--codex", "--dest", tmpCodex]);
+    assert.equal(codexInstall.status, 0, codexInstall.stderr);
+    assert.match(codexInstall.stdout, /installed for Codex/);
+    assert.ok(existsSync(path.join(tmpCodex, ".agents", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(tmpCodex, "AGENTS.md")));
   } finally {
     rmSync(tmpInstallRoot, { recursive: true, force: true });
   }

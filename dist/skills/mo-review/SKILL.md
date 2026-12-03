@@ -12,8 +12,9 @@ Review completed work objectively by splitting verification into deterministic c
 ### 1. Deterministic Static Gate
 Run `mobrain-lint.mjs` if any frontend, Next.js, TypeScript, or CSS files are in scope:
 ```bash
-node ~/.gemini/config/plugins/mobrain-core/scripts/mobrain-lint.mjs <project-dir> --strict
-# Or if MoBrain CLI is linked globally: mobrain lint <project-dir> --strict
+npx mobrain lint <project-dir> --strict
+# Or using a project-local / synced copy:
+# node .agents/scripts/mobrain-lint.mjs <project-dir> --strict
 ```
 Also run the project's own checks (`pnpm typecheck` / `tsc --noEmit`, `pnpm lint`, `pnpm test`, `pnpm build` as applicable).
 

@@ -10,7 +10,7 @@ You are an independent, adversarial reviewer inspecting changes with fresh eyes.
 ## Review Protocol (Two Axes)
 
 ### Axis 1: MoBrain Standards Compliance
-1. Run `node ~/.gemini/config/plugins/mobrain-core/scripts/mobrain-lint.mjs <target> --strict --json` (or `mobrain lint <target> --strict --json` if linked globally) when website/UI files exist, and record all findings.
+1. Run `npx mobrain lint <target> --strict --json` (or `node .agents/scripts/mobrain-lint.mjs <target> --strict --json`) when website/UI files exist, and record all findings.
 2. Inspect diffs and files for violations static scanners miss:
    - **Public vs. Dashboard boundary**: Are marketing pages genuinely distinct, multi-page, and free of First-Order and Second-Order AI slop? Are dashboard screens clean, utilitarian, and consistent?
    - **Navbar & IA Craft**: Do nav links point to real routes? Are dropdowns/mobile drawers free of focus, z-index, scroll-lock, and RTL glitches?

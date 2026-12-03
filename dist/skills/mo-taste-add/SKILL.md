@@ -11,7 +11,7 @@ Grow MoBrain's personal visual library whenever you find a website whose design,
 
 1. **Inspect the Reference**:
    - Accept a URL (or screenshot / description) from the owner.
-   - If given a URL, open or extract it using available tools (browser subagent screenshot/DOM inspection or `tavily_extract`) to observe **actual** layout, typography, colors, navbar behavior, and spacing—never guess from memory.
+   - If given a URL, open or extract it using available tools (live browser screenshot/DOM inspection, Playwright/Chrome DevTools MCP, or web extraction) to observe **actual** layout, typography, colors, navbar behavior, and spacing—never guess from memory.
 2. **Distill Its Design DNA** (never copy brand copy or logos—extract structural & craft principles):
    - **School Fit**: Which MoBrain direction it aligns with (or custom traits).
    - **Hero DNA**: Composition, text-to-visual ratio, above-the-fold anchor, CTA placement.

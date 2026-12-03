@@ -219,6 +219,126 @@ function syncProject(modules, destProject, dryRun) {
   return { projectRoot, skillsCount: installedSkills.length, skills: installedSkills };
 }
 
+function syncClaude(modules, destProject, dryRun) {
+  if (!destProject) {
+    throw new Error("--dest <project-path> is required when --target claude");
+  }
+  const projectRoot = path.resolve(destProject);
+  const claudeDir = path.join(projectRoot, ".claude");
+  const skillsDest = path.join(claudeDir, "skills");
+  const agentsDest = path.join(claudeDir, "agents");
+  const hooksDest = path.join(claudeDir, "hooks");
+  if (!dryRun) {
+    mkdirSync(skillsDest, { recursive: true });
+    mkdirSync(hooksDest, { recursive: true });
+  }
+
+  const installedSkills = [];
+  for (const { modDir } of modules) {
+    const srcSkills = path.join(modDir, "skills");
+    if (existsSync(srcSkills)) {
+      for (const entry of readdirSync(srcSkills, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const destSkill = path.join(skillsDest, entry.name);
+        ensureCleanDir(destSkill, dryRun);
+        copyIfExists(path.join(srcSkills, entry.name), destSkill, dryRun);
+        installedSkills.push(entry.name);
+      }
+    }
+    const srcAgents = path.join(modDir, "agents");
+    if (existsSync(srcAgents)) {
+      copyIfExists(srcAgents, agentsDest, dryRun);
+    }
+  }
+
+  const gateSrc = path.join(REPO_ROOT, "core", "hooks", "scripts", "research-install-gate.mjs");
+  const gateDest = path.join(hooksDest, "research-install-gate.mjs");
+  copyIfExists(gateSrc, gateDest, dryRun);
+  copyIfExists(
+    path.join(REPO_ROOT, "config", "approved-stack.json"),
+    path.join(hooksDest, "approved-stack.json"),
+    dryRun
+  );
+  if (!dryRun && existsSync(gateDest)) {
+    chmodSync(gateDest, 0o755);
+  }
+
+  copyIfExists(
+    path.join(REPO_ROOT, "scripts", "mobrain-lint.mjs"),
+    path.join(claudeDir, "scripts", "mobrain-lint.mjs"),
+    dryRun
+  );
+
+  const claudeMdPath = path.join(projectRoot, "CLAUDE.md");
+  upsertManagedAgentsBlock(claudeMdPath, modules, dryRun);
+
+  const settingsPath = path.join(claudeDir, "settings.json");
+  const hookCmd = 'node "${CLAUDE_PROJECT_DIR}/.claude/hooks/research-install-gate.mjs"';
+  let settings = {};
+  if (existsSync(settingsPath)) {
+    try {
+      settings = JSON.parse(readFileSync(settingsPath, "utf8"));
+    } catch {
+      settings = {};
+    }
+  }
+  if (!settings.hooks || typeof settings.hooks !== "object") settings.hooks = {};
+  if (!Array.isArray(settings.hooks.PreToolUse)) settings.hooks.PreToolUse = [];
+
+  const alreadyRegistered = settings.hooks.PreToolUse.some(
+    (entry) =>
+      entry?.matcher === "Bash" &&
+      Array.isArray(entry?.hooks) &&
+      entry.hooks.some((h) => String(h?.command || "").includes("research-install-gate.mjs"))
+  );
+  if (!alreadyRegistered) {
+    settings.hooks.PreToolUse.push({
+      matcher: "Bash",
+      hooks: [{ type: "command", command: hookCmd }],
+    });
+  }
+  if (!dryRun) {
+    mkdirSync(claudeDir, { recursive: true });
+    writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
+  }
+
+  return {
+    projectRoot,
+    skillsCount: installedSkills.length,
+    skills: installedSkills,
+    settingsPath,
+    claudeMdPath,
+  };
+}
+
+function syncCursor(modules, destProject, dryRun) {
+  if (!destProject) {
+    throw new Error("--dest <project-path> is required when --target cursor");
+  }
+  const base = syncProject(modules, destProject, dryRun);
+  const cursorRulesDir = path.join(base.projectRoot, ".cursor", "rules");
+  const mdcFiles = [];
+
+  for (const { entry, modDir, modMeta } of modules) {
+    const ruleFile = path.join(modDir, "rules", "AGENTS.md");
+    if (!existsSync(ruleFile)) continue;
+    const desc =
+      modMeta?.plugin?.description || `MoBrain ${entry.pluginName} engineering rules`;
+    const mdcContent =
+      `---\ndescription: ${JSON.stringify(desc)}\nglobs: ""\nalwaysApply: true\n---\n\n` +
+      readFileSync(ruleFile, "utf8").trim() +
+      "\n";
+    const outFile = path.join(cursorRulesDir, `${entry.pluginName}.mdc`);
+    if (!dryRun) {
+      mkdirSync(cursorRulesDir, { recursive: true });
+      writeFileSync(outFile, mdcContent);
+    }
+    mdcFiles.push(outFile);
+  }
+
+  return { ...base, mdcFiles };
+}
+
 function syncPortable(modules, destDist, dryRun) {
   const distRoot = path.resolve(destDist || path.join(REPO_ROOT, "dist"));
   const skillsRoot = path.join(distRoot, "skills");
@@ -240,6 +360,45 @@ function syncPortable(modules, destDist, dryRun) {
       exportedSkills.push(entry.name);
     }
     copyIfExists(path.join(modDir, "agents"), path.join(claudePluginDir, "agents"), dryRun);
+  }
+
+  // Bundle dual-protocol hook & approved stack inside Claude plugin export
+  const claudeHooksDir = path.join(claudePluginDir, "hooks");
+  copyIfExists(
+    path.join(REPO_ROOT, "core", "hooks", "scripts", "research-install-gate.mjs"),
+    path.join(claudeHooksDir, "research-install-gate.mjs"),
+    dryRun
+  );
+  copyIfExists(
+    path.join(REPO_ROOT, "config", "approved-stack.json"),
+    path.join(claudeHooksDir, "approved-stack.json"),
+    dryRun
+  );
+  if (!dryRun) {
+    mkdirSync(claudeHooksDir, { recursive: true });
+    chmodSync(path.join(claudeHooksDir, "research-install-gate.mjs"), 0o755);
+    writeFileSync(
+      path.join(claudeHooksDir, "hooks.json"),
+      JSON.stringify(
+        {
+          hooks: {
+            PreToolUse: [
+              {
+                matcher: "Bash",
+                hooks: [
+                  {
+                    type: "command",
+                    command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/research-install-gate.mjs"',
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        null,
+        2
+      ) + "\n"
+    );
   }
 
   copyIfExists(
@@ -294,8 +453,14 @@ export function runSync(rawArgs = []) {
   if (opts.target === "antigravity") {
     return { target: "antigravity", dryRun: opts.dryRun, result: syncAntigravity(modules, opts.dest, opts.dryRun) };
   }
-  if (opts.target === "project") {
-    return { target: "project", dryRun: opts.dryRun, result: syncProject(modules, opts.dest, opts.dryRun) };
+  if (opts.target === "project" || opts.target === "codex") {
+    return { target: opts.target, dryRun: opts.dryRun, result: syncProject(modules, opts.dest, opts.dryRun) };
+  }
+  if (opts.target === "claude") {
+    return { target: "claude", dryRun: opts.dryRun, result: syncClaude(modules, opts.dest, opts.dryRun) };
+  }
+  if (opts.target === "cursor") {
+    return { target: "cursor", dryRun: opts.dryRun, result: syncCursor(modules, opts.dest, opts.dryRun) };
   }
   if (opts.target === "portable") {
     return { target: "portable", dryRun: opts.dryRun, result: syncPortable(modules, opts.dest, opts.dryRun) };

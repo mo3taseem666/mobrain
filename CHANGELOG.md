@@ -4,6 +4,20 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-03
+
+### Added
+- **Universal Multi-Agent Sync & `mobrain install` Flags (`scripts/sync.mjs`, `bin/mobrain.mjs`)**:
+  - `--claude` (`--target claude`): installs `.claude/skills/`, `.claude/agents/`, `CLAUDE.md`, `.claude/hooks/`, `.claude/scripts/mobrain-lint.mjs`, and idempotently registers the `PreToolUse` `Bash` guard inside `.claude/settings.json`.
+  - `--cursor` (`--target cursor`): generates `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`) plus `.agents/skills/`, linter, and `AGENTS.md`.
+  - `--codex` (`--target codex`): installs universal `.agents/skills/`, `AGENTS.md`, and `.agents/scripts/mobrain-lint.mjs`.
+  - `--antigravity` (`--target antigravity`): installs modular plugins into `~/.gemini/config/plugins/`.
+  - Default `mobrain install` (no flags) now installs universal project rules/skills rather than assuming Antigravity.
+- **Dual-Protocol Install Gate (`core/hooks/scripts/research-install-gate.mjs`)**: Supports both **Claude Code** (`tool_input.command` + `hookSpecificOutput.permissionDecision`) and **Antigravity** (`toolCall.args.CommandLine` + `{ decision }`) `PreToolUse` contracts, also bundled into `dist/claude-plugin/hooks/`.
+
+### Changed
+- **100% Agent-Agnostic Skills, Reviewer & Docs**: Replaced `~/.gemini/config/plugins/...` paths inside `mo-web-init`, `mo-web-audit`, `mo-review`, `mobrain-reviewer.md`, and `session-start.mjs` with `npx mobrain lint ... --strict` (plus `.agents/scripts/mobrain-lint.mjs`), broadened browser tool wording, and rewrote `README.md` and `docs/README.ar.md` with an equal compatibility matrix across Claude Code, Cursor, Codex, `skills.sh`, and Antigravity.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

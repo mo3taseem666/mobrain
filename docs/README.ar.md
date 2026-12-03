@@ -26,29 +26,18 @@
 
 ---
 
-## التثبيت والتشغيل السريع
+## التثبيت والتشغيل السريع — يدعم كل أدوات الـ AI Coding
 
-### 1. التثبيت بأمر واحد (لك ولأصدقائك)
+| الأداة | أمر التثبيت المباشر | ما يتم تثبيته |
+| :--- | :--- | :--- |
+| **Claude Code** | `npx mobrain install --claude` | `.claude/skills/` و`CLAUDE.md` و`mobrain-reviewer` وحارس التثبيت (`PreToolUse` في `.claude/settings.json`) واللينتر |
+| **Cursor** | `npx mobrain install --cursor` | ملفات `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`) و`.agents/skills/` و`AGENTS.md` |
+| **OpenAI Codex / المشروع العام** | `npx mobrain install --codex` *(أو `npx mobrain install`)* | `.agents/skills/` و`AGENTS.md` المدمج بأمان و`.agents/scripts/mobrain-lint.mjs` |
+| **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 14 القياسية (`SKILL.md` + `references/`) |
+| **Google Antigravity** | `npx mobrain install --antigravity` | البلجنز العالمية (`mobrain-core` + `mobrain-websites`) بالـ Hooks والمراجع داخل `~/.gemini/config/plugins/` |
+| **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 33 قاعدة أمان وأداء وتصميم (بدون dependencies) |
 
-```bash
-# أ) لأي أداة AI Coding (skills.sh — Antigravity, Claude Code, Cursor, Codex, Windsurf)
-npx skills add mo3taseem666/mobrain
-
-# ب) التثبيت الكامل لإضافات Antigravity (Skills + Rules + Hooks + Reviewer + Linter)
-npx mobrain install
-# أو مباشرة عبر GitHub:
-npx github:mo3taseem666/mobrain install
-
-# ج) تثبيت MoBrain داخل أي مشروع حالي (.agents/skills/ + AGENTS.md + Linter)
-npx mobrain install --project
-# أو مباشرة عبر GitHub:
-npx github:mo3taseem666/mobrain install --project
-
-# د) فحص أي موقع Next.js / React بـ 33 قاعدة جودة وأمان وأداء
-npx mobrain lint . --strict
-```
-
-### 2. التطوير المحلي والتعديل على MoBrain
+### التطوير المحلي والتعديل على MoBrain
 ```bash
 git clone https://github.com/mo3taseem666/mobrain.git
 cd mobrain
@@ -59,7 +48,7 @@ npm run validate
 # 2. تشغيل الاختبارات الأوتوماتيكية الكاملة
 npm test
 
-# 3. تثبيت/تحديث إضافات Antigravity وتوليد النسخ المحمولة
+# 3. مزامنة إضافات Antigravity وتوليد النسخ المحمولة
 npm run sync:all
 
 # 4. فحص حالة النظام والإضافات المثبّتة

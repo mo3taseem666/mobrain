@@ -7,7 +7,7 @@
 
 > **[الوثائق الكاملة بالعربية (Full Arabic Documentation)](./docs/README.ar.md)** | **[npm Package](https://www.npmjs.com/package/mobrain)** | **[Releases](https://github.com/mo3taseem666/mobrain/releases)**
 
-**MoBrain** is a modular **Personal Engineering & Taste Brain** for AI coding agents. It turns architectural discipline, anti-AI-slop design standards, dashboard UX laws, Arabic/English RTL-first engineering, and technical SEO into a **Single Source of Truth** with deterministic lint checks, lifecycle hooks, and multi-agent sync (`Antigravity`, `Claude Code`, `Cursor`, `Codex`, and `skills.sh`).
+**MoBrain** is a modular, **agent-agnostic Personal Engineering & Taste Brain** for AI coding tools. It turns architectural discipline, anti-AI-slop design standards, zero-lag motion performance, Next.js production security, dashboard UX laws, Arabic/English RTL-first engineering, and technical SEO into a **Single Source of Truth** synced to **Claude Code**, **Cursor**, **OpenAI Codex**, **Windsurf**, **GitHub Copilot**, **Google Antigravity**, and **`skills.sh`**.
 
 ---
 
@@ -24,44 +24,38 @@ flowchart TD
     SSOT --> WEB["modules/websites/ (Next.js + CMS/Dashboard + SEO)"]
     SSOT --> FUTURE["modules/{backend-apis,devops-deploy,security-testing,ai-agents,mobile}/"]
 
-    SSOT -->|"npx mobrain sync --target antigravity"| AGY["Antigravity Plugins (~/.gemini/config/plugins/)"]
-    SSOT -->|"npx mobrain sync --target project"| PROJ["Project .agents/skills/ + AGENTS.md"]
-    SSOT -->|"npx mobrain sync --target portable"| PORT["dist/skills/ (skills.sh, Claude Code, Cursor, Codex)"]
+    SSOT -->|"npx mobrain install --claude"| CLAUDE["Claude Code (.claude/skills + CLAUDE.md + PreToolUse Hook)"]
+    SSOT -->|"npx mobrain install --cursor"| CURSOR["Cursor (.cursor/rules/*.mdc + .agents/skills)"]
+    SSOT -->|"npx mobrain install --codex"| CODEX["Codex / Universal (.agents/skills + AGENTS.md + Linter)"]
+    SSOT -->|"npx mobrain install --antigravity"| AGY["Antigravity Plugins (~/.gemini/config/plugins/)"]
+    SSOT -->|"npx skills add mo3taseem666/mobrain"| SKILLS["skills.sh (35+ AI Coding Agents)"]
 
     subgraph ENFORCE ["3-Layer Enforcement"]
-        L1["Layer 1: Progressive Skills + Lean AGENTS.md + Citation Discipline"]
-        L2["Layer 2: Zero-Dependency Scanner (mobrain lint: Floor / Reflex / Finish)"]
-        L3["Layer 3: Lifecycle Hooks (Research-Before-Install Gate) + Fresh-Context Reviewer"]
+        L1["Layer 1: Progressive Skills + Lean Rules + Citation Discipline"]
+        L2["Layer 2: Zero-Dependency Scanner (mobrain lint: 33 Floor / Reflex / Finish rules)"]
+        L3["Layer 3: Dual-Protocol PreToolUse Install Gate + Fresh-Context Reviewer"]
     end
 
+    CLAUDE --> ENFORCE
+    CURSOR --> ENFORCE
+    CODEX --> ENFORCE
     AGY --> ENFORCE
 ```
 
 ---
 
-## Quick Start
+## Quick Start — Works With Every AI Coding Agent
 
-### 1. One-Command Installation (Recommended)
+| Agent / Tool | One-Command Setup | What Gets Installed |
+| :--- | :--- | :--- |
+| **Claude Code** | `npx mobrain install --claude` | `.claude/skills/`, `CLAUDE.md`, `mobrain-reviewer`, `PreToolUse` Bash install gate (`.claude/settings.json`), & linter |
+| **Cursor** | `npx mobrain install --cursor` | `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`), `.agents/skills/`, `AGENTS.md`, & linter |
+| **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
+| **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 14 modular Agent Skills (`SKILL.md` + `references/`) |
+| **Google Antigravity** | `npx mobrain install --antigravity` | Modular plugins (`mobrain-core` + `mobrain-websites`) with hooks & reviewer in `~/.gemini/config/plugins/` |
+| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 33-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
 
-```bash
-# A) Any AI Coding Agent (skills.sh — Antigravity, Claude Code, Cursor, Codex, Windsurf)
-npx skills add mo3taseem666/mobrain
-
-# B) Full Antigravity Bundle (Skills + Rules + Hooks + Reviewer + 33-Rule Linter)
-npx mobrain install
-# Or directly from GitHub before/without npm lookup:
-npx github:mo3taseem666/mobrain install
-
-# C) Project-Local Install (.agents/skills/ + AGENTS.md + Linter inside any repo)
-npx mobrain install --project
-# Or directly from GitHub:
-npx github:mo3taseem666/mobrain install --project
-
-# D) Scan any Next.js / React project (33 Floor/Reflex/Finish rules)
-npx mobrain lint . --strict
-```
-
-### 2. Local Development & Contributing
+### Local Development & Contributing
 ```bash
 git clone https://github.com/mo3taseem666/mobrain.git
 cd mobrain
@@ -69,17 +63,16 @@ cd mobrain
 # Validate manifests, skill line caps, AGENTS.md budgets, and doc links
 npm run validate
 
-# Run automated test suite (lint fixtures, hooks, CLI, sync, tarball)
+# Run automated test suite (lint fixtures, dual hooks, CLI, sync targets, tarball)
 npm test
 
-# Install/update modular Antigravity plugins (mobrain-core + mobrain-websites)
-# and regenerate portable dist/skills + .claude-plugin/marketplace.json
+# Sync Antigravity plugins + regenerate portable dist/skills & .claude-plugin/marketplace.json
 npm run sync:all
 ```
 
-### 3. Other Harnesses (`Claude Code`, `Cursor`, `Codex`, `skills.sh`)
+### Registries & Marketplaces
 - **npm Registry**: [npmjs.com/package/mobrain](https://www.npmjs.com/package/mobrain) (`npx mobrain install`, `npx mobrain lint . --strict`).
-- **Claude Code Marketplace (local or GitHub)**: `.claude-plugin/marketplace.json` points directly to `./dist/claude-plugin`.
+- **Claude Code Marketplace**: `.claude-plugin/marketplace.json` points directly to `./dist/claude-plugin` (including dual-protocol hooks).
 - **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 14 skills cleanly.
 - **npm & Publishing Guide**: See [docs/publishing-npm.md](./docs/publishing-npm.md).
 
@@ -128,9 +121,12 @@ npm run sync:all
 ## CLI Reference (`bin/mobrain.mjs`)
 
 ```bash
-mobrain install                         # Install Antigravity plugins (~/.gemini/config/plugins/)
-mobrain install --project               # Install skills, linter, & AGENTS.md rules into current repo
-mobrain doctor                          # Inspect Node, active modules, plugin install status, & validation
+mobrain install                         # Install .agents/skills, linter, & AGENTS.md in current project
+mobrain install --claude                # Install for Claude Code (.claude/skills, CLAUDE.md, agents, & Bash hook)
+mobrain install --cursor                # Install for Cursor (.cursor/rules/mobrain-*.mdc, .agents/skills, AGENTS.md)
+mobrain install --codex                 # Install for OpenAI Codex (.agents/skills, AGENTS.md, & linter)
+mobrain install --antigravity           # Install Antigravity plugins (~/.gemini/config/plugins/)
+mobrain doctor                          # Inspect Node, active modules, installed plugins, & validation
 mobrain validate                        # Verify frontmatter, byte/line budgets, JSON manifests, & links
 mobrain lint <dir> --strict             # Scan UI/Next.js code (Exit 2 = Floor, Exit 1 = Strict Reflex)
 mobrain sync --target portable          # Build dist/skills/ and .claude-plugin/marketplace.json

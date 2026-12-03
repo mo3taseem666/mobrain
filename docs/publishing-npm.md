@@ -35,18 +35,20 @@ npm publish --access public
 ```
 
 ### 5. Public Installation Commands
-Users across harnesses can install and run MoBrain immediately via:
+Users across every AI coding harness can install and run MoBrain immediately via:
 ```bash
-# Install Antigravity plugins globally (npm / GitHub)
+# Universal project setup (.agents/skills + AGENTS.md + linter)
 npx mobrain install
-npx github:mo3taseem666/mobrain install
 
-# Install into the current repository (.agents/skills + AGENTS.md + linter)
-npx mobrain install --project
+# Agent-specific setups (Claude Code / Cursor / Codex / Antigravity)
+npx mobrain install --claude
+npx mobrain install --cursor
+npx mobrain install --codex
+npx mobrain install --antigravity
 
 # Lint any Next.js / React project
 npx mobrain lint . --strict
 
-# Or install skills directly across Cursor / Claude Code / Codex / Antigravity via skills.sh
+# Or install skills directly across 35+ AI coding agents via skills.sh
 npx skills add mo3taseem666/mobrain
 ```

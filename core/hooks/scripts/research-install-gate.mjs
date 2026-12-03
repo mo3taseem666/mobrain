@@ -206,38 +206,55 @@ function isApprovedPackage(pkg, approvedGroups) {
   });
 }
 
-function allow() {
-  process.stdout.write(JSON.stringify({ decision: "allow" }));
+function allow(isClaude = false) {
+  process.stdout.write(JSON.stringify(isClaude ? {} : { decision: "allow" }));
 }
 
-function deny(reason) {
+function deny(reason, isClaude = false) {
+  if (isClaude) {
+    process.stdout.write(
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: "deny",
+          permissionDecisionReason: reason,
+        },
+      })
+    );
+    return;
+  }
   process.stdout.write(JSON.stringify({ decision: "deny", reason }));
 }
 
 function main() {
   const raw = readStdin().trim();
-  if (!raw) return allow();
+  if (!raw) return allow(false);
 
   let payload;
   try {
     payload = JSON.parse(raw);
   } catch {
-    return allow();
+    return allow(false);
   }
 
-  const commandLine = payload?.toolCall?.args?.CommandLine ?? "";
+  const isClaude =
+    typeof payload?.tool_input?.command === "string" ||
+    typeof payload?.hook_event_name === "string";
+
+  const commandLine =
+    payload?.toolCall?.args?.CommandLine ?? payload?.tool_input?.command ?? "";
   if (!commandLine || /(?:^|\s)MOBRAIN_RESEARCHED=1(?:\s|$)/.test(commandLine)) {
-    return allow();
+    return allow(isClaude);
   }
 
   const packages = extractInstalledPackages(commandLine);
   if (packages.length === 0) {
-    return allow();
+    return allow(isClaude);
   }
 
   const stack = loadApprovedStack();
   if (!stack) {
-    return allow();
+    return allow(isClaude);
   }
 
   const discouragedHits = [];
@@ -256,17 +273,19 @@ function main() {
 
   if (discouragedHits.length > 0) {
     return deny(
-      `MoBrain Research-Before-Install Gate: Discouraged package(s) blocked: ${discouragedHits.join("; ")}. Prefer the MoBrain alternative, or justify after research with MOBRAIN_RESEARCHED=1.`
+      `MoBrain Research-Before-Install Gate: Discouraged package(s) blocked: ${discouragedHits.join("; ")}. Prefer the MoBrain alternative, or justify after research with MOBRAIN_RESEARCHED=1.`,
+      isClaude
     );
   }
 
   if (unlisted.length > 0) {
     return deny(
-      `MoBrain Research-Before-Install Gate: Unlisted package(s) [${unlisted.join(", ")}] are not in approved-stack.json. First run the mo-research-pkg skill (verify latest release, bundle size, Next.js/React 19 compatibility, and compare 2-3 modern alternatives), present the comparison, then re-run prefixed with MOBRAIN_RESEARCHED=1 (or add to config/approved-stack.json).`
+      `MoBrain Research-Before-Install Gate: Unlisted package(s) [${unlisted.join(", ")}] are not in approved-stack.json. First run the mo-research-pkg skill (verify latest release, bundle size, Next.js/React 19 compatibility, and compare 2-3 modern alternatives), present the comparison, then re-run prefixed with MOBRAIN_RESEARCHED=1 (or add to config/approved-stack.json).`,
+      isClaude
     );
   }
 
-  return allow();
+  return allow(isClaude);
 }
 
 main();

@@ -1,18 +1,18 @@
 # Lifecycle Hooks & Approved Stack Gate
 
-MoBrain uses Antigravity lifecycle hooks (`core/hooks/hooks.json`) so engineering discipline stays active automatically across turns.
+MoBrain uses dual-protocol lifecycle hooks (`core/hooks/hooks.json` for Antigravity, plus `.claude/settings.json` / `dist/claude-plugin/hooks/hooks.json` for Claude Code) so engineering discipline stays active automatically across turns.
 
 ---
 
 ## 1. `SessionStart` Hook (`session-start.mjs`)
 
-Runs once when a new agent session begins, injecting a lightweight `systemMessage` step reminding the agent that MoBrain Core is active, to cite applied skills briefly, pass `worker.md` to subagents, research unlisted dependencies, and run `mobrain lint` before finishing website work.
+Runs once when a new Antigravity agent session begins, injecting a lightweight `systemMessage` step reminding the agent that MoBrain Core is active, to cite applied skills briefly, pass `worker.md` to subagents, research unlisted dependencies, and run `npx mobrain lint . --strict` before finishing website work.
 
 ---
 
 ## 2. `PreToolUse` Research-Before-Install Gate (`research-install-gate.mjs`)
 
-Intercepts `run_command` tool calls before execution whenever a package installation command is detected (`npm i|install|add`, `pnpm add`, `yarn add`, `bun add|install` with explicit package targets).
+Intercepts shell command tool calls before execution across **both** **Antigravity** (`run_command` via `toolCall.args.CommandLine`) and **Claude Code** (`Bash` via `tool_input.command`) whenever a package installation command is detected (`npm i|install|add`, `pnpm add`, `yarn add`, `bun add|install` with explicit package targets). Returns native allow/deny JSON (`{ decision }` for Antigravity; `{}` / `hookSpecificOutput.permissionDecision` for Claude Code).
 
 ### Smart Gate Behavior
 
@@ -34,4 +34,4 @@ Edit `config/approved-stack.json` to add new pre-vetted packages (exact names or
 npm run validate && npm test && npm run sync:all
 ```
 
-so the bundled copy inside `~/.gemini/config/plugins/mobrain-core/hooks/approved-stack.json` stays current.
+so the bundled copies inside synced Claude Code hooks (`.claude/hooks/approved-stack.json`) and Antigravity plugins (`~/.gemini/config/plugins/mobrain-core/hooks/approved-stack.json`) stay current.
