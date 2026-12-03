@@ -32,7 +32,7 @@ flowchart TD
 
     subgraph ENFORCE ["3-Layer Enforcement"]
         L1["Layer 1: Progressive Skills + Lean Rules + Citation Discipline"]
-        L2["Layer 2: Zero-Dependency Scanner (mobrain lint: 40 Floor / Reflex / Finish rules)"]
+        L2["Layer 2: Zero-Dependency Scanner (mobrain lint: 41 Floor / Reflex / Finish rules)"]
         L3["Layer 3: Dual-Protocol PreToolUse Install Gate + Fresh-Context Reviewer"]
     end
 
@@ -53,7 +53,7 @@ flowchart TD
 | **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
 | **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 14 modular Agent Skills (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | Modular plugins (`mobrain-core` + `mobrain-websites`) with hooks & reviewer in `~/.gemini/config/plugins/` |
-| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 40-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
+| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 41-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
 
 ### Local Development & Contributing
 ```bash

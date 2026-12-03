@@ -81,7 +81,8 @@ Alternate full-bleed surface polarities across major sections (e.g., Warm Paper 
 
 ## 4. Tactile Micro-Physics, Tabs & Navigation Kinetics
 
-1. **Tactile Press Feedback**: Apply consistent downward compression on interactive pills/buttons (`active:scale-[0.97] transition-transform duration-150 ease-out`) so clicks feel physically grounded.
+1. **Hover Transition Discipline (`200ms–250ms ease-out`, `P10`)**: Never ship an un-transitioned `hover:` button, link, or tab (`0ms` abrupt snap feels broken), and never apply sluggish `>= 500ms` transitions (`duration-500`, `duration-700`, `duration-1000`) to hover states. Standardize interactive buttons/links/tabs/icon nudges on **`transition-colors duration-200 ease-out`** / **`transition-transform duration-200 ease-out`** (`200ms`), and cards/table rows on **`200–250ms ease-out`**. Reserve `500–600ms` strictly for drawers, sheets, accordions, and scroll reveals.
+2. **Tactile Press Feedback**: Apply consistent downward compression on interactive pills/buttons (`active:scale-[0.97] transition-transform duration-150 ease-out`) so clicks feel physically grounded.
 2. **Asymmetric Sheet Open / Close Timing**: Use deliberate opening momentum (`0.55s–0.6s`, `cubic-bezier(0.32, 0.72, 0, 1)`) paired with snappy closing dismissal (`0.22s–0.26s`). Use subtle custom `linear()` or Motion springs (~4% overshoot) for tactile tab/pill settle.
 3. **Choreographed Hero Entry Ladder**: Stagger chrome and headline arrival slightly (`header island 0ms` -> `header sides 120ms` -> `H1 mask 160ms` -> `subtitle 260ms` -> `CTAs 340ms`), keeping LCP media painted without a blocking curtain.
 4. **Zero-Jitter Dual-Label Segmented Tabs**: Reserve bold label width statically (render regular label overlaid with invisible/crossfading semibold label inside the same CSS Grid cell, plus a crisp sliding white/contrast indicator pill) so switching active tab weight **never shifts neighbor tabs**.

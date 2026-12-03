@@ -4,6 +4,14 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-03
+
+### Added
+- **Full-Width Docked Scroll-Progress Hairline & 200ms Hover Transition Hygiene (`P10` -> 41 lint rules)**:
+  - Fixed sticky/fixed navbar scroll-progress hairlines getting trapped inside `max-w-7xl` containers by mandating mounting the `scaleX` progress bar directly under `<header>` (`absolute inset-x-0 -bottom-px`) in `navbar-craft-patterns.md` and `AGENTS.md`.
+  - Added **`P10-HOVER-TRANSITION-HYGIENE`** to `scripts/mobrain-lint.mjs`: catches interactive `<button>`, `<a>`, and `<Link>` tags with visual `hover:` states lacking `transition-*` (`0ms` abrupt snap) OR using sluggish `duration-500+` (`>=500ms`) hover durations, standardizing interactive hover transitions at **`duration-200 ease-out`** (`200–250ms` max on cards, preserving `550ms`/`240ms` for drawers/sheets).
+  - Updated `mo-web-motion`, `scroll-scenes-and-microinteractions.md`, `navbar-craft-patterns.md`, `browser-audit-rubric.md`, `worker.md`, `AGENTS.md`, `docs/lint-rules.md`, and Test 15 (`15/15` passing).
+
 ## [1.9.0] - 2026-12-03
 
 ### Added

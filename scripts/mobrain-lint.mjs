@@ -203,6 +203,81 @@ function scanRegexPerLine(lines, regex, buildFinding, findings, ignores) {
   }
 }
 
+const INTERACTIVE_HOVER_TAGS = new Set(["button", "a", "Link"]);
+
+function extractJsxOpeningTags(code, tagNamesSet) {
+  const tags = [];
+  const nameRe = /<([A-Za-z][A-Za-z0-9_]*)(?=[\s/>])/g;
+  let m;
+  while ((m = nameRe.exec(code)) !== null) {
+    const tagName = m[1];
+    if (!tagNamesSet.has(tagName)) continue;
+
+    let i = m.index + 1 + tagName.length;
+    const stack = [];
+    let closedAt = -1;
+    const limit = Math.min(code.length, m.index + 4000);
+
+    while (i < limit) {
+      const ch = code[i];
+      const top = stack[stack.length - 1];
+
+      if (top === '"' || top === "'") {
+        if (ch === "\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === top) stack.pop();
+        i++;
+        continue;
+      }
+
+      if (top === "`") {
+        if (ch === "\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === "$" && code[i + 1] === "{") {
+          stack.push("BRACE");
+          i += 2;
+          continue;
+        }
+        if (ch === "`") stack.pop();
+        i++;
+        continue;
+      }
+
+      if (top === "BRACE") {
+        if (ch === '"') stack.push('"');
+        else if (ch === "'") stack.push("'");
+        else if (ch === "`") stack.push("`");
+        else if (ch === "{") stack.push("BRACE");
+        else if (ch === "}") stack.pop();
+        i++;
+        continue;
+      }
+
+      if (ch === '"') stack.push('"');
+      else if (ch === "'") stack.push("'");
+      else if (ch === "{") stack.push("BRACE");
+      else if (ch === ">") {
+        closedAt = i;
+        break;
+      }
+      i++;
+    }
+
+    if (closedAt !== -1) {
+      tags.push({
+        tagName,
+        index: m.index,
+        rawTag: code.slice(m.index, closedAt + 1),
+      });
+    }
+  }
+  return tags;
+}
+
 function lintFile(filePath, rootDir, mode) {
   const relPath = path.relative(rootDir, filePath).replace(/\\/g, "/") || path.basename(filePath);
   const adminFile = isAdminPath(relPath);
@@ -490,6 +565,35 @@ function lintFile(filePath, rootDir, mode) {
         line: m ? lineNumberAt(code, m.index) : 1,
         message: "Animation class without motion-reduce: guard.",
       });
+    }
+
+    // Finish P10: Interactive buttons/links must use crisp 200ms–250ms hover transitions (never 0ms snap or >=500ms sluggish hover)
+    if (!uiPrimitive) {
+      const interactiveTags = extractJsxOpeningTags(code, INTERACTIVE_HOVER_TAGS);
+      const visualHoverRe = /\bhover:(?:bg-|text-|border-|opacity-|scale-|-?translate-|shadow-|ring-)/;
+      const transitionRe = /(?<![-\w])transition(?!-none\b)(?:-[\w\[\],-]+)?(?![-\w])/;
+      const slowDurationRe = /(?<![-\w])duration-(?:500|700|1000|\[\s*(?:[5-9]\d{2}|\d{4,})ms\s*\])(?![-\w])/;
+
+      for (const tag of interactiveTags) {
+        if (!/\bhover:/.test(tag.rawTag)) continue;
+        if (visualHoverRe.test(tag.rawTag) && !transitionRe.test(tag.rawTag)) {
+          pushFinding(findings, ignores, {
+            id: "P10-HOVER-TRANSITION-HYGIENE",
+            tier: "finish",
+            file: relPath,
+            line: lineNumberAt(code, tag.index),
+            message: `Interactive <${tag.tagName}> has hover state without transition (snaps abruptly in 0ms); add transition-colors or transition-transform with duration-200 ease-out.`,
+          });
+        } else if (slowDurationRe.test(tag.rawTag)) {
+          pushFinding(findings, ignores, {
+            id: "P10-HOVER-TRANSITION-HYGIENE",
+            tier: "finish",
+            file: relPath,
+            line: lineNumberAt(code, tag.index),
+            message: `Interactive <${tag.tagName}> hover transition is sluggish (>=500ms); keep hover feedback crisp at 200ms–250ms (duration-200 ease-out).`,
+          });
+        }
+      }
     }
 
     // Floor F10: dangerouslySetInnerHTML without DOMPurify or XSS-safe JSON-LD escaping

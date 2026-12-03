@@ -73,6 +73,7 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "P07-MOTION-INSTALLED-BUT-STATIC",
     "P08-HERO-NOT-FULL-VIEWPORT",
     "P09-MISSING-DISPLAY-BODY-FONT-PAIRING",
+    "P10-HOVER-TRANSITION-HYGIENE",
   ]) {
     assert.ok(foundIds.has(expectedId), `Missing expected finding ${expectedId}. Found: ${[...foundIds].join(", ")}`);
   }
@@ -701,6 +702,70 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
     const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
     assert.equal(passRes.status, 0, `Expected exit 0 with proper Arabic rhythm, got ${passRes.status}:\n${passRes.stdout}`);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("15. interactive hover without transition (0ms snap) or >=500ms triggers P10 while duration-200 ease-out passes", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-v110-hover-hygiene-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+    writeFileSync(path.join(tmpDir, "public", "images", "hero.png"), "stub");
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function s(){return [];}\n");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function r(){return {rules:[]};}\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import { Alexandria, Readex_Pro, Bricolage_Grotesque, Outfit } from "next/font/google";
+export const metadata = { title: "Radd" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" dir="ltr"><body>{children}</body></html>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `import Link from "next/link";
+export default function Page() {
+  return (
+    <main className="min-h-[100svh]">
+      <h1>Crisp Motion</h1>
+      <button onClick={() => {}} className="bg-black hover:bg-emerald-600">Snap</button>
+      <Link href="/pricing" className="transition-colors duration-700 hover:text-emerald-600">Slow</Link>
+    </main>
+  );
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 0, "P10 is Finish tier (exit 0 unless counts checked)");
+    const failReport = JSON.parse(failRes.stdout);
+    const p10Findings = failReport.findings.filter((f) => f.id === "P10-HOVER-TRANSITION-HYGIENE");
+    assert.equal(p10Findings.length, 2, `Expected 2 P10 findings (0ms snap + 700ms slow), got ${p10Findings.length}`);
+
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `import Link from "next/link";
+export default function Page() {
+  return (
+    <main className="min-h-[100svh]">
+      <h1>Crisp Motion</h1>
+      <button onClick={() => {}} className="bg-black transition-colors duration-200 ease-out hover:bg-emerald-600">Crisp</button>
+      <Link href="/pricing" className="transition-colors duration-200 ease-out hover:text-emerald-600">Crisp Link</Link>
+    </main>
+  );
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(passRes.status, 0);
+    const passReport = JSON.parse(passRes.stdout);
+    assert.equal(passReport.counts.floor, 0);
+    assert.equal(passReport.counts.reflex, 0);
+    assert.equal(passReport.counts.finish, 0, `Expected 0 finish findings, got: ${JSON.stringify(passReport.findings)}`);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
