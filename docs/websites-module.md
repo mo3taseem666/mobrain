@@ -23,7 +23,7 @@
 - **Opening Modes**: *Zero-Veil Instant LCP* (immediate SSR hero + crisp `1.2s` hairline draw) OR *Session-Gated Shutter Splash* (`<= 1.4s`, GPU `scaleY` columns, preloaded LCP hero visual).
 - **Hero Visual & Shader Craft**: Spring mouse-parallax + scroll zoom (`>= 1024px`), `mix-blend-mode: hue` adaptive artwork tinting, and low-power interactive WebGL1 GLSL backgrounds (`24/30fps` cap + `IntersectionObserver` offscreen pause).
 - **Scroll Scenes & Micro-Interactions**: Emil Kowalski easing curves, Arabic-safe `clip-path` masked line reveals (never splitting Arabic chars), pinned horizontal tracks with clean transition timing, zero-rerender floating progress HUDs, and physics `MagneticButton`s.
-- **Core Web Vitals Budget**: `LCP < 1.5s`, `CLS < 0.05`, `INP < 100ms`, `60fps` GPU compositor properties (`transform`, `opacity`, `clip-path` only).
+- **Core Web Vitals & Zero-Lag Budget**: Keep `page.tsx` as Server Components (`R16`), wrap animated client islands in `<LazyMotion features={domAnimation} strict>` + `m.div` (~4.6 KB), lazy-load WebGL via `next/dynamic(..., { ssr: false })`, ban animating `filter: blur(...)` (`R12`) and `transition-all` (`R13`), enforce `cancelAnimationFrame` + `.destroy()` cleanup (`R14`), and block `setState` in `mousemove`/`pointermove` (`R15`). Target `LCP < 1.5s`, `CLS < 0.05`, `INP < 100ms`, `60fps`.
 
 ## 4. Multi-Page IA & Zero-Bug Navbars (`mo-web-ia-nav`)
 - **Multi-Page By Default**: Never cram a multi-section business site into one landing page unless explicitly requested. Ship real subpages (`/about`, `/services`, `/services/[slug]`, `/blog`, `/contact`, `/privacy`, `/terms`).
@@ -39,6 +39,12 @@
 - **Dynamic `app/sitemap.ts` & `app/robots.ts`** + XSS-safe co-located JSON-LD.
 - **`/admin/seo` & `/admin/seo/redirects`**: Ready-made dashboard fields for GSC, Bing, GA4, GTM, Meta Pixel, Clarity; Per-Page SEO Editor with live Desktop/Mobile Google SERP Preview; and 301/302 Redirects Manager.
 
-## 7. Three-Layer Audit & Taste Vault (`mo-web-audit`, `mo-taste-add`)
-- Pre-delivery verification runs `mobrain lint --strict`, 4-viewport + RTL + `prefers-reduced-motion` browser inspection (including `range.getClientRects()` text-clipping checks), and fresh-context `mobrain-reviewer`.
+## 7. Production Security Shield (`mo-web-security`)
+- **Defense Beyond Middleware (`CVE-2025-29927`)**: Every Server Action (`"use server"`), Route Handler, and `(admin)` Server Component verifies session, role (`RBAC`), ownership (`Anti-IDOR`), and Zod validation inside itself (`F12`).
+- **`server-only` DAL & Narrow DTOs**: Keep DB access inside `dal/` marked with `import "server-only"`, returning explicit field projections rather than raw user rows.
+- **Zero Injection & Secret Leaks**: Parameterized Drizzle queries only (`F11`), `isomorphic-dompurify` HTML sanitization (`F10`), JSON-LD `<` escaping, zero `eval()`/`innerHTML` (`F09`), zero hardcoded secrets (`F07`), zero `NEXT_PUBLIC_*` secrets (`F08`).
+- **Headers, Uploads, Redirects & Rate Limits**: Production CSP + security headers (`poweredByHeader: false`, `nosniff`, `DENY`, `HSTS`), magic-byte upload validation (no raw SVGs), `isSafeRelativePath()` redirect guards, and rate limiting on `/api/auth/*` and public forms.
+
+## 8. Three-Layer Audit & Taste Vault (`mo-web-audit`, `mo-taste-add`)
+- Pre-delivery verification runs `mobrain lint --strict` (33 rules) + `pnpm audit --prod`, 4-viewport + RTL + `prefers-reduced-motion` browser inspection (`range.getClientRects()`), live **Lighthouse & Chrome DevTools Performance Trace**, live security header/auth checks, and fresh-context `mobrain-reviewer`.
 - Taste Vault includes live-verified benchmarks from `moataseem.com` and `p-perfect.moataseem.com`, and grows anytime via `/mo-taste-add <url>`.

@@ -14,7 +14,7 @@
 
 ---
 
-## Complete Rules Catalog (21 Rules)
+## Complete Rules Catalog (33 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -26,6 +26,12 @@
 | `F04-ICON-LIBRARY-DRIFT` | `.tsx/.jsx/.ts/.js` | Importing `lucide-react` | Standardize on `@phosphor-icons/react` |
 | `F05-SEO-MISSING-ESSENTIALS` | Next.js `app/` | Missing `sitemap.ts`, `robots.ts`, or `metadata`/`generateMetadata` in root layout | Ship dynamic `sitemap.ts`, `robots.ts`, & metadata |
 | `F06-SINGLE-H1` | `.tsx/.jsx` | Multiple `<h1>` elements inside a single page/component | Keep strictly one `<h1>` per page |
+| `F07-NO-HARDCODED-SECRETS` | `.tsx/.jsx/.ts/.js` | Hardcoded tokens/API keys/private keys | Move secrets to server-only env vars |
+| `F08-NO-PUBLIC-ENV-SECRETS` | `.tsx/.jsx/.ts/.js` | `NEXT_PUBLIC_*` vars containing `SECRET`/`PASSWORD`/`TOKEN`/`DATABASE_URL`/`KEY` | Rename without `NEXT_PUBLIC_` and isolate server-side |
+| `F09-NO-UNSAFE-EVAL` | `.tsx/.jsx/.ts/.js` | `eval()`, `new Function()`, or direct `.innerHTML =` | Remove dynamic code/raw HTML injection |
+| `F10-UNSAFE-DANGEROUS-HTML` | `.tsx/.jsx` | `dangerouslySetInnerHTML` without `DOMPurify`/`sanitize` or `\u003c` JSON-LD escaping | Sanitize HTML with `isomorphic-dompurify` or escape JSON-LD |
+| `F11-RAW-SQL-INTERPOLATION` | `.tsx/.jsx/.ts/.js` | `sql.raw(\`...${...}\`)` / `.execute(\`...${...}\`)` string interpolation | Use parameterized Drizzle query builders |
+| `F12-SERVER-ACTION-NO-AUTH-OR-ZOD` | `"use server"` files | Server Actions missing Zod validation or auth/RBAC guard (`// mobrain-public-action:` for public forms) | Enforce `requireSession()`/`requireAdmin()` + Zod `safeParse()` |
 
 ### Tier 2: `REFLEX` Rules (Exit `1` with `--strict` — Suppressible Only with Reason)
 
@@ -42,6 +48,11 @@
 | `R09-UNTOUCHED-INTER-FONT` | Public `layout.tsx` | `Inter` imported as sole font from `next/font/google` | Pair Arabic + Display/Body fonts |
 | `R10-LENIS-SMOOTH-SCROLL-CONFLICT` | Project CSS + JS | `scroll-behavior: smooth` in CSS while `lenis` is imported | Set `html { scroll-behavior: auto; }` |
 | `R11-LAYOUT-THRASH-ANIMATION` | `.tsx/.jsx/.ts/.js` | Animating `top/left/right/bottom/width/height` in Motion or GSAP | Animate GPU `x/y/scale/clipPath` instead |
+| `R12-ANIMATE-BLUR-FILTER` | `.tsx/.jsx/.ts/.js` | Animating `filter: blur(...)` in Motion or GSAP | Use static glow layers + `opacity`/`transform` |
+| `R13-TRANSITION-ALL-SLOP` | `.tsx/.jsx` | `transition-all` watching every CSS property | Specify `transition-transform` / `transition-colors` / `transition-opacity` |
+| `R14-RAF-OR-LENIS-NO-CLEANUP` | `.tsx/.jsx/.ts/.js` | `requestAnimationFrame` without `cancelAnimationFrame` or `new Lenis()` without `.destroy()` | Always clean up on unmount |
+| `R15-STATE-IN-HIGH-FREQ-LISTENER` | `.tsx/.jsx/.ts/.js` | React `setState` inside `mousemove`/`pointermove` | Use `useMotionValue`, `gsap.quickTo`, or CSS variables |
+| `R16-CLIENT-PAGE-BLOAT` | Public `page.tsx` | `"use client"` at top of public Next.js page | Keep `page.tsx` Server Component; move animations to client islands |
 
 ### Tier 3: `FINISH` Checks (Informational Craft Polish)
 
@@ -51,6 +62,7 @@
 | `P02-MISSING-ALT` | `.tsx/.jsx` | `<img>` or `<Image>` lacking `alt=` | Add descriptive `alt` (or `alt=""` if decorative) |
 | `P03-MISSING-REDUCED-MOTION` | `.tsx/.jsx` | `animate-bounce` / `animate-pulse` without `motion-reduce:` | Guard motion with `motion-reduce:animate-none` |
 | `P04-ANIMATION-MISSING-REDUCED-MOTION` | `.tsx/.jsx/.ts/.js` | Importing `gsap` or `lenis` without `prefers-reduced-motion` / `useReducedMotion` | Disable or simplify motion when reduced motion is preferred |
+| `P05-FULL-MOTION-IMPORT` | `.tsx/.jsx/.ts/.js` | Importing full `motion` without `LazyMotion` | Wrap with `<LazyMotion features={domAnimation} strict>` + `m.*` (~4.6 KB) |
 
 ---
 
@@ -61,7 +73,7 @@ When a `Reflex` rule has a valid design justification, document it explicitly:
 // mobrain-ignore: R01 intentionally pill-styled tag badge matching client brand guide
 <span className="uppercase tracking-widest rounded-full px-3 py-1">Archive</span>
 ```
-`Floor` rules (`F01`–`F06`) **ignore** `mobrain-ignore:` directives by design.
+`Floor` rules (`F01`–`F12`) **ignore** `mobrain-ignore:` directives by design.
 
 ---
 

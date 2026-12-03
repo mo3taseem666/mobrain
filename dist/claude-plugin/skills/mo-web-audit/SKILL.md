@@ -15,14 +15,16 @@ npx mobrain lint <project-dir> --strict
 # Or using the bundled script in the synced plugin / <mobrain-repo>:
 # node <mobrain-repo>/scripts/mobrain-lint.mjs <project-dir> --strict
 ```
-- **Exit 2 (Floor violations)**: Fix ALL `F01–F06` unconditionally (emojis, `window.alert/confirm/prompt`, `Sparkles`, `lucide-react`, missing `sitemap.ts`/`robots.ts`/`metadata`, multiple `<h1>`).
-- **Exit 1 (Reflex violations)**: Fix every `R01–R11` (AI tells, RTL classes, Dashboard UX, Lenis/CSS scroll conflict, layout-thrashing animations) or record a specific architectural reason via `// mobrain-ignore: <ID> <reason>`.
-- Also run `pnpm typecheck` (or `npx tsc --noEmit`) and `pnpm build`.
+- **Exit 2 (Floor violations)**: Fix ALL `F01–F12` unconditionally (UI emojis, `window.alert/confirm/prompt`, `Sparkles`, `lucide-react`, missing `sitemap.ts`/`robots.ts`/`metadata`, multiple `<h1>`, hardcoded secrets, `NEXT_PUBLIC_*` secrets, `eval`/`innerHTML`, unsanitized `dangerouslySetInnerHTML`, `sql.raw`, unguarded Server Actions).
+- **Exit 1 (Reflex violations)**: Fix every `R01–R16` (AI tells, RTL classes, Dashboard UX, Lenis/CSS scroll conflict, layout/blur animations, `transition-all`, uncleaned `rAF`/Lenis, `setState` in `mousemove`, `"use client"` on public pages) or record a specific architectural reason via `// mobrain-ignore: <ID> <reason>`.
+- Also run `pnpm typecheck` (or `npx tsc --noEmit`), `pnpm build`, and `pnpm audit --prod`.
 
-## Layer 2: Live Browser Visual & Functional Audit
+## Layer 2: Live Browser, Performance Trace & Security Audit
 
 Use the `browser` subagent (or Chrome DevTools MCP) against the running dev/production server (`http://localhost:3000`), following [browser-audit-rubric.md](./references/browser-audit-rubric.md):
 1. Check **4 widths**: `390px` (mobile), `768px` (tablet), `1280px`/`1440px` (desktop), `1920px` (wide), PLUS **RTL mode (`dir="rtl"`)** and **`prefers-reduced-motion: reduce`**.
+2. Run **Lighthouse + Chrome DevTools Performance Trace**: verify `LCP < 1.5s`, `CLS < 0.05`, `INP < 100ms`, zero scroll Long Tasks `> 50ms`, and target Lighthouse scores `>= 90` (`95+` ideal).
+3. Verify **Live Security Boundaries**: confirm security headers (`nosniff`, `X-Frame-Options`/CSP, no `x-powered-by`), `/admin` blocks unauthenticated access, and unauthenticated `POST` to protected APIs returns `401`/`403`.
 2. Verify **Public Site, Motion & Scroll**:
    - Hero Silhouette Test, text-clipping (`range.getClientRects()`), and splash/LCP performance (`<= 1.6s` session-gated or zero-veil)
    - Smooth Lenis scroll + pinned scenes (no overlapping zoom handoffs) + WebGL/parallax mobile downgrades

@@ -4,6 +4,22 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-03
+
+### Added
+- **New `mo-web-security` Skill + 3 Security Reference Playbooks**:
+  - `dal-auth-server-actions.md`: `import "server-only"` Data Access Layer (`dal/`), narrow DTO projections, and `runProtectedAction()` enforcing Auth + RBAC + Anti-IDOR + Zod inside every Server Action (defense beyond `middleware.ts` / `CVE-2025-29927`).
+  - `headers-csp-uploads-ratelimit.md`: Hardened `next.config.ts` headers + CSP, magic-byte upload verification (blocking raw `.svg` uploads), `isSafeRelativePath()` open-redirect prevention, and rate limiting.
+  - `owasp-nextjs-checklist.md`: Production sign-off security checklist.
+- **12 New Mechanical Lint Rules (`scripts/mobrain-lint.mjs` -> 33 rules total)**:
+  - **6 Security Floor Rules (`F07`–`F12`, Exit `2`)**: `F07-NO-HARDCODED-SECRETS`, `F08-NO-PUBLIC-ENV-SECRETS`, `F09-NO-UNSAFE-EVAL`, `F10-UNSAFE-DANGEROUS-HTML`, `F11-RAW-SQL-INTERPOLATION`, `F12-SERVER-ACTION-NO-AUTH-OR-ZOD`.
+  - **5 Zero-Lag Performance Reflex Rules (`R12`–`R16`)**: `R12-ANIMATE-BLUR-FILTER`, `R13-TRANSITION-ALL-SLOP`, `R14-RAF-OR-LENIS-NO-CLEANUP`, `R15-STATE-IN-HIGH-FREQ-LISTENER`, `R16-CLIENT-PAGE-BLOAT`.
+  - **1 Motion Bundle Finish Check (`P05`)**: `P05-FULL-MOTION-IMPORT` (encouraging `<LazyMotion features={domAnimation} strict>` + `m.*`).
+- **Approved Stack Security Updates**: Approved `server-only` and `isomorphic-dompurify`; blocked `crypto-js` and `jsonwebtoken` with modern alternatives.
+
+### Improved
+- **Zero-Lag Motion & Resilience**: Enforced Server Component `page.tsx` purity, `<LazyMotion>` (~4.6 KB), `next/dynamic` WebGL splitting, `error.tsx`/`global-error.tsx`/`not-found.tsx`/`api/health`, and Lighthouse + Chrome DevTools Performance Trace + live security header/auth gates in `mo-web-audit`.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

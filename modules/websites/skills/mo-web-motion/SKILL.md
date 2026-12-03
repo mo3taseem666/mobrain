@@ -22,13 +22,14 @@ Motion separates forgettable templates from studio-grade websites—**when it se
 - **Enable** Lenis smooth scroll, splash choreography, hero image motion, and scroll scenes strictly inside public **`(site)/`** layouts.
 - **NEVER** mount Lenis, custom cursors, or cinematic splash curtains inside **`(admin)/admin/`**—dashboards demand instant input responsiveness and zero scroll inertia.
 
-## 3. Non-Negotiable Motion & Performance Laws
+## 3. Non-Negotiable Motion & Zero-Lag Performance Laws
 
-1. **GPU Compositor-Only Properties**: Animate ONLY `transform` (`x`, `y`, `scale`, `rotate`), `opacity`, and `clip-path`. **NEVER** animate layout properties (`top`, `left`, `right`, `bottom`, `width`, `height`, `margin`, `padding`) or heavy CSS `drop-shadow` filters on large elements.
-2. **Zero-Rerender Tracking**: Drive mouse parallax, scroll progress rings, and cursors via `useMotionValue`/`useSpring`, `gsap.quickTo`, or direct DOM CSS custom properties (`element.style.setProperty("--progress", ...)`) inside `rAF`—**never `useState` inside `scroll` or `mousemove`**.
-3. **Single RAF Loop with Lenis**: Set `html { scroll-behavior: auto; }` (`scroll-behavior: smooth` conflicts with Lenis!). Always clean up `cancelAnimationFrame` + `lenis.destroy()`, or bind Lenis inside GSAP's ticker. Read [lenis-and-scroll-sync.md](./references/lenis-and-scroll-sync.md).
-4. **Reduced Motion & Mobile Parity**: Honor `(prefers-reduced-motion: reduce)` globally (`gsap.matchMedia()` or `useReducedMotion`). Disable desktop-only mouse parallax and custom cursors on touch devices (`pointer: coarse` / `< 1024px`).
-5. **Arabic-Safe Text Reveals**: NEVER split Arabic strings character-by-character (`split("")` breaks cursive ligatures!). Reveal Arabic and Latin display lines safely via wrapper `overflow-hidden` + `clipPath: "inset(0 0 100% 0)" -> "inset(0 0 0% 0)"`.
+1. **GPU Compositor-Only Properties**: Animate ONLY `transform` (`x`, `y`, `scale`, `rotate`), `opacity`, and `clip-path`. **NEVER** animate layout properties (`top`, `left`, `right`, `bottom`, `width`, `height`, `margin`, `padding`), **NEVER** animate `filter: blur(...)`, and **NEVER** use `transition-all` or stack `will-change` across many elements (`<= 3` concurrent promoted layers).
+2. **RSC Page Purity & `<LazyMotion>` (~4.6 KB)**: Keep `page.tsx` and `layout.tsx` as **Server Components**; isolate animated blocks in tiny `"use client"` leaf islands. When using `motion`, wrap `(site)` in `<MotionConfig reducedMotion="user"><LazyMotion features={domAnimation} strict>` and use `m.div` (instead of full `motion`), and lazy-load WebGL/heavy canvases with `next/dynamic(..., { ssr: false })`.
+3. **Zero-Rerender Tracking & Cleanup**: Drive mouse parallax, scroll progress rings, and cursors via `useMotionValue`/`useSpring`, `gsap.quickTo`, or direct DOM CSS custom properties (`element.style.setProperty("--progress", ...)`) inside `rAF`—**never `useState` inside `scroll` or `mousemove`**. Always pair every `requestAnimationFrame` with `cancelAnimationFrame` and every `new Lenis()` with `.destroy()`.
+4. **Single RAF Loop with Lenis**: Set `html { scroll-behavior: auto; }` (`scroll-behavior: smooth` conflicts with Lenis!). For long below-the-fold sections, consider CSS `content-visibility: auto; contain-intrinsic-size: auto 700px;`. Read [lenis-and-scroll-sync.md](./references/lenis-and-scroll-sync.md).
+5. **Reduced Motion & Mobile Parity**: Honor `(prefers-reduced-motion: reduce)` globally (`gsap.matchMedia()` or `useReducedMotion`). Disable desktop-only mouse parallax and custom cursors on touch devices (`pointer: coarse` / `< 1024px`).
+6. **Arabic-Safe Text Reveals**: NEVER split Arabic strings character-by-character (`split("")` breaks cursive ligatures!). Reveal Arabic and Latin display lines safely via wrapper `overflow-hidden` + `clipPath: "inset(0 0 100% 0)" -> "inset(0 0 0% 0)"`.
 
 ## 4. Reference Playbooks (Read Per Task)
 

@@ -39,6 +39,12 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "F04-ICON-LIBRARY-DRIFT",
     "F05-SEO-MISSING-ESSENTIALS",
     "F06-SINGLE-H1",
+    "F07-NO-HARDCODED-SECRETS",
+    "F08-NO-PUBLIC-ENV-SECRETS",
+    "F09-NO-UNSAFE-EVAL",
+    "F10-UNSAFE-DANGEROUS-HTML",
+    "F11-RAW-SQL-INTERPOLATION",
+    "F12-SERVER-ACTION-NO-AUTH-OR-ZOD",
     "R01-EYEBROW-PILL",
     "R02-PURPLE-BLUE-GRADIENT",
     "R03-GRADIENT-TEXT-HEADING",
@@ -50,10 +56,16 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "R09-UNTOUCHED-INTER-FONT",
     "R10-LENIS-SMOOTH-SCROLL-CONFLICT",
     "R11-LAYOUT-THRASH-ANIMATION",
+    "R12-ANIMATE-BLUR-FILTER",
+    "R13-TRANSITION-ALL-SLOP",
+    "R14-RAF-OR-LENIS-NO-CLEANUP",
+    "R15-STATE-IN-HIGH-FREQ-LISTENER",
+    "R16-CLIENT-PAGE-BLOAT",
     "P01-RAW-IMG-TAG",
     "P02-MISSING-ALT",
     "P03-MISSING-REDUCED-MOTION",
     "P04-ANIMATION-MISSING-REDUCED-MOTION",
+    "P05-FULL-MOTION-IMPORT",
   ]) {
     assert.ok(foundIds.has(expectedId), `Missing expected finding ${expectedId}. Found: ${[...foundIds].join(", ")}`);
   }
@@ -101,12 +113,15 @@ test("5. research-install-gate.mjs enforces approved, discouraged, unlisted, and
   const cases = [
     { cmd: "pnpm add @phosphor-icons/react zod nuqs", expected: "allow" },
     { cmd: "pnpm add lenis gsap @gsap/react motion", expected: "allow" },
+    { cmd: "pnpm add server-only isomorphic-dompurify", expected: "allow" },
     { cmd: "pnpm install --frozen-lockfile", expected: "allow" },
     { cmd: "ls -la", expected: "allow" },
     { cmd: "pnpm add some-random-unlisted-pkg", expected: "deny", mustMatch: /mo-research-pkg.*MOBRAIN_RESEARCHED=1/ },
     { cmd: "npm install moment", expected: "deny", mustMatch: /Discouraged.*Intl\.DateTimeFormat|date-fns/ },
     { cmd: "pnpm add @studio-freight/lenis", expected: "deny", mustMatch: /Discouraged.*lenis/ },
     { cmd: "pnpm add aos", expected: "deny", mustMatch: /Discouraged.*ScrollTrigger/ },
+    { cmd: "pnpm add crypto-js", expected: "deny", mustMatch: /Discouraged.*node:crypto/ },
+    { cmd: "pnpm add jsonwebtoken", expected: "deny", mustMatch: /Discouraged.*jose/ },
     { cmd: "MOBRAIN_RESEARCHED=1 pnpm add some-random-unlisted-pkg", expected: "allow" },
   ];
 

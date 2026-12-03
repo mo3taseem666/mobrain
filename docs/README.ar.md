@@ -13,10 +13,10 @@
    - مهارات (`SKILL.md <= 300 سطر`) مع ملفات `references/` عميقة تتقرأ فقط وقت الحاجة.
    - **Citation Discipline** + **`worker.md`** علشان أي Subagent يشتغل تحت إيد الـ Agent الرئيسي يلتزم بنفس الشروط.
 2. **الطبقة الثانية — الفاحص الميكانيكي (`mobrain lint`)**:
-   - أداة Node.js بدون أي dependencies بتفحص الكود بـ **21 قاعدة** عبر 3 مستويات:
-     - **Floor (`Exit 2`)**: ممنوع يتشحن نهائياً (Emojis في الـ UI، `window.alert/confirm/prompt`، `Sparkles`/`lucide-react`، غياب `sitemap.ts`/`robots.ts`/`metadata`، أكتر من `<h1>`).
-     - **Reflex (`Exit 1` مع `--strict`)**: عادات الـ AI المكررة (Eyebrow pills، تدرج بنفسجي، `bg-clip-text`، ترقيم `01/02/03` ديكوري، عبارات "Elevate your..."، كلاسات RTL الفيزيائية `ml-/mr-/text-left`، فورم inline في الداشبورد، `<table>` خام، خط `Inter` وحيد، تعارض `scroll-behavior: smooth` مع Lenis، وتحريك `top/left/width/height` بدل GPU transforms).
-     - **Finish**: تفاصيل الصنعة (`<img>` بدل `next/image`، غياب `alt`، غياب `motion-reduce:` أو `prefers-reduced-motion`).
+   - أداة Node.js بدون أي dependencies بتفحص الكود بـ **33 قاعدة** عبر 3 مستويات:
+     - **Floor (`Exit 2`)**: ممنوع يتشحن نهائياً (Emojis في الـ UI، `window.alert/confirm/prompt`، `Sparkles`/`lucide-react`، غياب `sitemap.ts`/`robots.ts`/`metadata`، أكتر من `<h1>`، تسريب أسرار في الكود أو `NEXT_PUBLIC_*`، `eval`/`innerHTML`، `dangerouslySetInnerHTML` غير المعقم، `sql.raw` بمتغيرات، أو Server Actions بدون Auth/Zod).
+     - **Reflex (`Exit 1` مع `--strict`)**: عادات الـ AI ومشاكل الـ Lag (Eyebrow pills، تدرج بنفسجي، `bg-clip-text`، `01/02/03` ديكوري، عبارات "Elevate your..."، كلاسات RTL الفيزيائية، فورم inline أو `<table>` خام في الداشبورد، خط `Inter` وحيد، تعارض `scroll-behavior: smooth` مع Lenis، تحريك `top/left/width/height` أو `filter: blur()`، `transition-all`، عدم تنظيف `rAF`/Lenis، `setState` جوا `mousemove`، وتحويل صفحات `app/page.tsx` العامة لـ `"use client"`).
+     - **Finish**: تفاصيل الصنعة والأداء (`<img>` بدل `next/image`، غياب `alt`، غياب `motion-reduce:` أو `prefers-reduced-motion`، واستيراد `motion` كاملة بدل `<LazyMotion>`).
 3. **الطبقة الثالثة — Lifecycle Hooks + المراجعة البصرية**:
    - `SessionStart`: يحقن تذكير بتفعيل MoBrain عند بداية كل جلسة.
    - `PreToolUse` (`research-install-gate.mjs`): يمنع التثبيت الأعمى لأي مكتبة غير موجودة في `config/approved-stack.json` قبل ما الـ Agent يشغّل `mo-research-pkg` ويقارن البدائل.
@@ -51,7 +51,7 @@ node bin/mobrain.mjs sync --target project --dest /path/to/your-next-app
 
 ---
 
-## دليل المهارات (13 Skill مفعّلة في المرحلة الأولى)
+## دليل المهارات (14 Skill مفعّلة في المرحلة الأولى)
 
 ### الموديول الأساسي (`core/` -> `mobrain-core`)
 - **`mo-brain`**: العقل المركزي وجدول التوجيه وبروتوكول `worker.md` للـ Subagents.
@@ -67,7 +67,8 @@ node bin/mobrain.mjs sync --target project --dest /path/to/your-next-app
 - **`mo-web-ia-nav`**: بناء مواقع متعددة الصفحات افتراضياً (إلا لو طلبت صفحة واحدة) + 5 أنماط Navbar احترافية + عقد **Zero-Bug Menus** (ARIA Disclosure، إغلاق تلقائي مع تغير المسار، `Escape`، Scroll-lock، Focus Trap، RTL).
 - **`mo-web-dashboard`**: قوانين الـ UX الصارمة للداشبورد (Routes مستقلة في Sidebar وممنوع صفحات في Tabs، Smart Modal/Sheet CRUD، أزرار Row مباشرة بـ Phosphor Icons أو `DropdownMenu`، Pagination مربوط بالـ URL بـ `nuqs`، `Sonner` و `AlertDialog`).
 - **`mo-web-seo`**: طبقة Technical SEO في Next.js (`generateMetadata`, `sitemap.ts`, `robots.ts`, `hreflang`, JSON-LD آمن من XSS) + لوحة `/admin/seo` الجاهزة لإضافة أكواد **Google Search Console** و GA4/GTM/Pixel + محرر SEO بـ **SERP Live Preview** + **301/302 Redirects Manager**.
-- **`mo-web-audit`**: بوابة التسليم الثلاثية (Static Lint + فحص متصفح فعلي على 4 مقاسات و RTL + Fresh-Context Review).
+- **`mo-web-security`**: درع الأمان الإنتاجي لـ Next.js 16+ — طبقة `dal/` بـ `import "server-only"` و DTOs محددة، حماية كل Server Action بـ Auth/RBAC/Anti-IDOR و Zod (عدم الاعتماد على middleware فقط)، تعقيم HTML بـ `isomorphic-dompurify`، ترويسات الأمان و CSP، رفع الملفات الآمن بـ magic bytes، ومنع Open Redirects + Rate Limiting.
+- **`mo-web-audit`**: بوابة التسليم الثلاثية (Static Lint 33 قاعدة + فحص متصفح فعلي على 4 مقاسات و RTL + قياس **Lighthouse & Performance Trace** وفحص headers/auth + Fresh-Context Review).
 - **`mo-taste-add`**: تحليل أي رابط موقع يعجبك واستخراج الـ DNA البصري بتاعه وحفظه في `taste-vault.md`.
 
 ---

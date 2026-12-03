@@ -10,10 +10,13 @@ my-website/
 ├── PRODUCT.md                       # Durable product scope, roles, languages, real data
 ├── DESIGN.md                        # Locked visual system (palette, AR/EN fonts, nav, tokens)
 ├── drizzle.config.ts
-├── next.config.ts                   # images.remotePatterns, poweredByHeader: false
+├── next.config.ts                   # poweredByHeader: false, security headers/CSP, avif/webp
 ├── app/
 │   ├── layout.tsx                   # Root HTML, dir/lang, next/font, global providers, Sonner
 │   ├── globals.css                  # Tailwind v4 @import + MoBrain custom tokens
+│   ├── error.tsx                    # Branded RTL-safe error boundary (zero leaked traces)
+│   ├── global-error.tsx             # Root fallback boundary
+│   ├── not-found.tsx                # Helpful 404 navigation page
 │   ├── sitemap.ts                   # Dynamic DB-driven sitemap
 │   ├── robots.ts                    # Crawler policy (blocks /admin, /api)
 │   ├── opengraph-image.tsx          # Dynamic default OG image
@@ -34,6 +37,7 @@ my-website/
 │   ├── (admin)/                     # Admin & CMS Route Group (Auth-gated!)
 │   │   └── admin/
 │   │       ├── layout.tsx           # Server auth guard + AdminSidebar + Topbar + Cmd+K
+│   │       ├── loading.tsx          # Clean admin skeleton loader
 │   │       ├── page.tsx             # Overview KPIs & recent activity
 │   │       ├── posts/
 │   │       │   ├── page.tsx         # TanStack DataTable + nuqs + Quick Edit/View/Delete modals
@@ -47,7 +51,12 @@ my-website/
 │   │       │   └── redirects/page.tsx # 301/302 Redirects DataTable + Modal CRUD
 │   │       └── settings/page.tsx    # Site profile, languages, branding settings
 │   └── api/
-│       └── auth/[...all]/route.ts   # Better Auth catch-all handler
+│       ├── auth/[...all]/route.ts   # Better Auth catch-all handler
+│       └── health/route.ts          # Clean uptime & DB readiness endpoint (no secrets)
+├── dal/                             # server-only Data Access Layer (narrow DTOs, RBAC guards)
+│   ├── auth-guard.ts                # import "server-only"; requireSession / requireAdmin
+│   ├── users.ts
+│   └── seo.ts
 ├── components/
 │   ├── ui/                          # shadcn/ui primitives (Phosphor icon library)
 │   ├── site/                        # Public-only components (Navbar, Footer, Hero, Sections)

@@ -14,6 +14,7 @@ Whenever building, editing, or auditing a Next.js website, marketing site, or Ad
 8. **Dashboard & CMS UX Laws**: Dedicated sidebar routes (no full pages inside tabs); standard CRUD in `Dialog`/`Sheet` (heavy rich-text editors in Wide Sheet or sub-route only); TanStack Table + `nuqs` URL pagination; direct Phosphor row actions (`<=3`) or `DropdownMenu` (`>3`).
 9. **Full Technical SEO & GSC**: Ship `metadataBase`, `generateMetadata`, canonicals, `hreflang`, dynamic `sitemap.ts`, `robots.ts`, XSS-safe JSON-LD, and `/admin/seo` (GSC verification, GA4/GTM/Pixel, SERP preview, 301 redirects).
 10. **Performance-Safe Motion & Smooth Scroll**: Mount `lenis` + GPU-composited motion (`transform`, `opacity`, `clip-path`) on `(site)/` ONLY (`html { scroll-behavior: auto; }`, reduced-motion guarded, Arabic-safe line reveals, LCP `< 1.5s`); never on `/admin`.
+11. **Production Security Shield**: Never rely on middleware alone—enforce auth+RBAC+Zod inside every Server Action/Route Handler, isolate DB reads in `server-only` `dal/` returning narrow DTOs, sanitize rich HTML (`isomorphic-dompurify`), ship CSP/security headers, validate uploads/redirects, and never leak `NEXT_PUBLIC_*` secrets.
 
 ## Skill Routing
 
@@ -23,5 +24,6 @@ Whenever building, editing, or auditing a Next.js website, marketing site, or Ad
 - Page routes, information architecture, Navbar/Menus -> read `mo-web-ia-nav`
 - Admin Dashboard, CRUD modals, DataTable, alerts -> read `mo-web-dashboard`
 - SEO, GSC verification, SERP editor, Redirects -> read `mo-web-seo`
+- Security, auth DAL, Server Actions, CSP headers, uploads -> read `mo-web-security`
 - Final lint, browser check, cold-eyes review -> read `mo-web-audit`
 - Saving a new reference site -> read `mo-taste-add`

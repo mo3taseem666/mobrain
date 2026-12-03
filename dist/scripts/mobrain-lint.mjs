@@ -479,9 +479,140 @@ function lintFile(filePath, rootDir, mode) {
         message: "Animation class without motion-reduce: guard.",
       });
     }
+
+    // Floor F10: dangerouslySetInnerHTML without DOMPurify or XSS-safe JSON-LD escaping
+    if (/\bdangerouslySetInnerHTML\b/.test(code)) {
+      const m = /\bdangerouslySetInnerHTML\b/.exec(code);
+      const isJsonLdSafe =
+        /application\/ld\+json/.test(code) &&
+        (/\\u003c/.test(code) || /replace\(\s*\/</.test(code));
+      const isSanitized = /\b(?:DOMPurify|sanitizeHtml|sanitize)\b/.test(code);
+      if (!isJsonLdSafe && !isSanitized) {
+        pushFinding(findings, ignores, {
+          id: "F10-UNSAFE-DANGEROUS-HTML",
+          tier: "floor",
+          file: relPath,
+          line: m ? lineNumberAt(code, m.index) : 1,
+          message: "Unsanitized dangerouslySetInnerHTML detected; sanitize with isomorphic-dompurify or escape JSON-LD (< -> \\u003c).",
+        });
+      }
+    }
+
+    // Reflex R13: transition-all forces browser to watch every CSS property
+    scanRegexPerLine(
+      lines,
+      /\btransition-all\b/,
+      (line) => ({
+        id: "R13-TRANSITION-ALL-SLOP",
+        tier: "reflex",
+        file: relPath,
+        line,
+        message: "Avoid transition-all; specify transition-transform, transition-colors, or transition-opacity.",
+      }),
+      findings,
+      ignores
+    );
+
+    // Reflex R16: Public Next.js page marked "use client"
+    if (
+      /(?:^|\/)(?:src\/)?app\/(?!.*(?:\(admin\)|\/admin\/)).*page\.(?:tsx|jsx)$/.test(relPath) &&
+      /^\s*["']use client["']/.test(code)
+    ) {
+      pushFinding(findings, ignores, {
+        id: "R16-CLIENT-PAGE-BLOAT",
+        tier: "reflex",
+        file: relPath,
+        line: 1,
+        message: "Public Next.js page uses 'use client'; keep page.tsx as a Server Component and isolate animations in small client islands.",
+      });
+    }
   }
 
   if (script) {
+    // Floor F07: Hardcoded secret/token/private key
+    scanRegexPerLine(
+      lines,
+      /(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/,
+      (line) => ({
+        id: "F07-NO-HARDCODED-SECRETS",
+        tier: "floor",
+        file: relPath,
+        line,
+        message: "Hardcoded API key, token, or private key detected; move secrets to server-only env vars.",
+      }),
+      findings,
+      ignores
+    );
+
+    // Floor F08: Secret exposed via NEXT_PUBLIC_ prefix
+    scanRegexPerLine(
+      lines,
+      /\bNEXT_PUBLIC_[A-Z0-9_]*(?:SECRET|PRIVATE|PASSWORD|PASSWD|TOKEN|DATABASE_URL|API_KEY|SERVICE_ROLE)[A-Z0-9_]*\b/,
+      (line, m) => ({
+        id: "F08-NO-PUBLIC-ENV-SECRETS",
+        tier: "floor",
+        file: relPath,
+        line,
+        message: `Server secret '${m[0]}' exposed via NEXT_PUBLIC_ prefix; keep secrets strictly server-only.`,
+      }),
+      findings,
+      ignores
+    );
+
+    // Floor F09: eval / new Function / innerHTML assignment
+    scanRegexPerLine(
+      lines,
+      /(?<![.\w$])eval\s*\(|\bnew\s+Function\s*\(|\.\s*innerHTML\s*=/,
+      (line, m) => ({
+        id: "F09-NO-UNSAFE-EVAL",
+        tier: "floor",
+        file: relPath,
+        line,
+        message: `Unsafe code/DOM execution '${m[0].trim()}' blocked.`,
+      }),
+      findings,
+      ignores
+    );
+
+    // Floor F11: Raw SQL template interpolation
+    const rawSqlRe = /(?:sql\.raw|\.(?:execute|query))\s*\(\s*`[^`]*\$\{/g;
+    let sqlMatch;
+    while ((sqlMatch = rawSqlRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "F11-RAW-SQL-INTERPOLATION",
+        tier: "floor",
+        file: relPath,
+        line: lineNumberAt(code, sqlMatch.index),
+        message: "Raw SQL string interpolation detected; use parameterized Drizzle queries instead.",
+      });
+    }
+
+    // Floor F12: Server Action missing Auth/RBAC and/or Zod validation
+    const serverDirective = /["']use server["']/.exec(code);
+    if (serverDirective) {
+      const hasZod = /\b(?:safeParse|parse|zod|z\.|validate)\b/.test(code);
+      const isPublicAction = /mobrain-public-action:/.test(raw);
+      const hasAuth =
+        /\b(?:requireAdmin|requireSession|requireAuth|getSession|getCurrentSession|verifySession|runProtectedAction)\b|auth\.api\.getSession/.test(
+          code
+        );
+      if (!hasZod || (!isPublicAction && !hasAuth)) {
+        const missing = [
+          !hasZod ? "Zod validation" : null,
+          !isPublicAction && !hasAuth ? "server-side auth/RBAC guard" : null,
+        ]
+          .filter(Boolean)
+          .join(" & ");
+        pushFinding(findings, ignores, {
+          id: "F12-SERVER-ACTION-NO-AUTH-OR-ZOD",
+          tier: "floor",
+          file: relPath,
+          line: lineNumberAt(code, serverDirective.index),
+          message: `Server Action file missing ${missing} (use '// mobrain-public-action: <reason>' only for genuinely public forms).`,
+        });
+      }
+    }
+
     // R11: Animating layout-thrashing properties (top/left/right/bottom/width/height) in Motion or GSAP
     const motionLayoutRe =
       /\b(?:initial|animate|exit)\s*=\s*\{\{(?:(?!\}\})[\s\S])*\b(?:top|left|right|bottom|width|height)\s*:/g;
@@ -509,6 +640,69 @@ function lintFile(filePath, rootDir, mode) {
       });
     }
 
+    // Reflex R12: Animating expensive filter: blur(...) in Motion or GSAP
+    const motionBlurRe =
+      /\b(?:initial|animate|exit)\s*=\s*\{\{(?:(?!\}\})[\s\S])*filter\s*:\s*["'`][^"'`]*blur\(/g;
+    let mbMatch;
+    while ((mbMatch = motionBlurRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "R12-ANIMATE-BLUR-FILTER",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, mbMatch.index),
+        message: "Animating filter: blur(...) triggers costly per-frame GPU passes; animate opacity/transform/clipPath instead.",
+      });
+    }
+
+    const gsapBlurRe =
+      /\bgsap\.(?:to|from|fromTo)\s*\([\s\S]{0,180}?\{(?:(?!\})[\s\S])*filter\s*:\s*["'`][^"'`]*blur\(/g;
+    let gbMatch;
+    while ((gbMatch = gsapBlurRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "R12-ANIMATE-BLUR-FILTER",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, gbMatch.index),
+        message: "GSAP animating filter: blur(...); prefer opacity/transform/clipPath for 60fps.",
+      });
+    }
+
+    // Reflex R14: requestAnimationFrame without cancelAnimationFrame or Lenis without destroy()
+    const rafMatch = /\brequestAnimationFrame\s*\(/.exec(code);
+    if (rafMatch && !/\bcancelAnimationFrame\b/.test(code)) {
+      pushFinding(findings, ignores, {
+        id: "R14-RAF-OR-LENIS-NO-CLEANUP",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, rafMatch.index),
+        message: "requestAnimationFrame used without cancelAnimationFrame cleanup.",
+      });
+    }
+    const lenisMatch = /\bnew\s+Lenis\s*\(/.exec(code);
+    if (lenisMatch && !/\.destroy\s*\(/.test(code)) {
+      pushFinding(findings, ignores, {
+        id: "R14-RAF-OR-LENIS-NO-CLEANUP",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, lenisMatch.index),
+        message: "new Lenis() instantiated without lenis.destroy() cleanup.",
+      });
+    }
+
+    // Reflex R15: React setState directly inside high-frequency pointermove/mousemove listener
+    const highFreqStateRe =
+      /addEventListener\s*\(\s*["'](?:mousemove|pointermove)["']\s*,\s*(?:\([^)]*\)|[A-Za-z_$]\w*)\s*=>\s*\{[\s\S]{0,260}?\bset[A-Z]\w*\s*\(/g;
+    let hfMatch;
+    while ((hfMatch = highFreqStateRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "R15-STATE-IN-HIGH-FREQ-LISTENER",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, hfMatch.index),
+        message: "Calling React setState inside mousemove/pointermove causes 60fps re-renders; use useMotionValue, gsap.quickTo, or CSS variables.",
+      });
+    }
+
     // Finish P04: GSAP or Lenis usage without prefers-reduced-motion handling
     const motionImport = /\bfrom\s+["'](?:gsap|lenis)(?:\/[^"']+)?["']/.exec(code);
     if (
@@ -521,6 +715,19 @@ function lintFile(filePath, rootDir, mode) {
         file: relPath,
         line: lineNumberAt(code, motionImport.index),
         message: "GSAP/Lenis imported without prefers-reduced-motion or useReducedMotion check.",
+      });
+    }
+
+    // Finish P05: Full motion import without LazyMotion
+    const fullMotionImport =
+      /\bimport\s*\{[^}]*\bmotion\b[^}]*\}\s*from\s*["'](?:framer-motion|motion\/react)["']/.exec(code);
+    if (fullMotionImport && !/\bLazyMotion\b/.test(code)) {
+      pushFinding(findings, ignores, {
+        id: "P05-FULL-MOTION-IMPORT",
+        tier: "finish",
+        file: relPath,
+        line: lineNumberAt(code, fullMotionImport.index),
+        message: "Full `motion` imported without LazyMotion; prefer <LazyMotion features={domAnimation} strict> + `m` (~4.6 KB).",
       });
     }
   }

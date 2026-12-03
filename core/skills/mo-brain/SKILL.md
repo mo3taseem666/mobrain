@@ -10,7 +10,7 @@ MoBrain is the owner's unified engineering and visual taste brain. Rather than g
 ## Invocation Model
 
 - **User-invoked orchestrators** (run when requested or at key lifecycle boundaries): `mo-grill`, `mo-review`, `mo-learn`, `mo-web-init`, `mo-web-audit`, `mo-taste-add`.
-- **Model-invoked disciplines** (activate automatically whenever the task touches their domain): `mo-research-pkg`, `mo-web-design`, `mo-web-motion`, `mo-web-ia-nav`, `mo-web-dashboard`, `mo-web-seo`.
+- **Model-invoked disciplines** (activate automatically whenever the task touches their domain): `mo-research-pkg`, `mo-web-design`, `mo-web-motion`, `mo-web-ia-nav`, `mo-web-dashboard`, `mo-web-seo`, `mo-web-security`.
 
 ## Trigger Table
 
@@ -26,6 +26,7 @@ MoBrain is the owner's unified engineering and visual taste brain. Rather than g
 | Structuring multi-page IA, routes, or Navbar/Menus | `mo-web-ia-nav` | Prevents single-page cramming and broken menus |
 | Building Dashboard/CMS tables, forms, modals, alerts | `mo-web-dashboard` | Enforces Modal CRUD, TanStack Table, `nuqs`, `Sonner` |
 | Configuring Next.js SEO, GSC, SERP preview, Redirects | `mo-web-seo` | Technical SEO + `/admin/seo` + JSON-LD + `sitemap.ts` |
+| Hardening Next.js auth, Server Actions, DAL, CSP, uploads | `mo-web-security` | `server-only` DAL, auth+Zod guards, XSS/SQLi/CSP/rate limits |
 | Pre-delivery website QA & visual inspection | `mo-web-audit` | Static lint + live browser check + fresh-context review |
 | Capturing a reference website's design DNA | `mo-taste-add` | Analyzes URL/screenshot into `taste-vault.md` |
 

@@ -70,7 +70,7 @@ This installs `.agents/skills/`, `.agents/scripts/mobrain-lint.mjs`, and merges 
 | Module | Plugin Name | Status | Scope |
 | :--- | :--- | :--- | :--- |
 | `core/` | `mobrain-core` | **Active** | Master router, citation discipline, research-before-install gate, grilling, two-axis review, self-learning (`mo-learn`) |
-| `modules/websites/` | `mobrain-websites` | **Active** | Next.js defaults, Drizzle/Better Auth, Anti-AI-Slop design, Lenis/GSAP/Motion choreography, AR/EN RTL-first, Phosphor icons, Multi-page IA & Navbars, Dashboard UX, SEO/GSC |
+| `modules/websites/` | `mobrain-websites` | **Active** | Next.js defaults, Drizzle/Better Auth, Anti-AI-Slop design, Zero-lag Lenis/GSAP/Motion, Security Shield (`dal/`/CSP/Zod), AR/EN RTL-first, Phosphor icons, Multi-page IA & Navbars, Dashboard UX, SEO/GSC |
 | `modules/backend-apis/` | `mobrain-backend-apis` | Planned | API contracts, database indexing, queues, rate limiting |
 | `modules/devops-deploy/` | `mobrain-devops-deploy` | Planned | Docker, CI/CD, reverse proxies, VPS observability |
 | `modules/security-testing/` | `mobrain-security-testing` | Planned | OWASP hardening, TDD, Playwright E2E, performance |
@@ -99,7 +99,8 @@ This installs `.agents/skills/`, `.agents/scripts/mobrain-lint.mjs`, and merges 
 | `mo-web-ia-nav` | Model-invoked | Multi-page architecture by default + 5 Navbar archetypes & zero-bug menu engineering |
 | `mo-web-dashboard` | Model-invoked | Dedicated sidebar routes, Smart Modal/Sheet CRUD, TanStack Table + `nuqs`, `Sonner`, `AlertDialog` |
 | `mo-web-seo` | Model-invoked | Next.js Metadata API, `sitemap.ts`, `robots.ts`, JSON-LD, `/admin/seo` GSC/GA4 + SERP Preview + 301 Redirects |
-| `mo-web-audit` | User-invoked | 3-layer pre-delivery audit: `mobrain lint --strict` + 4-viewport/RTL browser check + `mobrain-reviewer` |
+| `mo-web-security` | Model-invoked | `server-only` DAL, auth+RBAC+Zod Server Actions, CSP/headers, DOMPurify, safe uploads, rate limiting |
+| `mo-web-audit` | User-invoked | 3-layer pre-delivery audit: `mobrain lint --strict` + 4-viewport/RTL + Lighthouse trace + security check |
 | `mo-taste-add` | User-invoked | Distills visual DNA from an inspiring URL/screenshot into `taste-vault.md` |
 
 ---
@@ -120,7 +121,7 @@ node bin/mobrain.mjs sync --target portable # Build dist/skills/ and .claude-plu
 - **[الوثائق بالعربية](./docs/README.ar.md)** — Complete Arabic handbook for MoBrain
 - **[Architecture](./docs/architecture.md)** — Single Source of Truth design, context budgets, & 3-layer defense
 - **[CLI & Multi-Agent Sync](./docs/cli-and-sync.md)** — Every command, flag, and sync target explained
-- **[Lint Rules Reference](./docs/lint-rules.md)** — All 21 `Floor` / `Reflex` / `Finish` checks & CI setup
+- **[Lint Rules Reference](./docs/lint-rules.md)** — All 33 `Floor` / `Reflex` / `Finish` checks & CI setup
 - **[Hooks & Approved Stack](./docs/hooks-and-approved-stack.md)** — `SessionStart`, `PreToolUse` install gate, & `approved-stack.json`
 - **[Websites Module Guide](./docs/websites-module.md)** — Deep dive into Next.js, Anti-Slop, RTL, Dashboard UX, & SEO/GSC
 - **[Creating New Modules](./docs/creating-modules.md)** — How to scaffold, validate, and activate new modules

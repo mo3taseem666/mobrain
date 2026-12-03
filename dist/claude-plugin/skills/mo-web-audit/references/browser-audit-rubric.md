@@ -12,8 +12,9 @@ Execute these checks on the live running application (`375px`, `768px`, `1280px`
 - [ ] **No Visual AI Tells**: No eyebrow pills, no gradient text headings, no `01/02/03` decorative stamps, no emojis, no gray placeholder boxes.
 - [ ] **Image Integrity**: Every `<img>` has `naturalWidth > 0`, valid `alt` text, and sharp aspect ratio without distortion.
 
-## 2. Motion, Lenis Scroll & Splash Check
+## 2. Motion, Lenis Scroll, Lighthouse & Performance Trace Gate
 - [ ] **LCP & Splash Hygiene**: If a splash curtain exists, total intro completes `<= 1.6s`, sets `sessionStorage` so repeat visits skip, and never permanently hides SSR hero content.
+- [ ] **Lighthouse & DevTools Trace**: Run `lighthouse_audit` + `performance_start_trace`/`performance_stop_trace` during scroll—verify `LCP < 1.5s`, `CLS < 0.05`, `INP < 100ms`, zero scroll Long Tasks `> 50ms`, and Lighthouse category scores `>= 90`.
 - [ ] **Reduced Motion Emulation**: With `prefers-reduced-motion: reduce`, splash bypasses immediately, Lenis disables smoothly, and reveals render cleanly without hidden text.
 - [ ] **60fps Scroll & Handoffs**: Scroll entire page including pinned horizontal sections—zero scroll stutter, zero overlapping transition text, and WebGL canvases pause offscreen.
 
@@ -32,5 +33,10 @@ Execute these checks on the live running application (`375px`, `768px`, `1280px`
   - Click `Delete` -> `AlertDialog` opens naming the record (never browser `confirm()`).
 - [ ] **SEO Panel (`/admin/seo`)**: Saving a GSC verification code updates `<meta name="google-site-verification">` on the public site; SERP Preview updates live as title/description change.
 
-## 5. Console & Network Cleanliness
-- [ ] Zero uncaught JavaScript errors, hydration mismatch warnings, or failed `4xx/5xx` API requests in DevTools Console/Network.
+## 5. Live Security & Header Verification
+- [ ] **Response Headers**: `x-powered-by` is absent; `x-content-type-options: nosniff`, `x-frame-options: DENY` (or CSP `frame-ancestors`), and `referrer-policy` are present.
+- [ ] **Auth Boundary**: Incognito request to `/admin` redirects cleanly to `/login`, and unauthenticated requests to admin API routes/Server Actions return `401`/`403` without leaking SQL/stack traces.
+- [ ] **Safe Error Pages**: Invalid route hits branded `not-found.tsx`, and server exceptions render `error.tsx` without internals.
+
+## 6. Console & Network Cleanliness
+- [ ] Zero uncaught JavaScript errors, hydration mismatch warnings, CSP violations, or unexpected `4xx/5xx` requests in DevTools Console/Network.

@@ -21,6 +21,7 @@ MoBrain is active. Follow these non-negotiable standards across every project.
 | Planning website routes, multi-page IA, or Navbar/Menus | `mo-web-ia-nav` |
 | Building Dashboard/Admin tables, forms, modals, pagination, toasts | `mo-web-dashboard` |
 | Implementing Next.js SEO, GSC verification, SERP preview, or redirects | `mo-web-seo` |
+| Hardening auth, Server Actions, DAL, CSP, uploads, or rate limits | `mo-web-security` |
 | Final ship-readiness audit on a website or dashboard | `mo-web-audit` |
 | Adding an inspiring reference URL/site to Taste Vault | `mo-taste-add` |
 

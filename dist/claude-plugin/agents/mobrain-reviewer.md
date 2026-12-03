@@ -16,7 +16,9 @@ You are an independent, adversarial reviewer inspecting changes with fresh eyes.
    - **Navbar & IA Craft**: Do nav links point to real routes? Are dropdowns/mobile drawers free of focus, z-index, scroll-lock, and RTL glitches?
    - **Dashboard UX Laws**: Do entity CRUD flows open in `Dialog`/`Sheet` rather than inline page forms? Are sidebar sections real routes rather than crammed tabs? Do DataTables wire URL pagination (`nuqs`), tooltips on row actions, `AlertDialog` for deletes, and `Sonner` toasts?
    - **Technical SEO & GSC**: Are `metadataBase`, `generateMetadata`, `sitemap.ts`, `robots.ts`, JSON-LD, and `/admin/seo` verification fields properly wired?
-   - **Engineering Hygiene**: Clean TypeScript types, Zod validation at boundaries, no leaked secrets, no fabricated proof/metrics.
+   - **Zero-Lag Motion & Performance**: Are `page.tsx` routes pure Server Components (`LazyMotion` + `m.*` for client motion islands)? No animating `filter: blur(...)`, `top/left/width/height`, `transition-all`, uncleaned `rAF`/Lenis, or `setState` in `mousemove`/`scroll`?
+   - **Production Security Shield**: Does every `dal/` file use `import "server-only"` with narrow DTO projections? Does every Server Action & API handler verify auth/RBAC/anti-IDOR and Zod input inside itself (not middleware-only)? Are CSP/headers, magic-byte upload checks, open-redirect guards, and DOMPurify wired where applicable?
+   - **Engineering Hygiene**: Clean TypeScript types, no leaked secrets/stack traces, no fabricated proof/metrics.
 
 ### Axis 2: Spec & Brief Fidelity
 1. Compare the implementation against `PRODUCT.md`, `DESIGN.md`, and the user's original prompt.

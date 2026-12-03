@@ -10,7 +10,7 @@ Bootstrap every new website with solid architecture, locked product truth, and l
 ## Prerequisites & Research
 
 1. Read [architecture-blueprint.md](./references/architecture-blueprint.md) and [design-md-template.md](./references/design-md-template.md).
-2. Read `mo-web-design`, `mo-web-motion`, `mo-web-ia-nav`, `mo-web-dashboard`, and `mo-web-seo` before generating UI or schema files.
+2. Read `mo-web-design`, `mo-web-motion`, `mo-web-ia-nav`, `mo-web-dashboard`, `mo-web-seo`, and `mo-web-security` before generating UI or schema files.
 3. For any package outside `config/approved-stack.json` (e.g., rich-text editor, storage SDK, email provider), run `mo-research-pkg` first.
 
 ## Bootstrap Sequence (Execute in Order)
@@ -39,7 +39,7 @@ Organize routes cleanly per [architecture-blueprint.md](./references/architectur
 
 ### 5. Install Approved UI & UX Stack
 ```bash
-pnpm add drizzle-orm postgres zod better-auth @phosphor-icons/react @tanstack/react-table sonner react-hook-form @hookform/resolvers nuqs @next/third-parties
+pnpm add drizzle-orm postgres zod better-auth server-only @phosphor-icons/react @tanstack/react-table sonner react-hook-form @hookform/resolvers nuqs @next/third-parties
 pnpm add -D drizzle-kit tsx
 pnpm dlx shadcn@latest init --icon-library phosphor
 ```

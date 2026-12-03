@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "updatedAt": "2026-12-03",
   "approved": {
     "frameworkAndStyling": [
@@ -47,6 +47,10 @@
       "@gsap/react",
       "motion",
       "framer-motion"
+    ],
+    "securityAndSanitization": [
+      "server-only",
+      "isomorphic-dompurify"
     ],
     "toolingAndTypes": [
       "typescript",
@@ -104,6 +108,14 @@
     "aos": {
       "alternative": "gsap ScrollTrigger or motion/react whileInView",
       "reason": "AOS causes layout/scroll jank and lacks modern React App Router lifecycle cleanup."
+    },
+    "crypto-js": {
+      "alternative": "native node:crypto or Web Crypto API",
+      "reason": "crypto-js is unmaintained and unnecessary on Node 22+ / Edge runtimes."
+    },
+    "jsonwebtoken": {
+      "alternative": "better-auth sessions or jose",
+      "reason": "Use Better Auth for app auth or jose for Web Crypto / Edge-compatible JWTs."
     }
   }
 }
