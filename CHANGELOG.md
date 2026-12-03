@@ -4,6 +4,15 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-03
+
+### Added
+- **Bilingual Icon Direction & Client `<html dir>` Sync Guarantees (`R17` + `R18` -> 39 lint rules)**:
+  - Fixed a classic Next.js `[locale]` bilingual RTL/LTR bug where root `app/layout.tsx` left `<html dir="rtl">` stale during soft client-side `<Link>` transitions to `/en`, causing Tailwind v4 `[dir="rtl"] *` selectors to flip English arrows backwards (`←`).
+  - Added `R17-RTL-DIRECTIONAL-ICON`: verifies directional Phosphor icons (`ArrowRight`, `ArrowLeft`, `CaretRight`, `SignIn`, etc.) mirror with `rtl:rotate-180` while symmetrical icons (`Check`, `Clock`, `Plus`, etc.) are NEVER wrongly rotated.
+  - Added `R18-STALE-HTML-DIR-SYNC`: enforces client-side `document.documentElement.dir` synchronization whenever a `[locale]` / `[lang]` Next.js app sets `dir=` on root `<html>`.
+  - Updated `arabic-rtl-typography.md`, `navbar-craft-patterns.md`, `browser-audit-rubric.md` (mandatory live language-toggle click test), `AGENTS.md`, `worker.md`, and `mobrain-reviewer.md`.
+
 ## [1.7.0] - 2026-12-03
 
 ### Added

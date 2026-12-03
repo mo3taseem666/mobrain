@@ -48,5 +48,5 @@
 - **Headers, Uploads, Redirects & Rate Limits**: Production CSP + security headers (`poweredByHeader: false`, `nosniff`, `DENY`, `HSTS`), magic-byte upload validation (no raw SVGs), `isSafeRelativePath()` redirect guards, and rate limiting on `/api/auth/*` and public forms.
 
 ## 8. Three-Layer Audit & Taste Vault (`mo-web-audit`, `mo-taste-add`)
-- Pre-delivery verification runs `mobrain lint --strict` (37 rules) + `pnpm audit --prod`, 4-viewport + `1920×1080` + RTL + `prefers-reduced-motion` browser inspection (`range.getClientRects()`), Visual Gravity & reference comparison, live **Lighthouse & Chrome DevTools Performance Trace**, live security header/auth checks, and fresh-context `mobrain-reviewer`.
+- Pre-delivery verification runs `mobrain lint --strict` (39 rules) + `pnpm audit --prod`, 4-viewport + `1920×1080` + RTL + live AR↔EN toggle click check + `prefers-reduced-motion` browser inspection (`range.getClientRects()`), Visual Gravity & reference comparison, live **Lighthouse & Chrome DevTools Performance Trace**, live security header/auth checks, and fresh-context `mobrain-reviewer`.
 - Taste Vault includes live-verified benchmarks from `moataseem.com` and `p-perfect.moataseem.com`, and grows anytime via `/mo-taste-add <url>`.

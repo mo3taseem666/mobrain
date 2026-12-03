@@ -62,10 +62,24 @@ Never use physical left/right utilities in TSX/JSX. Always use logical equivalen
 
 ---
 
-## 3. Directional Icons & Arabic Typographic Polish
+## 3. Directional Icons, Client `<html dir>` Sync & Arabic Polish
 
-- **Flip Directional Phosphor Icons in RTL**: Add `className="rtl:rotate-180"` to directional arrows (`ArrowRight`, `CaretRight`, `ArrowBendUpRight`), breadcrumbs separators, and back/next pagination icons.
-- **Do NOT Flip Symmetrical/Semantic Icons**: Checkmarks (`Check`), search (`MagnifyingGlass`), clocks, or brand marks stay unflipped.
+### A. Root `<html dir>` / `<html lang>` Sync Law (`R18-STALE-HTML-DIR-SYNC`)
+When using `next-intl` or Next.js App Router `[locale]` segments, `app/layout.tsx` does **NOT** remount during client-side `<Link>` transitions between `/ar` and `/en`. Because Tailwind v4 compiles `rtl:*` as `[dir="rtl"] *`, leaving stale `<html dir="rtl">` inside `document.documentElement` will keep flipping English arrows backwards (`←` next to LTR English text)!
+Always sync the root element inside `SiteNavbar` (or a small client locale observer):
+```tsx
+useEffect(() => {
+  document.documentElement.lang = locale;
+  document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+}, [locale]);
+```
+
+### B. Strict Directional vs. Symmetrical Icon Matrix (`R17-RTL-DIRECTIONAL-ICON`)
+- **Semantic Icon Base**: Always author UI with logical forward = `ArrowRight` / `CaretRight` and logical back = `ArrowLeft` / `CaretLeft` (then flip with `rtl:rotate-180` so both LTR and RTL point accurately!). Also mirror hover nudges identically: `group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5`.
+- **MUST Mirror (`rtl:rotate-180`)**:
+  - `ArrowRight`, `ArrowLeft`, `CaretRight`, `CaretLeft`, `CaretDoubleRight`, `CaretDoubleLeft`, `ArrowBendUpRight`, `ArrowBendUpLeft`, `SignIn`, `SignOut`, `PaperPlaneRight`
+- **NEVER Mirror (`NO rtl:rotate-180`)**:
+  - Symmetrical / fixed-orientation icons: `Check`, `CheckCircle`, `ShieldCheck`, `Clock`, `MagnifyingGlass`, `Plus`, `X`, `GlobeSimple`, `Calculator`, `Trash`, `PencilSimple`, `Sparkles`-banned alternatives, and logos.
 - **Line-Height & Tracking for Arabic**:
   - **NEVER apply negative `letter-spacing` (`tracking-tight`) to Arabic text**—it breaks cursive glyph connections! Keep `tracking-normal` (`0`) for Arabic and apply tight tracking only on `ltr:` (`ltr:tracking-tight`).
   - Give Arabic body text slightly taller line height (`leading-relaxed` / `1.65–1.8`) so diacritics and ascenders breathe cleanly.

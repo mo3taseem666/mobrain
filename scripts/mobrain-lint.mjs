@@ -1072,6 +1072,111 @@ function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
   return findings;
 }
 
+const DIRECTIONAL_PHOSPHOR_ICONS =
+  "ArrowRight|ArrowLeft|CaretRight|CaretLeft|CaretDoubleRight|CaretDoubleLeft|ArrowBendUpRight|ArrowBendUpLeft|SignIn|SignOut|PaperPlaneRight";
+const SYMMETRICAL_PHOSPHOR_ICONS =
+  "Check|CheckCircle|ShieldCheck|Clock|MagnifyingGlass|Plus|X|GlobeSimple|Calculator|Trash|PencilSimple";
+
+function checkRtlAndLocaleIntegrity(targetDir, files) {
+  const findings = [];
+  const appRoots = findNextAppRoots(targetDir);
+  const hasBilingualDir = appRoots.some(
+    (root) => existsSync(path.join(root, "[locale]")) || existsSync(path.join(root, "[lang]"))
+  );
+
+  let hasRtlOrArabic = hasBilingualDir;
+  let hasHtmlDirSync = false;
+
+  for (const filePath of files) {
+    const raw = readFileSync(filePath, "utf8");
+    const code = stripCommentsPreservingLines(raw);
+    if (/\bdocument\.documentElement\.dir\b/.test(code)) {
+      hasHtmlDirSync = true;
+    }
+    if (!hasRtlOrArabic && (/dir\s*=\s*["']rtl["']|next-intl|[\u0600-\u06FF]/.test(code))) {
+      hasRtlOrArabic = true;
+    }
+  }
+
+  // R17: Directional vs symmetrical icon mirroring in RTL/bilingual projects
+  if (hasRtlOrArabic) {
+    const dirTagRe = new RegExp(
+      `<(?:${DIRECTIONAL_PHOSPHOR_ICONS})(?=[\\s/>])(?:[^>"'{}]|"[^"]*"|'[^']*'|\\{[^}]*\\})*?>`,
+      "g"
+    );
+    const symTagRe = new RegExp(
+      `<(?:${SYMMETRICAL_PHOSPHOR_ICONS})(?=[\\s/>])(?:[^>"'{}]|"[^"]*"|'[^']*'|\\{[^}]*\\})*?>`,
+      "g"
+    );
+    const mirrorHintRe = /rtl:rotate-180|rtl:-scale-x-100|rtl:scale-x-\[-1\]|scale-x-\[-1\]|ltr:rotate-180/;
+
+    for (const filePath of files) {
+      if (!isJsxFile(filePath)) continue;
+      const relPath = path.relative(targetDir, filePath).replace(/\\/g, "/");
+      if (isUiPrimitivePath(relPath)) continue;
+
+      const raw = readFileSync(filePath, "utf8");
+      const ignores = extractIgnores(raw);
+      const code = stripCommentsPreservingLines(raw);
+
+      let m;
+      dirTagRe.lastIndex = 0;
+      while ((m = dirTagRe.exec(code)) !== null) {
+        if (!mirrorHintRe.test(m[0])) {
+          const iconName = /^<([A-Za-z0-9_]+)/.exec(m[0])?.[1] || "ArrowRight";
+          pushFinding(findings, ignores, {
+            id: "R17-RTL-DIRECTIONAL-ICON",
+            tier: "reflex",
+            file: relPath,
+            line: lineNumberAt(code, m.index),
+            message: `Directional icon <${iconName}> in RTL/bilingual project lacks rtl:rotate-180 (or rtl:-scale-x-100); arrows must flip between AR and EN.`,
+          });
+        }
+      }
+
+      symTagRe.lastIndex = 0;
+      while ((m = symTagRe.exec(code)) !== null) {
+        if (/rtl:rotate-180|rtl:-scale-x-100/.test(m[0])) {
+          const iconName = /^<([A-Za-z0-9_]+)/.exec(m[0])?.[1] || "Icon";
+          pushFinding(findings, ignores, {
+            id: "R17-RTL-DIRECTIONAL-ICON",
+            tier: "reflex",
+            file: relPath,
+            line: lineNumberAt(code, m.index),
+            message: `Symmetrical/non-directional icon <${iconName}> must NOT use rtl:rotate-180 in RTL; it renders upside-down/backwards.`,
+          });
+        }
+      }
+    }
+  }
+
+  // R18: Persistent root layout <html dir=...> in [locale]/[lang] apps without client document.documentElement.dir sync
+  if (hasBilingualDir && !hasHtmlDirSync) {
+    for (const appRoot of appRoots) {
+      for (const lf of ["layout.tsx", "layout.jsx", "layout.ts", "layout.js"]) {
+        const rootLayout = path.join(appRoot, lf);
+        if (!existsSync(rootLayout)) continue;
+        const raw = readFileSync(rootLayout, "utf8");
+        const ignores = extractIgnores(raw);
+        const code = stripCommentsPreservingLines(raw);
+        if (/<html\b[^>]*\bdir\s*=/.test(code)) {
+          const relLayout = path.relative(targetDir, rootLayout).replace(/\\/g, "/");
+          pushFinding(findings, ignores, {
+            id: "R18-STALE-HTML-DIR-SYNC",
+            tier: "reflex",
+            file: relLayout,
+            line: 1,
+            message:
+              'Bilingual [locale] app sets <html dir=...> in persistent root layout without client document.documentElement.dir sync; Tailwind [dir="rtl"] * will flip arrows backwards after AR <-> EN client navigation.',
+          });
+        }
+      }
+    }
+  }
+
+  return findings;
+}
+
 export function runLint(targetDir, options = {}) {
   const absTarget = path.resolve(targetDir);
   const mode = options.mode || "all";
@@ -1085,6 +1190,7 @@ export function runLint(targetDir, options = {}) {
   if (existsSync(absTarget) && statSync(absTarget).isDirectory()) {
     findings.push(...checkProjectSeoEssentials(absTarget, mode));
     findings.push(...checkProjectVisualAndMotionCraft(absTarget, files, mode));
+    findings.push(...checkRtlAndLocaleIntegrity(absTarget, files));
   }
 
   const counts = {

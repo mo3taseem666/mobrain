@@ -23,7 +23,8 @@ Execute these checks on the live running application (`375px`, `768px`, `1280px`
 - [ ] Click every top-level Navbar link and dropdown item -> verifies real routes load with HTTP 200 and distinct content.
 - [ ] Resize to `768px` and `1024px` -> top-level nav links stay single-row without awkward 2-line wrapping.
 - [ ] On `375px–390px`: open any utility popover -> confirm it stays within viewport bounds; open mobile menu drawer -> confirms utility popover auto-closes, Lenis pauses, body scroll locks -> press `Escape` -> drawer closes and focus returns -> reopen and click route -> auto-closes on navigation.
-- [ ] In RTL (`dir="rtl"`): verify menu alignment, drawer direction, and flipped `rtl:rotate-180` arrows.
+- [ ] In RTL (`dir="rtl"`): verify menu alignment, drawer direction, and directional `ArrowRight`/`CaretRight` orientation (`←` on `/ar`, `→` on `/en`).
+- [ ] **Live Language-Toggle Click Check (Critical)**: Never verify bilingual sites solely via fresh full-page loads. Start on `/ar`, **click the Navbar language switcher (`English`) via client navigation without reloading**, then verify: (1) `document.documentElement.dir === "ltr"` and `lang === "en"`, and (2) computed `transform` on directional arrow SVGs is `"none"` (pointing `→`, NOT rotated `←`). Click back to `العربية` and confirm `dir === "rtl"` restores properly.
 
 ## 4. Admin Dashboard UX Check (`/admin`)
 - [ ] **Sidebar Routes**: Every section (`/admin/posts`, `/admin/users`, `/admin/seo`, `/admin/seo/redirects`, `/admin/settings`) opens its own dedicated route (zero Lenis inertia on `/admin`).

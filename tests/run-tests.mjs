@@ -61,6 +61,8 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "R14-RAF-OR-LENIS-NO-CLEANUP",
     "R15-STATE-IN-HIGH-FREQ-LISTENER",
     "R16-CLIENT-PAGE-BLOAT",
+    "R17-RTL-DIRECTIONAL-ICON",
+    "R18-STALE-HTML-DIR-SYNC",
     "P01-RAW-IMG-TAG",
     "P02-MISSING-ALT",
     "P03-MISSING-REDUCED-MOTION",
@@ -564,6 +566,85 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     assert.ok(ids.has("R09-UNTOUCHED-INTER-FONT"), "Geist starter font must fail R09");
     assert.ok(ids.has("P08-HERO-NOT-FULL-VIEWPORT"), "Short non-100svh hero must fail P08");
     assert.ok(ids.has("P09-MISSING-DISPLAY-BODY-FONT-PAIRING"), "Zero bespoke non-starter fonts must fail P09");
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("13. RTL directional icon rules (R17) and bilingual html dir client-sync (R18) catch mistakes cleanly", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-v18-rtl-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app", "[locale]"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "components"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+    writeFileSync(path.join(tmpDir, "public", "images", "hero.png"), "stub");
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function s(){return [];}\n");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function r(){return {rules:[]};}\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import { Alexandria, Readex_Pro, Bricolage_Grotesque, Outfit } from "next/font/google";
+export const metadata = { title: "Radd" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="ar" dir="rtl"><body>{children}</body></html>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "[locale]", "layout.tsx"),
+      `export default function L({ children }: { children: React.ReactNode }) { return children; }\n`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "[locale]", "page.tsx"),
+      `import { ArrowRight, Check } from "@phosphor-icons/react/dist/ssr";
+export default function Page() {
+  return (
+    <main className="min-h-[100svh]">
+      <h1>مرحبا</h1>
+      <ArrowRight className="size-4" />
+      <Check className="size-4 rtl:rotate-180" />
+    </main>
+  );
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 1, `Expected exit 1 under --strict, got ${failRes.status}`);
+    const failIds = new Set(JSON.parse(failRes.stdout).findings.map((f) => f.id));
+    assert.ok(failIds.has("R17-RTL-DIRECTIONAL-ICON"), "Missing rtl:rotate-180 or flipped Check must trigger R17");
+    assert.ok(failIds.has("R18-STALE-HTML-DIR-SYNC"), "Missing document.documentElement.dir sync must trigger R18");
+
+    // Fix both issues
+    writeFileSync(
+      path.join(tmpDir, "components", "Navbar.tsx"),
+      `"use client";
+import { useEffect } from "react";
+export function Navbar({ locale }: { locale: "ar" | "en" }) {
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  }, [locale]);
+  return <nav />;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "[locale]", "page.tsx"),
+      `import { ArrowRight, Check } from "@phosphor-icons/react/dist/ssr";
+export default function Page() {
+  return (
+    <main className="min-h-[100svh]">
+      <h1>مرحبا</h1>
+      <ArrowRight className="size-4 rtl:rotate-180" />
+      <Check className="size-4" />
+    </main>
+  );
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(passRes.status, 0, `Expected exit 0 once fixed, got ${passRes.status}:\n${passRes.stdout}`);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }

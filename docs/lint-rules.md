@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (37 Rules)
+## Complete Rules Catalog (39 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -59,6 +59,8 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `R14-RAF-OR-LENIS-NO-CLEANUP` | `.tsx/.jsx/.ts/.js` | `requestAnimationFrame` without `cancelAnimationFrame` or `new Lenis()` without `.destroy()` | Always clean up on unmount |
 | `R15-STATE-IN-HIGH-FREQ-LISTENER` | `.tsx/.jsx/.ts/.js` | React `setState` inside `mousemove`/`pointermove` | Use `useMotionValue`, `gsap.quickTo`, or CSS variables |
 | `R16-CLIENT-PAGE-BLOAT` | Public `page.tsx` | `"use client"` at top of public Next.js page | Keep `page.tsx` Server Component; move animations to client islands |
+| `R17-RTL-DIRECTIONAL-ICON` | `.tsx/.jsx` (RTL/EN projects) | Directional arrows (`ArrowRight`, `CaretRight`, etc.) lacking `rtl:rotate-180`, OR symmetrical icons (`Check`, `Clock`) mistakenly rotated | Mirror only directional icons (`rtl:rotate-180`); keep symmetrical icons unflipped |
+| `R18-STALE-HTML-DIR-SYNC` | Bilingual `[locale]` `app/layout.*` | Root layout sets `<html dir=...>` without client `document.documentElement.dir` sync | Update `document.documentElement.dir` + `.lang` in client navbar on locale change |
 
 ### Tier 3: `FINISH` Checks (Informational Craft Polish)
 

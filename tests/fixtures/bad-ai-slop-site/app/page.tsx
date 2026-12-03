@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 export default function BadHomePage() {
   function handleAction() {
@@ -19,7 +19,7 @@ export default function BadHomePage() {
       </h1>
       <h1 className="mt-4">Second H1 Violation</h1>
       <button onClick={handleAction} className="animate-bounce">
-        🚀 Get Started <Sparkles className="w-4 h-4" />
+        🚀 Get Started <Sparkles className="w-4 h-4" /> <ArrowRight className="w-4 h-4" />
       </button>
       <img src="/demo.png" />
       <section>
