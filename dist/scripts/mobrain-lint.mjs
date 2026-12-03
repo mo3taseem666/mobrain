@@ -158,6 +158,11 @@ function isAdminPath(relPath) {
   );
 }
 
+function isUiPrimitivePath(relPath) {
+  const norm = relPath.replace(/\\/g, "/");
+  return /(^|\/)components\/ui\//.test(norm);
+}
+
 function isJsxFile(filePath) {
   return filePath.endsWith(".tsx") || filePath.endsWith(".jsx");
 }
@@ -201,6 +206,7 @@ function scanRegexPerLine(lines, regex, buildFinding, findings, ignores) {
 function lintFile(filePath, rootDir, mode) {
   const relPath = path.relative(rootDir, filePath).replace(/\\/g, "/") || path.basename(filePath);
   const adminFile = isAdminPath(relPath);
+  const uiPrimitive = isUiPrimitivePath(relPath);
   if (mode === "site" && adminFile) return [];
   if (mode === "dashboard" && !adminFile) return [];
 
@@ -364,20 +370,22 @@ function lintFile(filePath, rootDir, mode) {
       ignores
     );
 
-    // R06: RTL physical Tailwind directional classes
-    scanRegexPerLine(
-      lines,
-      /(?<![-\w])(?:(?:ml|mr|pl|pr|left|right|rounded-l|rounded-r|border-l|border-r)-(?:\d+|px|auto|full|\[\S+?\])|text-(?:left|right)(?![-\w]))/,
-      (line, m) => ({
-        id: "R06-RTL-PHYSICAL-CLASSES",
-        tier: "reflex",
-        file: relPath,
-        line,
-        message: `Physical directional class '${m[0]}' breaks RTL; use logical ms-/me-/ps-/pe-/start-/end-/text-start/text-end.`,
-      }),
-      findings,
-      ignores
-    );
+    // R06: RTL physical Tailwind directional classes (skip vendor shadcn components/ui/*)
+    if (!uiPrimitive) {
+      scanRegexPerLine(
+        lines,
+        /(?<![-\w])(?:(?:ml|mr|pl|pr|rounded-l|rounded-r|border-l|border-r)-(?:\d+(?:\/\d+)?|px|auto|full|\[\S+?\])|(?:left|right)-(?!1\/2(?![-\w/])|\[50%\])(?:\d+(?:\/\d+)?|px|auto|full|\[\S+?\])|text-(?:left|right))(?![-\w/])/,
+        (line, m) => ({
+          id: "R06-RTL-PHYSICAL-CLASSES",
+          tier: "reflex",
+          file: relPath,
+          line,
+          message: `Physical directional class '${m[0]}' breaks RTL; use logical ms-/me-/ps-/pe-/start-/end-/text-start/text-end.`,
+        }),
+        findings,
+        ignores
+      );
+    }
 
     // R07 & R08: Dashboard UX checks
     const baseName = path.basename(relPath);
@@ -469,7 +477,7 @@ function lintFile(filePath, rootDir, mode) {
     }
 
     // Finish P03: Bounce/pulse animation without reduced-motion guard
-    if (/\banimate-(?:bounce|pulse)\b/.test(code) && !/motion-reduce:/.test(code)) {
+    if (!uiPrimitive && /\banimate-(?:bounce|pulse)\b/.test(code) && !/motion-reduce:/.test(code)) {
       const m = /\banimate-(?:bounce|pulse)\b/.exec(code);
       pushFinding(findings, ignores, {
         id: "P03-MISSING-REDUCED-MOTION",
@@ -499,23 +507,26 @@ function lintFile(filePath, rootDir, mode) {
     }
 
     // Reflex R13: transition-all forces browser to watch every CSS property
-    scanRegexPerLine(
-      lines,
-      /\btransition-all\b/,
-      (line) => ({
-        id: "R13-TRANSITION-ALL-SLOP",
-        tier: "reflex",
-        file: relPath,
-        line,
-        message: "Avoid transition-all; specify transition-transform, transition-colors, or transition-opacity.",
-      }),
-      findings,
-      ignores
-    );
+    if (!uiPrimitive) {
+      scanRegexPerLine(
+        lines,
+        /\btransition-all\b/,
+        (line) => ({
+          id: "R13-TRANSITION-ALL-SLOP",
+          tier: "reflex",
+          file: relPath,
+          line,
+          message: "Avoid transition-all; specify transition-transform, transition-colors, or transition-opacity.",
+        }),
+        findings,
+        ignores
+      );
+    }
 
     // Reflex R16: Public Next.js page marked "use client"
     if (
-      /(?:^|\/)(?:src\/)?app\/(?!.*(?:\(admin\)|\/admin\/)).*page\.(?:tsx|jsx)$/.test(relPath) &&
+      !adminFile &&
+      /(?:^|\/)(?:src\/)?app\/.*page\.(?:tsx|jsx)$/.test(relPath) &&
       /^\s*["']use client["']/.test(code)
     ) {
       pushFinding(findings, ignores, {
@@ -593,7 +604,7 @@ function lintFile(filePath, rootDir, mode) {
       const hasZod = /\b(?:safeParse|parse|zod|z\.|validate)\b/.test(code);
       const isPublicAction = /mobrain-public-action:/.test(raw);
       const hasAuth =
-        /\b(?:requireAdmin|requireSession|requireAuth|getSession|getCurrentSession|verifySession|runProtectedAction)\b|auth\.api\.getSession/.test(
+        /\b(?:requireAdmin|requireSession|requireAuth|getSession|getCurrentSession|verifySession|runProtectedAction|createProtectedAction)\b|auth\.api\.getSession/.test(
           code
         );
       if (!hasZod || (!isPublicAction && !hasAuth)) {
@@ -705,8 +716,12 @@ function lintFile(filePath, rootDir, mode) {
 
     // Finish P04: GSAP or Lenis usage without prefers-reduced-motion handling
     const motionImport = /\bfrom\s+["'](?:gsap|lenis)(?:\/[^"']+)?["']/.exec(code);
+    const isOnlyUseLenis =
+      /\bimport\s*\{\s*useLenis\s*\}\s*from\s*["']lenis\/react["']/.test(code) &&
+      !/\bgsap\b|\bnew\s+Lenis\b|\bReactLenis\b/.test(code);
     if (
       motionImport &&
+      !isOnlyUseLenis &&
       !/prefers-reduced-motion|useReducedMotion|matchMedia/.test(code)
     ) {
       pushFinding(findings, ignores, {
@@ -786,10 +801,15 @@ function checkProjectSeoEssentials(targetDir, mode) {
 
   const findings = [];
   for (const appRoot of appRoots) {
-    const rootLayoutCandidates = ["layout.tsx", "layout.jsx", "layout.ts", "layout.js"]
+    const layoutNames = ["layout.tsx", "layout.jsx", "layout.ts", "layout.js"];
+    const rootLayoutCandidates = layoutNames
       .map((f) => path.join(appRoot, f))
       .filter((p) => existsSync(p));
-    if (rootLayoutCandidates.length === 0) continue;
+    const localizedLayoutCandidates = ["[locale]", "[lang]"].flatMap((seg) =>
+      layoutNames.map((f) => path.join(appRoot, seg, f)).filter((p) => existsSync(p))
+    );
+    const allLayoutCandidates = [...rootLayoutCandidates, ...localizedLayoutCandidates];
+    if (allLayoutCandidates.length === 0) continue;
 
     const relRoot = path.relative(targetDir, appRoot).replace(/\\/g, "/") || "app";
     const hasSitemap = ["sitemap.ts", "sitemap.tsx", "sitemap.js"].some((f) =>
@@ -818,16 +838,18 @@ function checkProjectSeoEssentials(targetDir, mode) {
       });
     }
 
-    const layoutPath = rootLayoutCandidates[0];
-    const layoutText = stripCommentsPreservingLines(readFileSync(layoutPath, "utf8"));
-    const hasMetadata = /\bexport\s+(?:const\s+metadata|async\s+function\s+generateMetadata|function\s+generateMetadata)\b/.test(
-      layoutText
-    );
+    const hasMetadata = allLayoutCandidates.some((layoutPath) => {
+      const layoutText = stripCommentsPreservingLines(readFileSync(layoutPath, "utf8"));
+      return /\bexport\s+(?:const\s+metadata|async\s+function\s+generateMetadata|function\s+generateMetadata)\b/.test(
+        layoutText
+      );
+    });
     if (!hasMetadata) {
+      const primaryLayout = localizedLayoutCandidates[0] || rootLayoutCandidates[0];
       findings.push({
         id: "F05-SEO-MISSING-ESSENTIALS",
         tier: "floor",
-        file: path.relative(targetDir, layoutPath).replace(/\\/g, "/"),
+        file: path.relative(targetDir, primaryLayout).replace(/\\/g, "/"),
         line: 1,
         message: "Root layout lacks exported metadata or generateMetadata().",
       });

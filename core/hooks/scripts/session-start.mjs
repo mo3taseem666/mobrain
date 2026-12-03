@@ -15,7 +15,7 @@ const output = {
     {
       systemMessage: {
         systemMessage:
-          "MoBrain Core is active. Cite applied MoBrain skills briefly, pass MoBrain Floor constraints (worker.md) to subagents, research unlisted packages via mo-research-pkg before installing, and run mobrain-lint.mjs before completing website work.",
+          "MoBrain Core is active. Cite applied MoBrain skills briefly, pass MoBrain Floor constraints (worker.md) to subagents, research unlisted packages via mo-research-pkg before installing, and run `node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --strict` (or `mobrain lint . --strict`) before completing website work.",
       },
     },
   ],

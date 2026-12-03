@@ -8,7 +8,7 @@ description: Model-invoked Dashboard & CMS UI/UX skill. Activate whenever buildi
 Admin dashboards fail when AI builds stock shadcn clones, dumps inline forms above tables, crams entire modules into tabs, ignores pagination, or fires `window.confirm`. Enforce strict utilitarian UX craft.
 
 ## Mandatory Tech Stack
-- **UI Primitives**: `shadcn/ui` initialized with `--icon-library phosphor` + MoBrain's [custom-tokens-preset.md](./references/custom-tokens-preset.md) (never raw untouched shadcn zinc defaults).
+- **UI Primitives**: `shadcn/ui` initialized with `shadcn@latest init --rtl` and `"iconLibrary": "phosphor"` in `components.json` + MoBrain's [custom-tokens-preset.md](./references/custom-tokens-preset.md) (never raw untouched shadcn zinc defaults).
 - **Tables & URL State**: `@tanstack/react-table` + `nuqs` (URL-synced `page`, `pageSize`, `q`, `sort`, `status`).
 - **Forms & Validation**: `react-hook-form` + `@hookform/resolvers/zod` + shared `zod` schemas validated on both client and Server Action / API.
 - **Feedback**: `sonner` for toasts + shadcn `AlertDialog` for destructive confirmations.

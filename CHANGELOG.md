@@ -4,6 +4,21 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-03
+
+### Fixed
+- **Linter Real-World Edge Cases (`scripts/mobrain-lint.mjs`)**:
+  - Exempted vendor-generated `components/ui/*` primitives from `R06`, `R13`, and `P03` false positives while keeping all Floor checks (`F01`–`F12`, including `F04` `lucide-react`) strictly enforced.
+  - Stopped flagging symmetric centering utilities (`left-1/2`, `right-1/2`, `left-[50%]`) under `R06-RTL-PHYSICAL-CLASSES`.
+  - Fixed `R16-CLIENT-PAGE-BLOAT` so `app/admin/page.tsx` is properly treated as admin rather than a public page.
+  - Updated `F05-SEO-MISSING-ESSENTIALS` to recognize bilingual `app/[locale]/layout.*` and `app/[lang]/layout.*` metadata exports.
+  - Recognized `createProtectedAction` in `F12` and excluded pure navbar `import { useLenis } from "lenis/react"` drawer-pause hooks from `P04`.
+- **Website Flow & Skill Consistency**:
+  - Updated `mo-web-init` and `mo-web-dashboard` from invalid `--icon-library phosphor` CLI syntax to `shadcn@latest init -t next -d --rtl --yes` + `"iconLibrary": "phosphor"` / `shadcn@latest migrate icons`.
+  - Replaced unresolvable `npx mobrain` invocations in skills, reviewer agent, and `session-start.mjs` with the bundled `~/.gemini/config/plugins/.../scripts/mobrain-lint.mjs` path (and optional linked `mobrain` CLI).
+  - Updated `datatable-pattern.md` to enforce `requireAdmin(["admin"])` + narrow DTO column selection, aligned `mo-web-security` to `runProtectedAction()`, fixed duplicate numbering in `mo-web-audit`, and brought `worker.md` up to date with `mo-web-motion` & `mo-web-security` Floors.
+- **Approved Stack Additions (`config/approved-stack.json`)**: Whitelisted `next-themes`, `date-fns`, and `jose` so MoBrain's own recommended alternatives pass `research-install-gate.mjs`.
+
 ## [1.2.0] - 2026-12-03
 
 ### Added

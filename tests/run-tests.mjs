@@ -114,6 +114,7 @@ test("5. research-install-gate.mjs enforces approved, discouraged, unlisted, and
     { cmd: "pnpm add @phosphor-icons/react zod nuqs", expected: "allow" },
     { cmd: "pnpm add lenis gsap @gsap/react motion", expected: "allow" },
     { cmd: "pnpm add server-only isomorphic-dompurify", expected: "allow" },
+    { cmd: "pnpm add next-themes date-fns jose", expected: "allow" },
     { cmd: "pnpm install --frozen-lockfile", expected: "allow" },
     { cmd: "ls -la", expected: "allow" },
     { cmd: "pnpm add some-random-unlisted-pkg", expected: "deny", mustMatch: /mo-research-pkg.*MOBRAIN_RESEARCHED=1/ },
@@ -263,4 +264,114 @@ test("9. portability check ensures zero hardcoded /home/ paths in source files",
 
   for (const r of roots) scanPath(r);
   assert.deepEqual(hits, [], `Found hardcoded /home/ path(s) in: ${hits.join(", ")}`);
+});
+
+test("10. mobrain-lint handles real-world Next.js edge cases cleanly without false positives", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-edge-cases-"));
+  try {
+    const writeRel = (rel, content) => {
+      const full = path.join(tmpDir, rel);
+      mkdirSyncSafe(path.dirname(full), { recursive: true });
+      writeFileSync(full, content);
+    };
+
+    // 1. Generated shadcn primitives under components/ui/ exempt from R06, R13, P03
+    writeRel(
+      "components/ui/sheet.tsx",
+      `export function SheetPanel() {
+  return <div className="fixed left-0 top-0 transition-all animate-pulse">Drawer</div>;
+}
+`
+    );
+
+    // 2. Symmetric centering left-1/2 and left-[50%] should NOT trigger R06
+    writeRel(
+      "components/site/Hero.tsx",
+      `export function Hero() {
+  return (
+    <section className="relative">
+      <div className="absolute left-1/2 -translate-x-1/2">Centered 1</div>
+      <div className="absolute left-[50%] right-[50%]">Centered 2</div>
+    </section>
+  );
+}
+`
+    );
+
+    // 3. Admin page under app/admin/page.tsx with "use client" must NOT trigger R16
+    writeRel(
+      "app/admin/page.tsx",
+      `"use client";
+export default function AdminDashboard() {
+  return <main><h1>Admin Overview</h1></main>;
+}
+`
+    );
+
+    // 4. Bilingual app/[locale]/layout.tsx exporting generateMetadata satisfies F05
+    writeRel(
+      "app/layout.tsx",
+      `export default function RootPassThrough({ children }: { children: React.ReactNode }) {
+  return children;
+}
+`
+    );
+    writeRel(
+      "app/[locale]/layout.tsx",
+      `import { Plus_Jakarta_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+export async function generateMetadata() {
+  return { title: "MoBrain Studio" };
+}
+export default function LocaleLayout({ children }: { children: React.ReactNode }) {
+  return <html><body>{children}</body></html>;
+}
+`
+    );
+    writeRel("app/sitemap.ts", `export default function sitemap() { return []; }\n`);
+    writeRel("app/robots.ts", `export default function robots() { return { rules: [] }; }\n`);
+
+    // 5. Server Action using createProtectedAction + z.object satisfies F12
+    writeRel(
+      "app/actions/create.ts",
+      `"use server";
+import { z } from "zod";
+import { createProtectedAction } from "@/lib/safe-action";
+const InputSchema = z.object({ title: z.string().min(1) });
+export const createItem = createProtectedAction(InputSchema, async (data) => data);
+`
+    );
+
+    // 6. Navbar importing ONLY useLenis from lenis/react must NOT trigger P04
+    writeRel(
+      "components/site/Navbar.tsx",
+      `"use client";
+import { useLenis } from "lenis/react";
+export function Navbar() {
+  const lenis = useLenis();
+  return <nav><button onClick={() => lenis?.stop()}>Menu</button></nav>;
+}
+`
+    );
+
+    const cleanRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(cleanRes.status, 0, `Expected exit 0 on edge cases, got ${cleanRes.status}:\n${cleanRes.stdout}`);
+    const cleanReport = JSON.parse(cleanRes.stdout);
+    assert.equal(cleanReport.findings.length, 0, `Unexpected findings: ${JSON.stringify(cleanReport.findings)}`);
+
+    // 7. Floor rules (like F04 lucide-react) MUST still fail inside components/ui/
+    writeRel(
+      "components/ui/bad-icon.tsx",
+      `import { Home } from "lucide-react";
+export function BadIcon() {
+  return <Home />;
+}
+`
+    );
+    const floorRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(floorRes.status, 2, `Expected exit 2 when components/ui imports lucide-react, got ${floorRes.status}`);
+    const floorIds = new Set(JSON.parse(floorRes.stdout).findings.map((f) => f.id));
+    assert.ok(floorIds.has("F04-ICON-LIBRARY-DRIFT"));
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

@@ -8,6 +8,7 @@ Use this composition as the canonical baseline for every CMS/Admin list page in 
 
 ```tsx
 import { count, desc, ilike, or, eq, and } from "drizzle-orm";
+import { requireAdmin } from "@/dal/auth-guard";
 import { db } from "@/db";
 import { users } from "@/db/schema/auth";
 import { UsersTableClient } from "@/components/admin/users/users-table-client";
@@ -17,6 +18,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ page?: string; pageSize?: string; q?: string; role?: string }>;
 }) {
+  await requireAdmin(["admin"]);
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
   const pageSize = [10, 20, 50].includes(Number(params.pageSize)) ? Number(params.pageSize) : 10;
@@ -29,7 +31,19 @@ export default async function AdminUsersPage({
   const where = filters.length > 0 ? and(...filters) : undefined;
 
   const [rows, [{ total }]] = await Promise.all([
-    db.select().from(users).where(where).orderBy(desc(users.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(where)
+      .orderBy(desc(users.createdAt))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
     db.select({ total: count() }).from(users).where(where),
   ]);
 

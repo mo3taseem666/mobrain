@@ -1,6 +1,12 @@
 # Mechanical Lint Rules Reference (`mobrain-lint.mjs`)
 
-`mobrain-lint.mjs` enforces MoBrain standards mechanically across `.tsx`, `.jsx`, `.ts`, `.js`, and `.css` files (automatically skipping `node_modules`, `.next`, `dist`, `.git`, `*.d.ts`, `*.test.*`, and `*.spec.*`). Comments are stripped before matching while preserving line numbers and URL literals.
+`mobrain-lint.mjs` enforces MoBrain standards mechanically across `.tsx`, `.jsx`, `.ts`, `.js`, and `.css` files (automatically skipping `node_modules`, `.next`, `dist`, `.git`, `*.d.ts`, `*.test.*`, and `*.spec.*`). Generated primitives under `components/ui/` are exempt from `Reflex`/`Finish` style rules (`R06`, `R13`, `P03`) while ALL `Floor` rules (`F01`–`F12`) remain enforced everywhere. Comments are stripped before matching while preserving line numbers and URL literals.
+
+Run directly via the bundled plugin script (no npm publish required) or global `mobrain` CLI:
+```bash
+node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --strict
+# Or if globally linked: mobrain lint . --strict
+```
 
 ---
 
@@ -24,7 +30,7 @@
 | `F02-NO-BROWSER-DIALOG` | `.tsx/.jsx/.ts/.js` | `window.alert(`, `window.confirm(`, `window.prompt(` or bare calls | Use `Sonner` toasts and shadcn `AlertDialog` |
 | `F03-NO-CLICHE-SPARKLES` | `.tsx/.jsx/.ts/.js` | Importing or rendering `Sparkles`, `Wand2`, `WandSparkles` | Pick domain-meaningful Phosphor icons |
 | `F04-ICON-LIBRARY-DRIFT` | `.tsx/.jsx/.ts/.js` | Importing `lucide-react` | Standardize on `@phosphor-icons/react` |
-| `F05-SEO-MISSING-ESSENTIALS` | Next.js `app/` | Missing `sitemap.ts`, `robots.ts`, or `metadata`/`generateMetadata` in root layout | Ship dynamic `sitemap.ts`, `robots.ts`, & metadata |
+| `F05-SEO-MISSING-ESSENTIALS` | Next.js `app/` | Missing `sitemap.ts`, `robots.ts`, or `metadata`/`generateMetadata` in root / `[locale]` / `[lang]` layout | Ship dynamic `sitemap.ts`, `robots.ts`, & metadata |
 | `F06-SINGLE-H1` | `.tsx/.jsx` | Multiple `<h1>` elements inside a single page/component | Keep strictly one `<h1>` per page |
 | `F07-NO-HARDCODED-SECRETS` | `.tsx/.jsx/.ts/.js` | Hardcoded tokens/API keys/private keys | Move secrets to server-only env vars |
 | `F08-NO-PUBLIC-ENV-SECRETS` | `.tsx/.jsx/.ts/.js` | `NEXT_PUBLIC_*` vars containing `SECRET`/`PASSWORD`/`TOKEN`/`DATABASE_URL`/`KEY` | Rename without `NEXT_PUBLIC_` and isolate server-side |

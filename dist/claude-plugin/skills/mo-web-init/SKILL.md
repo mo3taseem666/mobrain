@@ -41,12 +41,14 @@ Organize routes cleanly per [architecture-blueprint.md](./references/architectur
 ```bash
 pnpm add drizzle-orm postgres zod better-auth server-only @phosphor-icons/react @tanstack/react-table sonner react-hook-form @hookform/resolvers nuqs @next/third-parties
 pnpm add -D drizzle-kit tsx
-pnpm dlx shadcn@latest init --icon-library phosphor
+pnpm dlx shadcn@latest init -t next -d --rtl --yes
+# Set "iconLibrary": "phosphor" in components.json BEFORE adding components
+# (or migrate existing primitives: pnpm dlx shadcn@latest migrate icons --from lucide --to phosphor -y)
 ```
 *(Note: add `next-intl` when bilingual or Arabic/English routing is needed; add `lenis` plus `gsap` + `@gsap/react` or `motion` on `(site)/` per `DESIGN.md` Motion Profile.)*
 - Apply MoBrain's non-generic `:root` / `.dark` custom tokens from `mo-web-dashboard` (`custom-tokens-preset.md`) so shadcn never looks stock.
 - Add core shadcn primitives: `button`, `dialog`, `sheet`, `alert-dialog`, `dropdown-menu`, `table`, `input`, `textarea`, `select`, `badge`, `tooltip`, `skeleton`, `sidebar`, `command`, `tabs`.
 
 ### 6. Verify Baseline
-- Run `pnpm typecheck` (or `npx tsc --noEmit`), `pnpm build`, and `npx mobrain lint . --strict` (or `node <mobrain-repo>/scripts/mobrain-lint.mjs . --strict`).
+- Run `pnpm typecheck` (or `npx tsc --noEmit`), `pnpm build`, and `node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --strict` (or `mobrain lint . --strict` if CLI is linked globally).
 - Only proceed to feature sprints once the baseline builds and lints cleanly.
