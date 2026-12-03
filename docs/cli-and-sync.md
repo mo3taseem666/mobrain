@@ -6,6 +6,13 @@ All MoBrain tooling runs with pure Node.js (`>= 22.0.0`) and zero third-party ru
 
 ## 1. Unified CLI (`bin/mobrain.mjs`)
 
+### `mobrain install [options]`
+One-command installer wrapping `sync` with sensible defaults:
+- *(default)* — Installs active Antigravity plugins (`mobrain-core` and `mobrain-websites`) under `~/.gemini/config/plugins/`.
+- `--project` — Installs skills into `<cwd>/.agents/skills/`, copies `mobrain-lint.mjs` into `<cwd>/.agents/scripts/`, and merges MoBrain rules safely into `<cwd>/AGENTS.md` (use `--dest <path>` to target a different directory).
+- `--modules core,websites` — Install only specific modules.
+- `--dry-run` / `--json` — Preview changes or emit JSON summary.
+
 ### `mobrain doctor [--json]`
 Inspects your Node runtime, active/planned modules from `mobrain.config.json`, whether `mobrain-core` and `mobrain-websites` are installed under `~/.gemini/config/plugins/`, and executes `validateRepo()`.
 

@@ -1,57 +1,52 @@
-# Publishing MoBrain to npm & Making It Public
+# Publishing MoBrain to npm & Public Open-Source Distribution
 
-MoBrain is already structured as an npm-ready ESM package (`bin/mobrain.mjs`, curated `"files"` allowlist, `MIT` license, zero dependencies). While the repository is private, `"private": true` is intentionally kept in `package.json` to prevent accidental publication.
+MoBrain is packaged as an open-source ESM package (`bin/mobrain.mjs`, curated `"files"` allowlist including `docs/`, `MIT` license, `publishConfig.access = "public"`, and zero runtime dependencies).
 
 ---
 
-## Pre-Release Checklist (When Ready to Open-Source)
+## Release & Publication Checklist
 
-### 1. Check Package Name Availability on npm
-Check if `mobrain` is available on the npm registry; if taken, scope it under your npm username (e.g. `@mo3taseem666/mobrain`):
-```bash
-npm view mobrain
-```
+### 1. Package Name & Manifest Status
+- Package name `mobrain` is verified available on the npm registry (`npm view mobrain` returns 404 until first publish).
+- `package.json` uses `"publishConfig": { "access": "public" }` and removes `"private": true`, with `"docs/"` included so `npx mobrain validate` and `npx mobrain doctor` pass from unpacked tarballs.
+- Confirm `"version"` matches across `package.json`, `mobrain.config.json`, `config/approved-stack.json`, `core/module.json`, `modules/websites/module.json`, and `CHANGELOG.md`.
 
-### 2. Update `package.json`
-- Remove `"private": true` (or set `"private": false`).
-- If using a scoped name, update `"name": "@<scope>/mobrain"` and add:
-  ```json
-  "publishConfig": {
-    "access": "public"
-  }
-  ```
-- Confirm `"version"` matches the release version in `CHANGELOG.md`.
-
-### 3. Verify Tarball Contents & Run Full CI Locally
+### 2. Verify Tarball Contents & Run Full CI Locally
 ```bash
 npm run validate
 npm test
 npm run sync:dist
 npm pack --dry-run
 ```
-Ensure `npm pack --dry-run` only packs `bin/`, `config/`, `core/`, `modules/`, `scripts/`, `mobrain.config.json`, `README.md`, `LICENSE`, and `CHANGELOG.md`—with zero tokens, logs, or test artifacts.
+Ensure `npm pack --dry-run` only packs `bin/`, `config/`, `core/`, `modules/`, `scripts/`, `docs/`, `mobrain.config.json`, `README.md`, `LICENSE`, and `CHANGELOG.md`—with zero tokens, logs, or test artifacts.
 
-### 4. Flip Repository Public & Tag Release
-1. On GitHub, change repository visibility to **Public**.
-2. Tag and push the release:
+### 3. Tag Release & Public GitHub
+1. Ensure repository visibility on GitHub is **Public** (`gh repo edit mo3taseem666/mobrain --visibility public --accept-visibility-change-consequences`).
+2. Tag and publish a GitHub Release:
    ```bash
-   git tag -a v1.0.0 -m "Release v1.0.0"
+   git tag -a v1.3.0 -m "Release v1.3.0"
    git push origin main --tags
    ```
 
-### 5. Publish to npm
+### 4. Publish to npm
 ```bash
 npm login
 npm publish --access public
 ```
 
-### 6. Community Installation Commands (Once Public)
-Users across harnesses will be able to run:
+### 5. Public Installation Commands
+Users across harnesses can install and run MoBrain immediately via:
 ```bash
-# Run CLI anywhere via npx
-npx mobrain lint . --strict
-npx mobrain sync --target project --dest .
+# Install Antigravity plugins globally (npm / GitHub)
+npx mobrain install
+npx github:mo3taseem666/mobrain install
 
-# Or install skills directly via Vercel's Agent Skills CLI
+# Install into the current repository (.agents/skills + AGENTS.md + linter)
+npx mobrain install --project
+
+# Lint any Next.js / React project
+npx mobrain lint . --strict
+
+# Or install skills directly across Cursor / Claude Code / Codex / Antigravity via skills.sh
 npx skills add mo3taseem666/mobrain
 ```

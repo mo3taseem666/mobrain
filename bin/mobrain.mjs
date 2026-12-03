@@ -26,6 +26,8 @@ Usage:
   mobrain <command> [options]
 
 Commands:
+  install   One-command setup for Antigravity plugins (default) or a project (--project)
+              Options: --project  --dest <path>  --modules core,websites  --dry-run  --json
   sync      Sync modules into Antigravity, a project, or portable dist/
               Options: --target antigravity|project|portable
                        --modules core,websites  --dest <path>  --dry-run
@@ -126,6 +128,60 @@ function runDoctor(args) {
   return validation.valid ? 0 : 1;
 }
 
+function runInstall(subArgs) {
+  let target = "antigravity";
+  let dest = null;
+  let modules = null;
+  let dryRun = false;
+  let asJson = false;
+
+  for (let i = 0; i < subArgs.length; i++) {
+    const arg = subArgs[i];
+    if (arg === "--project") target = "project";
+    else if (arg === "--dry-run") dryRun = true;
+    else if (arg === "--json") asJson = true;
+    else if (arg === "--target" && subArgs[i + 1]) target = subArgs[++i];
+    else if (arg.startsWith("--target=")) target = arg.split("=")[1];
+    else if (arg === "--dest" && subArgs[i + 1]) dest = subArgs[++i];
+    else if (arg.startsWith("--dest=")) dest = arg.split("=")[1];
+    else if (arg === "--modules" && subArgs[i + 1]) modules = subArgs[++i];
+    else if (arg.startsWith("--modules=")) modules = arg.split("=")[1];
+  }
+
+  if (target === "project" && !dest) {
+    dest = process.cwd();
+  }
+
+  const syncArgs = ["--target", target];
+  if (dest) syncArgs.push("--dest", dest);
+  if (modules) syncArgs.push("--modules", modules);
+  if (dryRun) syncArgs.push("--dry-run");
+
+  const outcome = runSync(syncArgs);
+  if (asJson) {
+    console.log(JSON.stringify(outcome, null, 2));
+    return;
+  }
+
+  const pkg = readPackageJson();
+  const suffix = dryRun ? " (dry-run)" : "";
+  if (outcome.target === "antigravity") {
+    console.log(`MoBrain v${pkg.version} installed for Antigravity${suffix}:`);
+    for (const item of outcome.result) {
+      console.log(`  - ${item.plugin} -> ${item.path}`);
+    }
+    console.log("\nRun 'mobrain doctor' to verify or 'mobrain lint . --strict' in any Next.js project.");
+  } else if (outcome.target === "project") {
+    console.log(`MoBrain v${pkg.version} installed into project${suffix}: ${outcome.result.projectRoot}`);
+    console.log(`  - ${outcome.result.skillsCount} skills -> .agents/skills/`);
+    console.log("  - linter -> .agents/scripts/mobrain-lint.mjs");
+    console.log("  - rules merged -> AGENTS.md");
+  } else if (outcome.target === "portable") {
+    console.log(`MoBrain v${pkg.version} exported portable bundle${suffix}: ${outcome.result.distRoot}`);
+    console.log(`  - ${outcome.result.skillsCount} skills exported`);
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
   const cmd = args[0];
@@ -140,6 +196,10 @@ function main() {
   }
 
   const subArgs = args.slice(1);
+  if (cmd === "install") {
+    runInstall(subArgs);
+    process.exit(0);
+  }
   if (cmd === "sync") {
     const outcome = runSync(subArgs);
     console.log(JSON.stringify(outcome, null, 2));

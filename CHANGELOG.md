@@ -4,6 +4,15 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-03
+
+### Added
+- **Ergonomic `mobrain install` CLI Command (`bin/mobrain.mjs`)**: Supports one-command Antigravity plugin installation (`mobrain install` / `npx mobrain install`) and project-local setup (`mobrain install --project` defaulting `--dest` to current directory, plus `--modules`, `--dry-run`, `--json`).
+- **Public npm & `skills.sh` Distribution Readiness**:
+  - Removed `"private": true`, added `"publishConfig": { "access": "public" }`, and included `docs/` in `package.json` `"files"` so unpacked npm tarballs pass `mobrain validate` and `mobrain doctor` standalone.
+  - Verified live compatibility with `skills add` (all 14 Core + Websites skills discovered cleanly) and opened public GitHub Release `v1.3.0`.
+- **Tarball & CLI Regression Tests (`tests/run-tests.mjs`)**: Added unpacked npm tarball end-to-end verification and `mobrain install` coverage.
+
 ## [1.2.1] - 2026-12-03
 
 ### Fixed

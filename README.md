@@ -36,7 +36,27 @@ flowchart TD
 
 ## Quick Start
 
-### 1. Local Development & Antigravity Sync
+### 1. One-Command Installation (Recommended)
+
+```bash
+# A) Any AI Coding Agent (skills.sh — Antigravity, Claude Code, Cursor, Codex, Windsurf)
+npx skills add mo3taseem666/mobrain
+
+# B) Full Antigravity Bundle (Skills + Rules + Hooks + Reviewer + 33-Rule Linter)
+npx mobrain install
+# Or directly from GitHub before/without npm lookup:
+npx github:mo3taseem666/mobrain install
+
+# C) Project-Local Install (.agents/skills/ + AGENTS.md + Linter inside any repo)
+npx mobrain install --project
+# Or directly from GitHub:
+npx github:mo3taseem666/mobrain install --project
+
+# D) Scan any Next.js / React project (33 Floor/Reflex/Finish rules)
+npx mobrain lint . --strict
+```
+
+### 2. Local Development & Contributing
 ```bash
 git clone https://github.com/mo3taseem666/mobrain.git
 cd mobrain
@@ -44,7 +64,7 @@ cd mobrain
 # Validate manifests, skill line caps, AGENTS.md budgets, and doc links
 npm run validate
 
-# Run automated test suite (lint fixtures, hooks, CLI, sync)
+# Run automated test suite (lint fixtures, hooks, CLI, sync, tarball)
 npm test
 
 # Install/update modular Antigravity plugins (mobrain-core + mobrain-websites)
@@ -52,16 +72,10 @@ npm test
 npm run sync:all
 ```
 
-### 2. Install into Any Existing Project
-```bash
-node bin/mobrain.mjs sync --target project --dest /path/to/your-next-app
-```
-This installs `.agents/skills/`, `.agents/scripts/mobrain-lint.mjs`, and merges MoBrain rules safely into `AGENTS.md` without overwriting Next.js's own `AGENTS.md` pointer.
-
 ### 3. Other Harnesses (`Claude Code`, `Cursor`, `Codex`, `skills.sh`)
 - **Claude Code Marketplace (local or GitHub)**: `.claude-plugin/marketplace.json` points directly to `./dist/claude-plugin`.
-- **Portable `skills.sh` layout**: `dist/skills/` contains flat Agent Skills directories ready for Cursor, Codex, OpenCode, or `npx skills add` once public.
-- **Future npm CLI**: Once published ([docs/publishing-npm.md](./docs/publishing-npm.md)), run `npx mobrain lint . --strict` or `npx mobrain sync` anywhere.
+- **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 14 skills cleanly.
+- **npm & Publishing Guide**: See [docs/publishing-npm.md](./docs/publishing-npm.md).
 
 ---
 
@@ -108,10 +122,12 @@ This installs `.agents/skills/`, `.agents/scripts/mobrain-lint.mjs`, and merges 
 ## CLI Reference (`bin/mobrain.mjs`)
 
 ```bash
-node bin/mobrain.mjs doctor                 # Inspect Node, active modules, plugin install status, & validation
-node bin/mobrain.mjs validate               # Verify frontmatter, byte/line budgets, JSON manifests, & links
-node bin/mobrain.mjs lint <dir> --strict    # Scan UI/Next.js code (Exit 2 = Floor, Exit 1 = Strict Reflex)
-node bin/mobrain.mjs sync --target portable # Build dist/skills/ and .claude-plugin/marketplace.json
+mobrain install                         # Install Antigravity plugins (~/.gemini/config/plugins/)
+mobrain install --project               # Install skills, linter, & AGENTS.md rules into current repo
+mobrain doctor                          # Inspect Node, active modules, plugin install status, & validation
+mobrain validate                        # Verify frontmatter, byte/line budgets, JSON manifests, & links
+mobrain lint <dir> --strict             # Scan UI/Next.js code (Exit 2 = Floor, Exit 1 = Strict Reflex)
+mobrain sync --target portable          # Build dist/skills/ and .claude-plugin/marketplace.json
 ```
 
 ---

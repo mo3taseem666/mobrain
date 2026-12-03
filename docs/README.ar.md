@@ -26,6 +26,27 @@
 
 ## التثبيت والتشغيل السريع
 
+### 1. التثبيت بأمر واحد (لك ولأصدقائك)
+
+```bash
+# أ) لأي أداة AI Coding (skills.sh — Antigravity, Claude Code, Cursor, Codex, Windsurf)
+npx skills add mo3taseem666/mobrain
+
+# ب) التثبيت الكامل لإضافات Antigravity (Skills + Rules + Hooks + Reviewer + Linter)
+npx mobrain install
+# أو مباشرة عبر GitHub:
+npx github:mo3taseem666/mobrain install
+
+# ج) تثبيت MoBrain داخل أي مشروع حالي (.agents/skills/ + AGENTS.md + Linter)
+npx mobrain install --project
+# أو مباشرة عبر GitHub:
+npx github:mo3taseem666/mobrain install --project
+
+# د) فحص أي موقع Next.js / React بـ 33 قاعدة جودة وأمان وأداء
+npx mobrain lint . --strict
+```
+
+### 2. التطوير المحلي والتعديل على MoBrain
 ```bash
 git clone https://github.com/mo3taseem666/mobrain.git
 cd mobrain
@@ -42,12 +63,6 @@ npm run sync:all
 # 4. فحص حالة النظام والإضافات المثبّتة
 npm run doctor
 ```
-
-### تثبيت MoBrain جوا أي مشروع ويب جديد أو قائم
-```bash
-node bin/mobrain.mjs sync --target project --dest /path/to/your-next-app
-```
-ينسخ المهارات إلى `.agents/skills/` ويدمج قواعد MoBrain داخل `AGENTS.md` بطريقة آمنة تحافظ على محتوى `AGENTS.md` الخاص بـ Next.js بدون حذفه.
 
 ---
 

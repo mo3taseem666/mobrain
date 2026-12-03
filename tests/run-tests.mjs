@@ -230,6 +230,27 @@ test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and li
 
   const cleanLint = runNode(cli, ["lint", path.join(REPO_ROOT, "tests/fixtures/clean-mobrain-site"), "--strict"]);
   assert.equal(cleanLint.status, 0);
+
+  const tmpInstallRoot = mkdtempSync(path.join(os.tmpdir(), "mobrain-cli-install-"));
+  try {
+    const tmpAgy = path.join(tmpInstallRoot, "agy");
+    const agyInstall = runNode(cli, ["install", "--dest", tmpAgy]);
+    assert.equal(agyInstall.status, 0, agyInstall.stderr);
+    assert.match(agyInstall.stdout, /installed for Antigravity/);
+    assert.ok(existsSync(path.join(tmpAgy, "mobrain-core", "hooks.json")));
+    assert.ok(existsSync(path.join(tmpAgy, "mobrain-websites", "plugin.json")));
+
+    const tmpProj = path.join(tmpInstallRoot, "proj");
+    mkdirSyncSafe(tmpProj, { recursive: true });
+    const projInstall = runNode(cli, ["install", "--project", "--dest", tmpProj]);
+    assert.equal(projInstall.status, 0, projInstall.stderr);
+    assert.match(projInstall.stdout, /installed into project/);
+    assert.ok(existsSync(path.join(tmpProj, ".agents", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(tmpProj, ".agents", "scripts", "mobrain-lint.mjs")));
+    assert.ok(existsSync(path.join(tmpProj, "AGENTS.md")));
+  } finally {
+    rmSync(tmpInstallRoot, { recursive: true, force: true });
+  }
 });
 
 test("9. portability check ensures zero hardcoded /home/ paths in source files", () => {
@@ -373,5 +394,46 @@ export function BadIcon() {
     assert.ok(floorIds.has("F04-ICON-LIBRARY-DRIFT"));
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("11. unpacked npm tarball runs validate, doctor, and install --project self-contained", () => {
+  const tmpPackDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-pack-test-"));
+  try {
+    const packRes = spawnSync("npm", ["pack", "--pack-destination", tmpPackDir], {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+    });
+    assert.equal(packRes.status, 0, `npm pack failed:\n${packRes.stdout}\n${packRes.stderr}`);
+    const tgzName = readdirSync(tmpPackDir).find((f) => f.endsWith(".tgz"));
+    assert.ok(tgzName, "Expected .tgz output from npm pack");
+
+    const unpackedDir = path.join(tmpPackDir, "unpacked");
+    mkdirSyncSafe(unpackedDir, { recursive: true });
+    const tarRes = spawnSync("tar", ["-xzf", path.join(tmpPackDir, tgzName), "-C", unpackedDir], {
+      encoding: "utf8",
+    });
+    assert.equal(tarRes.status, 0, `tar extract failed:\n${tarRes.stderr}`);
+
+    const pkgCli = path.join(unpackedDir, "package", "bin", "mobrain.mjs");
+    const valRes = spawnSync(process.execPath, [pkgCli, "validate"], { encoding: "utf8" });
+    assert.equal(valRes.status, 0, `Tarball validate failed:\n${valRes.stdout}\n${valRes.stderr}`);
+    assert.match(valRes.stdout, /MoBrain Validation PASSED/);
+
+    const docRes = spawnSync(process.execPath, [pkgCli, "doctor", "--json"], { encoding: "utf8" });
+    assert.equal(docRes.status, 0, `Tarball doctor failed:\n${docRes.stdout}\n${docRes.stderr}`);
+    const docReport = JSON.parse(docRes.stdout);
+    assert.equal(docReport.validation.valid, true);
+
+    const targetProj = path.join(tmpPackDir, "target-proj");
+    mkdirSyncSafe(targetProj, { recursive: true });
+    const instRes = spawnSync(process.execPath, [pkgCli, "install", "--project", "--dest", targetProj], {
+      encoding: "utf8",
+    });
+    assert.equal(instRes.status, 0, `Tarball install --project failed:\n${instRes.stderr}`);
+    assert.ok(existsSync(path.join(targetProj, ".agents", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(targetProj, "AGENTS.md")));
+  } finally {
+    rmSync(tmpPackDir, { recursive: true, force: true });
   }
 });
