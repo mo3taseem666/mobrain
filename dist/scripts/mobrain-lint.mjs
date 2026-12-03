@@ -1098,7 +1098,7 @@ function checkRtlAndLocaleIntegrity(targetDir, files) {
     }
   }
 
-  // R17: Directional vs symmetrical icon mirroring in RTL/bilingual projects
+  // R17 & R19: RTL directional/symmetrical icons + tight Arabic typography
   if (hasRtlOrArabic) {
     const dirTagRe = new RegExp(
       `<(?:${DIRECTIONAL_PHOSPHOR_ICONS})(?=[\\s/>])(?:[^>"'{}]|"[^"]*"|'[^']*'|\\{[^}]*\\})*?>`,
@@ -1109,6 +1109,11 @@ function checkRtlAndLocaleIntegrity(targetDir, files) {
       "g"
     );
     const mirrorHintRe = /rtl:rotate-180|rtl:-scale-x-100|rtl:scale-x-\[-1\]|scale-x-\[-1\]|ltr:rotate-180/;
+    const headingTagRe = /<h[1-3](?=[\s>])(?:[^>"'{}]|"[^"]*"|'[^']*'|`[^`]*`|\{[^}]*\})*>/g;
+    const tightLeadingTokenRe =
+      /(?<![-\w/])(?:[\w-]+:)*(?:leading-none|leading-tight|leading-\[1\.[0-2]\d*\])(?![-\w/])/g;
+    const negTrackingTokenRe =
+      /(?<![-\w/])(?:[\w-]+:)*(?:tracking-tight(?:er)?|tracking-\[-\d[^\]\s]*\])(?![-\w/])/g;
 
     for (const filePath of files) {
       if (!isJsxFile(filePath)) continue;
@@ -1147,6 +1152,42 @@ function checkRtlAndLocaleIntegrity(targetDir, files) {
           });
         }
       }
+
+      headingTagRe.lastIndex = 0;
+      while ((m = headingTagRe.exec(code)) !== null) {
+        if (/\bdir\s*=\s*["'{`]?ltr\b/.test(m[0])) continue;
+        tightLeadingTokenRe.lastIndex = 0;
+        let tm;
+        while ((tm = tightLeadingTokenRe.exec(m[0])) !== null) {
+          const tok = tm[0];
+          if (/^ltr:|:ltr:/.test(tok)) continue;
+          pushFinding(findings, ignores, {
+            id: "R19-ARABIC-TIGHT-TYPOGRAPHY",
+            tier: "reflex",
+            file: relPath,
+            line: lineNumberAt(code, m.index),
+            message: `Tight Latin line-height '${tok}' on Arabic/RTL heading causes diacritics and descenders to collide; use leading-[1.36..1.45] with optional ltr:${tok}.`,
+          });
+        }
+      }
+
+      const codeLines = code.split("\n");
+      codeLines.forEach((lineText, idx) => {
+        if (/\bdir\s*=\s*["'{`]?ltr\b/.test(lineText)) return;
+        negTrackingTokenRe.lastIndex = 0;
+        let nm;
+        while ((nm = negTrackingTokenRe.exec(lineText)) !== null) {
+          const tok = nm[0];
+          if (/^ltr:|:ltr:/.test(tok)) continue;
+          pushFinding(findings, ignores, {
+            id: "R19-ARABIC-TIGHT-TYPOGRAPHY",
+            tier: "reflex",
+            file: relPath,
+            line: idx + 1,
+            message: `Negative letter-spacing '${tok}' breaks joined Arabic cursive glyphs; scope it to ltr:${tok} only.`,
+          });
+        }
+      });
     }
   }
 

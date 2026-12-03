@@ -80,9 +80,10 @@ useEffect(() => {
   - `ArrowRight`, `ArrowLeft`, `CaretRight`, `CaretLeft`, `CaretDoubleRight`, `CaretDoubleLeft`, `ArrowBendUpRight`, `ArrowBendUpLeft`, `SignIn`, `SignOut`, `PaperPlaneRight`
 - **NEVER Mirror (`NO rtl:rotate-180`)**:
   - Symmetrical / fixed-orientation icons: `Check`, `CheckCircle`, `ShieldCheck`, `Clock`, `MagnifyingGlass`, `Plus`, `X`, `GlobeSimple`, `Calculator`, `Trash`, `PencilSimple`, `Sparkles`-banned alternatives, and logos.
-- **Line-Height & Tracking for Arabic**:
-  - **NEVER apply negative `letter-spacing` (`tracking-tight`) to Arabic text**—it breaks cursive glyph connections! Keep `tracking-normal` (`0`) for Arabic and apply tight tracking only on `ltr:` (`ltr:tracking-tight`).
-  - Give Arabic body text slightly taller line height (`leading-relaxed` / `1.65–1.8`) so diacritics and ascenders breathe cleanly.
+- **Arabic Vertical Line-Height & Tracking (`R19-ARABIC-TIGHT-TYPOGRAPHY`)**:
+  - **NEVER apply tight Latin leading (`leading-none`, `leading-tight`, `leading-[1.0]..leading-[1.29]`) directly to Arabic headings**—Arabic ascenders, hamzas (`أ/إ`), and shaddas (`ّ`) collide vertically with the descenders (`ع/ق/ي/م`) of the line above!
+  - Always set Arabic heading line-height cleanly (`H1`: `leading-[1.35–1.4]`, `H2`: `leading-[1.4–1.45]`, `H3`: `leading-[1.45–1.5]`, Body: `1.75–1.85`) and isolate tight Latin rhythm behind `ltr:` (e.g., `leading-[1.42] ltr:leading-[1.08] ltr:tracking-[-0.03em]`).
+  - **NEVER apply unprefixed negative `letter-spacing` (`tracking-tight`, `tracking-tighter`, `tracking-[-...]`) to Arabic text**—it breaks cursive glyph connections! Scope tight tracking strictly with `ltr:` (`ltr:tracking-tight`).
 - **Numbers & Codes**: Use `dir="ltr"` with `tabular-nums` on phone numbers, prices, API keys, slugs, and Google Analytics / GSC IDs inside RTL layouts so digits never reverse awkwardly.
 
 ---

@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (39 Rules)
+## Complete Rules Catalog (40 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -61,6 +61,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `R16-CLIENT-PAGE-BLOAT` | Public `page.tsx` | `"use client"` at top of public Next.js page | Keep `page.tsx` Server Component; move animations to client islands |
 | `R17-RTL-DIRECTIONAL-ICON` | `.tsx/.jsx` (RTL/EN projects) | Directional arrows (`ArrowRight`, `CaretRight`, etc.) lacking `rtl:rotate-180`, OR symmetrical icons (`Check`, `Clock`) mistakenly rotated | Mirror only directional icons (`rtl:rotate-180`); keep symmetrical icons unflipped |
 | `R18-STALE-HTML-DIR-SYNC` | Bilingual `[locale]` `app/layout.*` | Root layout sets `<html dir=...>` without client `document.documentElement.dir` sync | Update `document.documentElement.dir` + `.lang` in client navbar on locale change |
+| `R19-ARABIC-TIGHT-TYPOGRAPHY` | RTL/Arabic `.tsx/.jsx` | Unprefixed `leading-none`/`leading-tight`/`leading-[1.0..1.29]` on headings OR negative `tracking-tight` in Arabic/RTL | Use airy Arabic rhythm (`leading-[1.36–1.45]`) and scope tight spacing to `ltr:` only |
 
 ### Tier 3: `FINISH` Checks (Informational Craft Polish)
 

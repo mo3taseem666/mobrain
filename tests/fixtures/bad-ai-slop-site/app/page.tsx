@@ -17,7 +17,7 @@ export default function BadHomePage() {
       <h1 className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-blue-500">
         Elevate your workflow today
       </h1>
-      <h1 className="mt-4">Second H1 Violation</h1>
+      <h1 className="mt-4 leading-tight tracking-tight">Second H1 Violation</h1>
       <button onClick={handleAction} className="animate-bounce">
         🚀 Get Started <Sparkles className="w-4 h-4" /> <ArrowRight className="w-4 h-4" />
       </button>

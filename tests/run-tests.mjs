@@ -63,6 +63,7 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "R16-CLIENT-PAGE-BLOAT",
     "R17-RTL-DIRECTIONAL-ICON",
     "R18-STALE-HTML-DIR-SYNC",
+    "R19-ARABIC-TIGHT-TYPOGRAPHY",
     "P01-RAW-IMG-TAG",
     "P02-MISSING-ALT",
     "P03-MISSING-REDUCED-MOTION",
@@ -645,6 +646,61 @@ export default function Page() {
 
     const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
     assert.equal(passRes.status, 0, `Expected exit 0 once fixed, got ${passRes.status}:\n${passRes.stdout}`);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("14. Arabic tight line-height & unprefixed tracking-tight trigger R19 while ltr:-scoped rhythm passes", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-v19-arabic-type-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+    writeFileSync(path.join(tmpDir, "public", "images", "hero.png"), "stub");
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function s(){return [];}\n");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function r(){return {rules:[]};}\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import { Alexandria, Readex_Pro, Bricolage_Grotesque, Outfit } from "next/font/google";
+export const metadata = { title: "Radd" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="ar" dir="rtl"><body>{children}</body></html>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `export default function Page() {
+  return (
+    <main className="min-h-[100svh]">
+      <h1 className="text-5xl leading-[1.16]">اجعل خدمة عملائك منظّمة</h1>
+      <h2 className="text-3xl leading-tight tracking-tight">عنوان فرعي متداخل</h2>
+    </main>
+  );
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 1, `Expected exit 1 under --strict, got ${failRes.status}`);
+    const failIds = new Set(JSON.parse(failRes.stdout).findings.map((f) => f.id));
+    assert.ok(failIds.has("R19-ARABIC-TIGHT-TYPOGRAPHY"), "Tight Arabic leading/tracking must trigger R19");
+
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `export default function Page() {
+  return (
+    <main className="min-h-[100svh]">
+      <h1 className="text-5xl leading-[1.38] ltr:leading-[1.06] ltr:tracking-[-0.03em]">اجعل خدمة عملائك منظّمة</h1>
+      <h2 className="text-3xl leading-[1.42] ltr:leading-tight ltr:tracking-tight">عنوان فرعي متزن</h2>
+    </main>
+  );
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(passRes.status, 0, `Expected exit 0 with proper Arabic rhythm, got ${passRes.status}:\n${passRes.stdout}`);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }

@@ -4,6 +4,14 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-03
+
+### Added
+- **Arabic Vertical Line-Height & Tracking Guard (`R19-ARABIC-TIGHT-TYPOGRAPHY` -> 40 lint rules)**:
+  - Fixed colliding multi-line Arabic display headings (where tight Latin line heights like `leading-[1.16]` / `leading-tight` caused Arabic descenders to overlap shadda/hamza diacritics below).
+  - Added `R19-ARABIC-TIGHT-TYPOGRAPHY` to `scripts/mobrain-lint.mjs`: blocks unprefixed tight line heights (`leading-none`, `leading-tight`, `leading-[1.0..1.29]`) on headings and unprefixed negative letter-spacing (`tracking-tight*`, `tracking-[-...]`) in RTL/Arabic code unless explicitly scoped to `ltr:` (enforcing `leading-[1.36–1.45]` for Arabic + optional `ltr:leading-[1.08] ltr:tracking-[-0.03em]` for Latin).
+  - Updated `arabic-rtl-typography.md`, `browser-audit-rubric.md`, `AGENTS.md`, `worker.md`, `mobrain-reviewer.md`, and Test 14 (`14/14` passing).
+
 ## [1.8.0] - 2026-12-03
 
 ### Added
