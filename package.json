@@ -8,7 +8,7 @@
   "description": "Personal modular AI engineering & taste brain — Agent skills, mechanical anti-slop linter, research-before-install hooks, and multi-agent sync.",
   "license": "MIT",
   "bin": {
-    "mobrain": "./bin/mobrain.mjs"
+    "mobrain": "bin/mobrain.mjs"
   },
   "files": [
     "bin/",
@@ -36,7 +36,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/mo3taseem666/mobrain.git"
+    "url": "git+https://github.com/mo3taseem666/mobrain.git"
   },
   "homepage": "https://github.com/mo3taseem666/mobrain#readme",
   "bugs": {

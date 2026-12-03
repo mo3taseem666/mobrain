@@ -7,7 +7,7 @@ MoBrain is packaged as an open-source ESM package (`bin/mobrain.mjs`, curated `"
 ## Release & Publication Checklist
 
 ### 1. Package Name & Manifest Status
-- Package name `mobrain` is verified available on the npm registry (`npm view mobrain` returns 404 until first publish).
+- Package `mobrain` is live on npm: https://www.npmjs.com/package/mobrain (`npm view mobrain` returns the active published metadata and version).
 - `package.json` uses `"publishConfig": { "access": "public" }` and removes `"private": true`, with `"docs/"` included so `npx mobrain validate` and `npx mobrain doctor` pass from unpacked tarballs.
 - Confirm `"version"` matches across `package.json`, `mobrain.config.json`, `config/approved-stack.json`, `core/module.json`, `modules/websites/module.json`, and `CHANGELOG.md`.
 

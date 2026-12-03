@@ -1,6 +1,11 @@
 # MoBrain
 
-> **[الوثائق الكاملة بالعربية (Full Arabic Documentation)](./docs/README.ar.md)**
+[![npm version](https://img.shields.io/npm/v/mobrain?label=npm%20%7C%20mobrain&color=cb3837)](https://www.npmjs.com/package/mobrain)
+[![MoBrain CI](https://github.com/mo3taseem666/mobrain/actions/workflows/ci.yml/badge.svg)](https://github.com/mo3taseem666/mobrain/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/mo3taseem666/mobrain?label=release&color=2563eb)](https://github.com/mo3taseem666/mobrain/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+
+> **[الوثائق الكاملة بالعربية (Full Arabic Documentation)](./docs/README.ar.md)** | **[npm Package](https://www.npmjs.com/package/mobrain)** | **[Releases](https://github.com/mo3taseem666/mobrain/releases)**
 
 **MoBrain** is a modular **Personal Engineering & Taste Brain** for AI coding agents. It turns architectural discipline, anti-AI-slop design standards, dashboard UX laws, Arabic/English RTL-first engineering, and technical SEO into a **Single Source of Truth** with deterministic lint checks, lifecycle hooks, and multi-agent sync (`Antigravity`, `Claude Code`, `Cursor`, `Codex`, and `skills.sh`).
 
@@ -73,6 +78,7 @@ npm run sync:all
 ```
 
 ### 3. Other Harnesses (`Claude Code`, `Cursor`, `Codex`, `skills.sh`)
+- **npm Registry**: [npmjs.com/package/mobrain](https://www.npmjs.com/package/mobrain) (`npx mobrain install`, `npx mobrain lint . --strict`).
 - **Claude Code Marketplace (local or GitHub)**: `.claude-plugin/marketplace.json` points directly to `./dist/claude-plugin`.
 - **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 14 skills cleanly.
 - **npm & Publishing Guide**: See [docs/publishing-npm.md](./docs/publishing-npm.md).

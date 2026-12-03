@@ -1,5 +1,7 @@
 # MoBrain — الدليل الشامل بالعربية
 
+> **[صفحة الحزمة على npm](https://www.npmjs.com/package/mobrain)** | **[المستودع الرسمي على GitHub](https://github.com/mo3taseem666/mobrain)** | **[الإصدارات (Releases)](https://github.com/mo3taseem666/mobrain/releases)**
+
 **MoBrain** هو "دماغك الهندسي وذوقك البصري" في مكان واحد — نظام موديولار (**Modular Monorepo**) يجمع قواعد البرمجة، معايير تصميم الويب (Anti-AI-Slop)، قوانين UX للداشبورد، دعم العربية/RTL، ومعايير الـ SEO، ويزامنها تلقائياً من مصدر واحد (**Single Source of Truth**) لكل أدوات الـ AI Coding (`Antigravity`, `Claude Code`, `Cursor`, `Codex`, و `skills.sh`).
 
 ---
