@@ -33,9 +33,9 @@
 | **Claude Code** | `npx mobrain install --claude` | `.claude/skills/` و`CLAUDE.md` و`mobrain-reviewer` وحارس التثبيت (`PreToolUse` في `.claude/settings.json`) واللينتر |
 | **Cursor** | `npx mobrain install --cursor` | ملفات `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`) و`.agents/skills/` و`AGENTS.md` |
 | **OpenAI Codex / المشروع العام** | `npx mobrain install --codex` *(أو `npx mobrain install`)* | `.agents/skills/` و`AGENTS.md` المدمج بأمان و`.agents/scripts/mobrain-lint.mjs` |
-| **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 14 القياسية (`SKILL.md` + `references/`) |
+| **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 15 القياسية (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | البلجنز العالمية (`mobrain-core` + `mobrain-websites`) بالـ Hooks والمراجع داخل `~/.gemini/config/plugins/` |
-| **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 41 قاعدة أمان وأداء وتصميم (بدون dependencies) |
+| **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 44 قاعدة أمان وأداء وتصميم (بدون dependencies) |
 
 ### التطوير المحلي والتعديل على MoBrain
 ```bash
@@ -57,7 +57,7 @@ npm run doctor
 
 ---
 
-## دليل المهارات (14 Skill مفعّلة في المرحلة الأولى)
+## دليل المهارات (15 Skill مفعّلة)
 
 ### الموديول الأساسي (`core/` -> `mobrain-core`)
 - **`mo-brain`**: العقل المركزي وجدول التوجيه وبروتوكول `worker.md` للـ Subagents.
@@ -69,6 +69,7 @@ npm run doctor
 ### موديول الويبسايتس (`modules/websites/` -> `mobrain-websites`)
 - **`mo-web-init`**: تأسيس Next.js Recommended Defaults (`create-next-app@latest --yes`) + فصل `(site)` عن `(admin)` + PostgreSQL/Drizzle + Better Auth + Zod + shadcn/ui بـ Phosphor Icons + Custom Tokens + TanStack Table + Sonner + `nuqs`.
 - **`mo-web-design`**: منع First-Order & Second-Order AI Slop + بروتوكول **Hero-First Cold Review** + 5 مدارس تصميم (بما فيها Swiss Architectural المستلهمة من `moataseem.com`) + دعم عربي/إنجليزي و RTL-First + Personal Taste Vault (بما فيه تحليل `moataseem.com` و `p-perfect.moataseem.com`).
+- **`mo-web-signature`**: محرك الافتراضي الحرفي (Zero-Prompt Masterpiece Default) — 16 مكوّن تفاعلي بسرعة `60fps` (`BorderBeam`, `SpecularCard`, `ExpandingAccordionGallery`, `CompareScrubber`, `TracingSpineTimeline`, `EditorialHoverIndex`, `MorphingPillTabs`, و`InteractiveDotField` محمية بـ `R20`) + 6 أشكال Hero و12 نمط أقسام غير مكررة.
 - **`mo-web-motion`**: هندسة الحركة والأداء (`Lenis` smooth scroll بـ Single-RAF مع `GSAP ScrollTrigger`، `motion/react`، شاشات Splash ذكية آمنة على LCP، حركة صور الهيرو و WebGL shaders منخفضة الاستهلاك، مشاهد scroll أفقية مثبتة، وقوانين `60fps` و `prefers-reduced-motion`).
 - **`mo-web-ia-nav`**: بناء مواقع متعددة الصفحات افتراضياً (إلا لو طلبت صفحة واحدة) + 5 أنماط Navbar احترافية + عقد **Zero-Bug Menus** (ARIA Disclosure، إغلاق تلقائي مع تغير المسار، `Escape`، Scroll-lock، Focus Trap، RTL).
 - **`mo-web-dashboard`**: قوانين الـ UX الصارمة للداشبورد (Routes مستقلة في Sidebar وممنوع صفحات في Tabs، Smart Modal/Sheet CRUD، أزرار Row مباشرة بـ Phosphor Icons أو `DropdownMenu`، Pagination مربوط بالـ URL بـ `nuqs`، `Sonner` و `AlertDialog`).

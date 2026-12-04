@@ -15,11 +15,13 @@ Whenever building, editing, or auditing a Next.js website, marketing site, or Ad
 9. **Full Technical SEO & GSC**: Ship `metadataBase`, `generateMetadata`, canonicals, `hreflang`, dynamic `sitemap.ts`, `robots.ts`, XSS-safe JSON-LD, and `/admin/seo` (GSC verification, GA4/GTM/Pixel, SERP preview, 301 redirects).
 10. **Performance-Safe Motion, Optical Craft & Navigation**: Pick intentionally from the **10 Bespoke Menu Archetypes** (`mo-web-ia-nav`); mount `lenis` + GPU `transform`/`opacity` motion (`opacity+y` reveals without persistent `clip-path: inset(0%)` cropping descenders/cards per `P11`, serif `ltr:leading-[1.15+]`, `scale(0.97)` press, `550ms`/`240ms` drawers, full-width `<header>` scroll hairline, `duration-200 ease-out` crisp hovers per `P10`, `0px` adjacent control height parity, CSS `subgrid` divider alignment, low-alpha optical hairline hover borders) on `(site)/` ONLY (`html { scroll-behavior: auto; }`, LCP `< 1.5s`); never on `/admin`.
 11. **Production Security Shield**: Never rely on middleware alone—enforce auth+RBAC+Zod inside every Server Action/Route Handler, isolate DB reads in `server-only` `dal/` returning narrow DTOs, sanitize rich HTML (`isomorphic-dompurify`), ship CSP/security headers, validate uploads/redirects, and never leak `NEXT_PUBLIC_*` secrets.
+12. **Zero-Prompt Studio Signature Default (`mo-web-signature`)**: On EVERY public site—even minimal prompts like *"build me a website"*—ban repetitive card grids; choreograph `>= 5` distinct homepage archetypes and `>= 3` 60fps signature interactive primitives (e.g. `@property` BorderBeam, `--mx/--my` SpecularCard, `ExpandingAccordionGallery`, `CompareScrubber`, `TracingSpineTimeline`, `EditorialHoverIndex`, `MorphingPillTabs`, or `InteractiveDotField` with `Math.min(dpr, 1.5)` + `IntersectionObserver` pause per `R20`; audited by `P12`).
 
 ## Skill Routing
 
 - Bootstrapping a new web app -> read `mo-web-init`
 - Public site layout, typography, colors, RTL, hero -> read `mo-web-design`
+- Signature 60fps interactive components & non-repeating section choreography -> read `mo-web-signature`
 - Motion, Lenis scroll, splash, hero visual choreography, shaders -> read `mo-web-motion`
 - Page routes, information architecture, Navbar/Menus -> read `mo-web-ia-nav`
 - Admin Dashboard, CRUD modals, DataTable, alerts -> read `mo-web-dashboard`

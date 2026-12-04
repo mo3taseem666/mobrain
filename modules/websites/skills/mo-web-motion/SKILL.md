@@ -15,7 +15,7 @@ Motion separates forgettable templates from studio-grade websites—**when it se
 | **Interactive Product UI, Spring Physics, Layout Transitions, Modals/Menus** | `motion` (`motion/react` / `framer-motion`) + `lenis` | Declarative React `AnimatePresence`, `useSpring` mouse parallax, magnetic pulls |
 | **Pure Editorial / Fast SaaS Docs** | CSS transitions + `lenis` (optional) | Zero extra JS weight when choreography is light |
 
-> Use **one** primary engine per project unless a specific flagship studio site genuinely pairs `lenis` + `motion` for UI springs and a WebGL/canvas backdrop.
+> Use **one** primary engine per project unless a specific flagship studio site genuinely pairs `lenis` + `motion` for UI springs and a viewport-culled `mo-web-signature` micro-canvas (`Math.min(dpr, 1.5)` + `IntersectionObserver` + `visibilitychange`, `R20`). For curated 60fps interactive component recipes, pair with `mo-web-signature`.
 
 ## 2. Surface Boundary: Public `(site)/` ONLY
 

@@ -9,7 +9,7 @@ Generic AI sites fail because they default to statistical averages—first-order
 
 ## Surface Boundary: Public Pages vs. Dashboard Screens
 
-- **Public pages (`(site)/`)** are read, scrolled, and remembered. Apply this skill (`mo-web-design`) plus `mo-web-ia-nav`.
+- **Public pages (`(site)/`)** are read, scrolled, and remembered. Apply this skill (`mo-web-design`), `mo-web-signature` (default studio interactive arsenal & section diversity), and `mo-web-ia-nav`.
 - **Admin / App screens (`(admin)/`)** are worked in daily. Handled by `mo-web-dashboard` (quiet borders, utilitarian density, zero marketing hero flourishes). If a marketing page embeds product previews, render realistic working UI fragments inside those frames—never gray skeleton bars.
 
 ## Tiered Enforcement Gates
@@ -32,5 +32,5 @@ Read [ai-slop-catalog.md](./references/ai-slop-catalog.md) for the complete Firs
 1. **Reference-Beating Inspection (When URL Given)**: Screenshot and critique any reference URL at `1440×900` + `390×844` FIRST—never fall below the **Minimum Studio Floor Benchmark** in `taste-vault.md`.
 2. **Commit `DESIGN.md` & Generate Bespoke Visuals First**: Pick distinct **Display + Body** AR & EN fonts (`arabic-rtl-typography.md` — never a single bland face) and generate bespoke studio artwork/renders in `public/images/` (`image-generator`) if the user didn't supply imagery (`P06`).
 3. **Full-Viewport `100svh` Hero Cold Review**: Build Navbar + Hero *alone* inside `min-h-[100svh]` first (`H1` `52–76px`, 4–9 words, `>= 40%` breathing room, max 2 nested borders, zero next-section leak). Render and verify screenshots at `1920×1080`, `1440×900`, `390×844`, and RTL before coding remaining bands and subpages.
-4. **Motion, Lenis & Section Cadence**: Pair public pages with active `mo-web-motion` (`P07` — floating-to-sticky morph navbar, mouse-spring hero parallax, `whileInView`/`ScrollTrigger` reveals, CSS grid accordions, and full-bleed dark/light polarity bands)—never repeat identical flat bordered cards down the page.
+4. **Signature Interactive Choreography & Non-Repeating Rhythm**: Never build static or repetitive equal-card websites—activate `mo-web-signature` + `mo-web-motion` (`P07` + `P12`) by default to pair `>= 5` distinct section archetypes with `>= 3` performance-hardened 60fps interactive primitives (`BorderBeam`, `--mx/--my` `SpecularCard`, `ExpandingAccordionGallery`, `CompareScrubber`, `TracingSpineTimeline`, `EditorialHoverIndex`, `MorphingPillTabs`) and full-bleed dark/light polarity bands.
 5. **AR/EN RTL-First Execution**: Follow [arabic-rtl-typography.md](./references/arabic-rtl-typography.md) strictly—always use Tailwind logical properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`), curated AR+EN font pairings, and `paint-order: stroke fill` for outlined Arabic headings.

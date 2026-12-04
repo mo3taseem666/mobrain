@@ -15,7 +15,7 @@ const output = {
     {
       systemMessage: {
         systemMessage:
-          "MoBrain Core is active. Cite applied MoBrain skills briefly, pass MoBrain Floor constraints (worker.md) to subagents, research unlisted packages via mo-research-pkg before installing, and run `npx mobrain lint . --strict` before completing website work.",
+          "MoBrain Core is active. For ANY website request (even a short prompt like 'build me a website'), automatically enter MoBrain Studio Masterpiece Mode: read `mo-web-design`, `mo-web-signature`, `mo-web-motion`, and `mo-web-ia-nav`; ship >= 5 non-repeating section archetypes and >= 3 performance-hardened 60fps signature interactive primitives (never repetitive static card grids). Cite applied MoBrain skills briefly, pass `worker.md` constraints to subagents, research unlisted packages via `mo-research-pkg`, and run `npx mobrain lint . --strict` before finishing.",
       },
     },
   ],

@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (42 Rules)
+## Complete Rules Catalog (44 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -62,6 +62,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `R17-RTL-DIRECTIONAL-ICON` | `.tsx/.jsx` (RTL/EN projects) | Directional arrows (`ArrowRight`, `CaretRight`, etc.) lacking `rtl:rotate-180`, OR symmetrical icons (`Check`, `Clock`) mistakenly rotated | Mirror only directional icons (`rtl:rotate-180`); keep symmetrical icons unflipped |
 | `R18-STALE-HTML-DIR-SYNC` | Bilingual `[locale]` `app/layout.*` | Root layout sets `<html dir=...>` without client `document.documentElement.dir` sync | Update `document.documentElement.dir` + `.lang` in client navbar on locale change |
 | `R19-ARABIC-TIGHT-TYPOGRAPHY` | RTL/Arabic `.tsx/.jsx` | Unprefixed `leading-none`/`leading-tight`/`leading-[1.0..1.29]` on headings OR negative `tracking-tight` in Arabic/RTL | Use airy Arabic rhythm (`leading-[1.36–1.45]`) and scope tight spacing to `ltr:` only |
+| `R20-UNOPTIMIZED-CANVAS-OR-WEBGL` | `.tsx/.jsx/.ts/.js` | Animated `<canvas>` / WebGL `requestAnimationFrame` missing DPR cap (`Math.min(dpr, 1.5)`) or `IntersectionObserver` / `visibilitychange` pause | Enforce DPR cap + offscreen/hidden tab pause per `mo-web-signature` |
 
 ### Tier 3: `FINISH` Checks (Informational Craft Polish)
 
@@ -78,6 +79,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `P09-MISSING-DISPLAY-BODY-FONT-PAIRING` | Public root `layout.tsx` | Fewer than 2 distinct bespoke non-default fonts in root layout | Pair separate Display + Body `next/font` faces (and AR+EN pairs on bilingual sites) |
 | `P10-HOVER-TRANSITION-HYGIENE` | Interactive `<button>` / `<a>` / `<Link>` | Visual `hover:` state missing `transition-*` (`0ms` snap) OR paired with sluggish `duration-500+` (`>=500ms`) | Pair `transition-colors`/`transition-transform` with crisp `duration-200 ease-out` (`200–250ms`) |
 | `P11-PERSISTENT-CLIPPATH-CROP` | `.tsx/.jsx` | Settled `clipPath: "inset(0 ...)"` without resetting `clipPath: "none"` (slices serif/Arabic descenders & shaves card borders) | Animate `opacity` + `y` instead, or reset `clipPath: "none"` on completion |
+| `P12-MISSING-SIGNATURE-INTERACTIVE-CRAFT` | Multi-section public site | Public site (`>= 3` `<section>`s) using static cards with `< 2` signature 60fps interaction techniques | Pair `>= 3` signature primitives (`BorderBeam`, `SpecularCard`, `CompareScrubber`, `ExpandingAccordionGallery`, `TracingSpineTimeline`, `MorphingPillTabs`) via `mo-web-signature` |
 
 ---
 

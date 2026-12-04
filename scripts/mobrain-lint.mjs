@@ -840,6 +840,28 @@ function lintFile(filePath, rootDir, mode) {
       });
     }
 
+    // Reflex R20: Animated custom <canvas> or WebGL loop must cap DPR and pause when offscreen or tab-hidden
+    if (!uiPrimitive && /\brequestAnimationFrame\s*\(/.test(code)) {
+      const canvasOrGlMatch =
+        /getContext\s*\(\s*["'](?:2d|webgl2?)["']\s*\)|\bWebGLRenderer\b|\bnew\s+Renderer\b/.exec(code);
+      if (canvasOrGlMatch) {
+        const hasDprCap =
+          /Math\.min\s*\([^)]*devicePixelRatio|dpr\s*=\s*Math\.min|setPixelRatio\s*\(\s*Math\.min/.test(code);
+        const hasOffscreenPause =
+          /\bIntersectionObserver\b|\bvisibilitychange\b|\bdocument\.hidden\b/.test(code);
+        if (!hasDprCap || !hasOffscreenPause) {
+          pushFinding(findings, ignores, {
+            id: "R20-UNOPTIMIZED-CANVAS-OR-WEBGL",
+            tier: "reflex",
+            file: relPath,
+            line: lineNumberAt(code, canvasOrGlMatch.index),
+            message:
+              "Animated <canvas>/WebGL loop must cap DPR (Math.min(devicePixelRatio, 1.5)) and pause offscreen/tab-hidden via IntersectionObserver + visibilitychange (mo-web-signature).",
+          });
+        }
+      }
+    }
+
     // Finish P04: GSAP or Lenis usage without prefers-reduced-motion handling
     const motionImport = /\bfrom\s+["'](?:gsap|lenis)(?:\/[^"']+)?["']/.exec(code);
     const isOnlyUseLenis =
@@ -1189,6 +1211,58 @@ function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
           "Root layout defines fewer than 2 bespoke non-default display/body fonts; pair distinct Display + Body typography (and AR+EN pairs on bilingual sites).",
       });
     }
+  }
+
+  // Finish P12: Multi-section public sites (>= 3 sections) must include >= 2 distinct signature 60fps interactive primitives
+  let publicSectionCount = 0;
+  const signatureCategories = new Set();
+  for (const file of files) {
+    const relPath = path.relative(targetDir, file).replace(/\\/g, "/");
+    if (isAdminPath(relPath) || isUiPrimitivePath(relPath)) continue;
+    const raw = readFileSync(file, "utf8");
+    const code = stripCommentsPreservingLines(raw);
+
+    if (isJsxFile(file)) {
+      const secMatches = code.match(/<section\b/g);
+      if (secMatches) publicSectionCount += secMatches.length;
+
+      if (/\blayoutId\s*=/.test(code)) signatureCategories.add("layout-morph");
+      if (/\bsticky\s+top-/.test(code)) signatureCategories.add("sticky-stage");
+      if (/type\s*=\s*["']range["']|aria-valuetext|role\s*=\s*["']slider["']|--split\b/.test(code)) {
+        signatureCategories.add("scrubber-or-sandbox");
+      }
+      if (/hover:flex-\[|data-active.*flex-\[|flex-\[[2-5](?:\.\d+)?\]/.test(code)) {
+        signatureCategories.add("expanding-gallery");
+      }
+      if (/<canvas\b/.test(code) && /\bIntersectionObserver\b/.test(code)) {
+        signatureCategories.add("culled-canvas");
+      }
+    }
+
+    if (
+      /style\.setProperty\s*\(\s*["']--(?:mx|my|x|y|mouse|cursor|spot)/.test(code) ||
+      (/\b(?:onPointerMove|onMouseMove)\b/.test(code) && /--(?:mx|my|spot|cursor)/.test(code))
+    ) {
+      signatureCategories.add("cursor-specular");
+    }
+    if (/\b(?:useScroll|useTransform|ScrollTrigger|animation-timeline\s*:)\b/.test(code)) {
+      signatureCategories.add("scroll-linked");
+    }
+    if (/@property\s+--|conic-gradient\(/.test(code)) {
+      signatureCategories.add("border-beam");
+    }
+  }
+
+  if (homeCandidateSet.size > 0 && publicSectionCount >= 3 && signatureCategories.size < 2) {
+    const primaryHome = path.relative(targetDir, [...homeCandidateSet][0]).replace(/\\/g, "/");
+    findings.push({
+      id: "P12-MISSING-SIGNATURE-INTERACTIVE-CRAFT",
+      tier: "finish",
+      file: primaryHome,
+      line: 1,
+      message:
+        "Multi-section public site lacks signature 60fps interactive primitives (found < 2 techniques); integrate >= 3 patterns from mo-web-signature (BorderBeam, SpecularCard, CompareScrubber, ExpandingAccordionGallery, TracingSpineTimeline, MorphingPillTabs).",
+    });
   }
 
   return findings;

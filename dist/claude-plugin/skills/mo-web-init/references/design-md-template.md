@@ -75,5 +75,14 @@ Write both files at the project root before building UI so every agent turn and 
 - **Smooth Scroll**: `lenis` mounted on `(site)/` ONLY (`html { scroll-behavior: auto; }`, disabled on `/admin` and under `prefers-reduced-motion`)
 - **Opening / Splash Mode**: `<Zero-Veil Instant LCP | Session-Gated Shutter <= 1.4s>`
 - **Hero Visual Choreography**: `<e.g., Spring mouse parallax + scroll zoom / Watermark scrub / Ambient low-power WebGL>`
-- **Performance Budget**: `LCP < 1.5s`, `CLS < 0.05`, `60fps` GPU compositor properties (`transform`, `opacity`, `clip-path` only)
+- **Performance Budget**: `LCP < 1.5s`, `CLS < 0.05`, `60fps` GPU compositor properties (`transform`, `opacity`, `clip-path` only; any custom `<canvas>` strictly capped at `Math.min(dpr, 1.5)` + `IntersectionObserver` pause)
+
+## 7. Signature Interactive Arsenal (`mo-web-signature`, >= 3 60fps Primitives)
+- **Atmospheric / Stage Craft**: `<e.g., @property BorderBeam + SpecularCard --mx/--my hairline rim>`
+- **Structural / Scroll Setpiece**: `<e.g., ExpandingAccordionGallery + TracingSpineTimeline>`
+- **Tactile "Show, Don't Tell" Delight**: `<e.g., Daylight/Dusk CompareScrubber + EditorialHoverIndex / Live Sandbox>`
+
+## 8. Non-Repeating Section Choreography (>= 5 Distinct Archetypes)
+- **Hero Silhouette (`H1`–`H6`)**: `<e.g., H1 — Atmospheric Full-Viewport Photo + Floating BorderBeam Case Plate>`
+- **Band Sequence**: `<1. Expanding Gallery -> 2. Interactive Scrubber -> 3. Asymmetric Specular Bento -> 4. Dark Process Spine -> 5. Editorial Hover Index -> 6. FAQ + Closing Band>`
 ```

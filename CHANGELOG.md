@@ -4,6 +4,14 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-04
+
+### Added
+- **Zero-Prompt Studio Signature Craft Engine (`mo-web-signature` -> Skill #15, 44 lint rules)**:
+  - Made unmistakable, performance-hardened signature UI craft the **unconditional default** for EVERY public website built with MoBrain—even from minimal prompts (*"build me a website"*)—via updated `SessionStart` injection, `core/rules/AGENTS.md`, `modules/websites/rules/AGENTS.md` (Hard Floor #12), `worker.md`, `mobrain-reviewer.md`, `taste-vault.md` (`0E`), and `design-md-template.md`.
+  - Authored **`mo-web-signature`** (`SKILL.md`, `signature-primitives-catalog.md`, `anti-template-section-choreography.md`): distills and 60fps-hardens 16 signature interactive primitives inspired by React Bits, Aceternity UI, Magic UI, Motion Primitives, Fancy Components, Skiper UI, and Linear (`BorderBeam`, `--mx/--my` `SpecularCard`, `ExpandingAccordionGallery`, `CompareScrubber`, `TracingSpineTimeline`, `StickyStackDeck`, `ScrollPerspectiveStage`, `EditorialHoverIndex`, `MorphingPillTabs`, `MorphingSharedCard`, `MediaBetweenHeadline` + Arabic-safe `KineticRotatingPhrase`, `MagneticSpecularButton`, `StickySplitNarrative`, `AsymmetricInteractiveBento`, `LiveInteractiveSandbox`, and DPR-capped + `IntersectionObserver`-culled `InteractiveDotField`), plus 6 Hero Silhouettes (`H1`–`H6`), 12 non-repeating section archetypes, and a 5-industry pairing matrix.
+  - Added **`R20-UNOPTIMIZED-CANVAS-OR-WEBGL`** (catches animated `<canvas>`/WebGL loops missing `Math.min(dpr, 1.5)` or `IntersectionObserver`/`visibilitychange` pause) and **`P12-MISSING-SIGNATURE-INTERACTIVE-CRAFT`** (flags static multi-section public sites with `< 2` signature interaction techniques) + Automated Tests 17 & 18 (`18/18` passing).
+
 ## [1.11.0] - 2026-12-03
 
 ### Added

@@ -51,9 +51,9 @@ flowchart TD
 | **Claude Code** | `npx mobrain install --claude` | `.claude/skills/`, `CLAUDE.md`, `mobrain-reviewer`, `PreToolUse` Bash install gate (`.claude/settings.json`), & linter |
 | **Cursor** | `npx mobrain install --cursor` | `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`), `.agents/skills/`, `AGENTS.md`, & linter |
 | **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
-| **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 14 modular Agent Skills (`SKILL.md` + `references/`) |
+| **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 15 modular Agent Skills (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | Modular plugins (`mobrain-core` + `mobrain-websites`) with hooks & reviewer in `~/.gemini/config/plugins/` |
-| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 41-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
+| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 44-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
 
 ### Local Development & Contributing
 ```bash
@@ -73,7 +73,7 @@ npm run sync:all
 ### Registries & Marketplaces
 - **npm Registry**: [npmjs.com/package/mobrain](https://www.npmjs.com/package/mobrain) (`npx mobrain install`, `npx mobrain lint . --strict`).
 - **Claude Code Marketplace**: `.claude-plugin/marketplace.json` points directly to `./dist/claude-plugin` (including dual-protocol hooks).
-- **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 14 skills cleanly.
+- **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 15 skills cleanly.
 - **npm & Publishing Guide**: See [docs/publishing-npm.md](./docs/publishing-npm.md).
 
 ---

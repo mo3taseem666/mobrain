@@ -847,3 +847,138 @@ export default function Page() {
     rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("17. R20 catches unoptimized <canvas>/WebGL animation without DPR cap + offscreen pause", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-r20-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "components"), { recursive: true });
+    writeFileSync(
+      path.join(tmpDir, "components", "HeavyCanvas.tsx"),
+      `"use client";
+import { useEffect, useRef } from "react";
+export function HeavyCanvas() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    let raf = 0;
+    const draw = () => { if (ctx) ctx.clearRect(0, 0, 10, 10); raf = requestAnimationFrame(draw); };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={ref} />;
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 1, "R20 is Reflex tier (exit 1 with --strict)");
+    const failReport = JSON.parse(failRes.stdout);
+    const r20 = failReport.findings.filter((f) => f.id === "R20-UNOPTIMIZED-CANVAS-OR-WEBGL");
+    assert.equal(r20.length, 1, `Expected 1 R20 finding, got ${r20.length}`);
+
+    writeFileSync(
+      path.join(tmpDir, "components", "HeavyCanvas.tsx"),
+      `"use client";
+import { useEffect, useRef } from "react";
+export function HeavyCanvas() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let visible = true;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    io.observe(el);
+    const draw = () => {
+      if (!visible || document.hidden) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); };
+  }, []);
+  return <canvas ref={ref} />;
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    const passReport = JSON.parse(passRes.stdout);
+    const r20Pass = passReport.findings.filter((f) => f.id === "R20-UNOPTIMIZED-CANVAS-OR-WEBGL");
+    assert.equal(r20Pass.length, 0, `Expected 0 R20 findings when guarded, got ${JSON.stringify(r20Pass)}`);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("18. P12 flags multi-section static sites lacking signature 60fps interactive primitives", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-p12-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+    writeFileSync(path.join(tmpDir, "public", "images", "hero.jpg"), "img");
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function s(){return [];}\n");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function r(){return {rules:[]};}\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import { Alexandria, Readex_Pro, Bricolage_Grotesque, Outfit } from "next/font/google";
+export const metadata = { title: "Studio" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" dir="ltr"><body>{children}</body></html>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `export default function Page() {
+  return (
+    <main className="min-h-[100svh]">
+      <section><h1>Hero</h1></section>
+      <section><h2>Static Box 1</h2></section>
+      <section><h2>Static Box 2</h2></section>
+      <section><h2>Static Box 3</h2></section>
+    </main>
+  );
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    const failReport = JSON.parse(failRes.stdout);
+    const p12 = failReport.findings.filter((f) => f.id === "P12-MISSING-SIGNATURE-INTERACTIVE-CRAFT");
+    assert.equal(p12.length, 1, `Expected 1 P12 finding on multi-section static site, got ${p12.length}`);
+
+    mkdirSyncSafe(path.join(tmpDir, "components"), { recursive: true });
+    writeFileSync(
+      path.join(tmpDir, "components", "SignatureStage.tsx"),
+      `"use client";
+import { LazyMotion, domAnimation, m, useScroll, useTransform } from "motion/react";
+export function SignatureStage() {
+  const { scrollYProgress } = useScroll();
+  const y = useTransform(scrollYProgress, [0, 1], [0, 20]);
+  return (
+    <LazyMotion features={domAnimation} strict>
+      <div
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--mx", \`\${e.clientX - r.left}px\`);
+        }}
+      >
+        <m.div style={{ y }} layoutId="active-tab">Live</m.div>
+      </div>
+    </LazyMotion>
+  );
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    const passReport = JSON.parse(passRes.stdout);
+    const p12Pass = passReport.findings.filter((f) => f.id === "P12-MISSING-SIGNATURE-INTERACTIVE-CRAFT");
+    assert.equal(p12Pass.length, 0, `Expected 0 P12 findings once signature primitives exist, got ${JSON.stringify(p12Pass)}`);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
