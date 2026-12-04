@@ -1035,13 +1035,7 @@ import { useState } from "react";
 export function HeroStage() {
   const [scene, setScene] = useState(0);
   return (
-    <section
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--hx", \`\${e.clientX - r.left}px\`);
-      }}
-      className="min-h-[100svh] border-beam"
-    >
+    <section className="min-h-[100svh] border-beam bg-stone-950">
       <h1>Living Hero {scene}</h1>
       <button type="button" onClick={() => setScene(1)} className="transition-colors duration-200 ease-out hover:bg-white/10">Next Scene</button>
     </section>
@@ -1069,4 +1063,70 @@ test("20. Lean AGENTS.md token budget, crisp skill descriptions, and Living Hero
   assert.match(sigMd, /living-hero-choreography\.md/);
   assert.match(sigMd, /bolder/);
   assert.match(sigMd, /overdrive/);
+});
+
+test("21. R21 catches paint-thrashing @property gradients, section pointermove CSS vars, and stacked Hero backdrop blurs", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-r21-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "components"), { recursive: true });
+    writeFileSync(
+      path.join(tmpDir, "app", "globals.css"),
+      `@property --beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+.beam::before { background: conic-gradient(from var(--beam-angle), transparent, #c8a880, transparent); animation: beam-spin 7s linear infinite; }
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "components", "HeroStage.tsx"),
+      `"use client";
+export function HeroStage() {
+  return (
+    <section
+      onPointerMove={(e) => e.currentTarget.style.setProperty("--hx", \`\${e.clientX}px\`)}
+      className="min-h-[100svh]"
+    >
+      <div className="backdrop-blur-md">One</div>
+      <div className="backdrop-blur-md">Two</div>
+    </section>
+  );
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 1, "R21 is Reflex tier (exit 1 with --strict)");
+    const failReport = JSON.parse(failRes.stdout);
+    const r21 = failReport.findings.filter((f) => f.id === "R21-PAINT-THRASH-EFFECTS");
+    assert.equal(r21.length, 3, `Expected 3 R21 findings (CSS @property + section pointermove + Hero blur stack), got ${r21.length}: ${JSON.stringify(r21)}`);
+
+    writeFileSync(
+      path.join(tmpDir, "app", "globals.css"),
+      `.border-beam { position: relative; }
+.border-beam::before { content: ""; position: absolute; inset-inline: 16px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, #c8a880, transparent); opacity: 0.72; transition: opacity 200ms ease-out; }
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "components", "HeroStage.tsx"),
+      `"use client";
+import { useState } from "react";
+export function HeroStage() {
+  const [scene, setScene] = useState(0);
+  return (
+    <section className="min-h-[100svh] border-beam bg-stone-950">
+      <div className="bg-stone-900/90">Matte Plate {scene}</div>
+      <button type="button" onClick={() => setScene(1)} className="transition-colors duration-200 ease-out hover:bg-white/10">Next</button>
+    </section>
+  );
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(passRes.status, 0, `Expected exit 0 after zero-paint cleanup, got ${passRes.status}:\n${passRes.stdout}`);
+    const passReport = JSON.parse(passRes.stdout);
+    assert.equal(passReport.counts.reflex, 0);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

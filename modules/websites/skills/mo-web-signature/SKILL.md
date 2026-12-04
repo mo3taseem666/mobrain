@@ -16,11 +16,11 @@ Generic AI sites fail because they default to static wallpaper heroes and repeti
 
 ## 1. Zero-Prompt Masterpiece Default Contract (Mandatory on Every Public Site)
 
-1. **Living Hero Stage (`LH1`–`LH5`, `P13`)**: NEVER ship a completely static Hero section! Choose 1 archetype from [living-hero-choreography.md](./references/living-hero-choreography.md) pairing cursor atmospheric light (`--hx`/`--hy`) + fine-pointer spring parallax, OR a multi-chapter scene switcher, OR a scroll-flattening perspective workbench — with Scene 1 `priority` LCP intact.
+1. **Living Hero Stage (`LH1`–`LH5`, `P13`)**: NEVER ship a completely static Hero section! Choose 1 archetype from [living-hero-choreography.md](./references/living-hero-choreography.md) pairing a **zero-paint** multi-chapter scene/atmosphere switcher (`1` active `next/image` inside `AnimatePresence`, matte semi-opaque fills, `scaleX` bar), OR a `rAF`-throttled `translate3d` focal artifact, OR a scroll-flattening perspective workbench — with Scene 1 `priority` LCP intact (`R21`).
 2. **Signature Interactive Quota (`P12`)**: Every public homepage MUST commit and ship **`>= 3` distinct, domain-matched interactive primitives** chosen from [signature-primitives-catalog.md](./references/signature-primitives-catalog.md):
-   - **1 Atmospheric / Stage Craft** (e.g., `@property` Conic `BorderBeam`, GPU `AuroraMeshStage`, interactive DPR-capped/culled `InteractiveDotField`, or scroll-scrubbed `ScrollPerspectiveStage`).
+   - **1 Atmospheric / Stage Craft** (e.g., zero-paint optical hairline `BorderBeam`, GPU `AuroraMeshStage`, interactive DPR-capped/culled `InteractiveDotField`, or scroll-scrubbed `ScrollPerspectiveStage`).
    - **1 Structural / Scroll Setpiece** (e.g., `ExpandingAccordionGallery`, `TracingSpineTimeline` via `useScroll`, `StickyStackDeck`, `StickySplitNarrative`, or `AsymmetricInteractiveBento`).
-   - **1 Tactile / "Show, Don't Tell" Delight** (e.g., `Daylight/Before-After CompareScrubber`, `EditorialHoverIndex` with pointer preview + sibling dimming, `SpecularCard` `--mx`/`--my` hairline glow, `MorphingPillTabs` `layoutId`, or domain-specific `LiveInteractiveSandbox`).
+   - **1 Tactile / "Show, Don't Tell" Delight** (e.g., `Daylight/Before-After CompareScrubber`, `EditorialHoverIndex` with pointer preview + sibling dimming, `rAF` `translate3d` `SpecularCard`, `MorphingPillTabs` `layoutId`, or domain-specific `LiveInteractiveSandbox`).
 3. **Anti-Monotony Rule (`>= 5` Distinct Archetypes)**: Never place two consecutive homepage sections using the same symmetric grid/card structure. Consult [anti-template-section-choreography.md](./references/anti-template-section-choreography.md) and compose across **6 Hero silhouettes** (`H1`–`H6`) and **12 Section Archetypes**.
 4. **Never Naive Copy-Paste**: Never dump unoptimized `three.js`, raw `ogl`, or heavy particle libraries verbatim from React Bits / Aceternity / 21st.dev. Always apply MoBrain's **3-Tier 60fps Hardening Ladder** below.
 5. **Commit Choices in `DESIGN.md` First**: Before writing JSX, lock which `Living Hero (LH1–LH5)`, `Hero Silhouette`, `>= 5 Section Archetypes`, and `>= 3 Signature Primitives` fit this specific brand in `DESIGN.md` §§7–8.
@@ -33,15 +33,15 @@ Choose the lightest tier that delivers the visual spectacle without hurting LCP 
 
 | Tier | Mechanism | JS Cost | Ideal Signature Primitives |
 | :--- | :--- | :--- | :--- |
-| **Tier 1: Zero-JS / Pure CSS GPU** | `@property` conic spin, `mask-composite: exclude` border glow, `animation-timeline: scroll()/view()`, CSS `flex-grow` hover transitions | **0 KB JS** | `BorderBeam`, CSS `SpecularCard` hairline (`--mx`/`--my`), `ExpandingAccordionGallery`, `AuroraMeshStage`, SVG Grain |
-| **Tier 2: Compositor Motion (`LazyMotion` + `m.*`)** | `useScroll`, `useTransform`, `layoutId`, `useSpring` + CSS variables / GPU `clipPath: inset(...)` on media only | **~4.6 KB** | `CompareScrubber`, `StickyStackDeck`, `ScrollPerspectiveStage`, `TracingSpineTimeline`, `EditorialHoverIndex`, `MorphingPillTabs`, `MorphingSharedCard`, `MediaBetweenHeadline`, `KineticRotatingPhrase`, `MagneticSpecularButton`, `AsymmetricInteractiveBento` |
+| **Tier 1: Zero-Paint CSS GPU** | Optical static top hairline (`::before` `opacity` transition), `animation-timeline: scroll()/view()`, CSS `flex-grow` hover transitions (zero infinite `@property` gradient loops, `R21`) | **0 KB JS** | Optical `BorderBeam`, `ExpandingAccordionGallery`, `AuroraMeshStage`, SVG Grain |
+| **Tier 2: Compositor Motion (`LazyMotion` + `m.*`)** | `useScroll`, `useTransform`, `layoutId`, `useSpring`, `rAF`-throttled `translate3d` orbs, GPU `clipPath: inset(...)` on media only | **~4.6 KB** | `rAF SpecularCard`, `CompareScrubber`, `StickyStackDeck`, `ScrollPerspectiveStage`, `TracingSpineTimeline`, `EditorialHoverIndex`, `MorphingPillTabs`, `MorphingSharedCard`, `MediaBetweenHeadline`, `KineticRotatingPhrase`, `MagneticSpecularButton`, `AsymmetricInteractiveBento` |
 | **Tier 3: Viewport-Culled Micro-Canvas (`R20`)** | Standalone `<canvas>` (`< 65` lines) using preallocated arrays | **Low, Self-Capped** | `InteractiveDotField`, `MagneticFluxLines` — MUST enforce `Math.min(dpr, 1.5)`, `IntersectionObserver` pause, `visibilitychange` sleep, `pointer: fine` guard, and `prefers-reduced-motion` static fallback (`R20`) |
 
 ---
 
 ## 3. Non-Negotiable Anti-Bloat & AR/EN RTL Rules
 
-- **NEVER** call `setState` inside `onPointerMove`, `mousemove`, `scroll`, or `requestAnimationFrame`—write directly to `el.style.setProperty("--mx", ...)` / MotionValues (`R15`).
+- **NEVER** call `setState` inside `onPointerMove`, `mousemove`, `scroll`, or `requestAnimationFrame` (`R15`), and NEVER run infinite `@property` gradient spins, `<section onPointerMove>` CSS-var radial repaints, stacked `backdrop-blur-*` Hero overlays, or 4 stacked `100vw` idle `<Image>` layers (`R21`).
 - **NEVER** animate `filter: blur(...)` (`R12`), layout geometry (`top/left/width/height`, `R11`), or `transition-all` (`R13`).
 - **Arabic / RTL Safety (`R17`/`R19`)**: Never split Arabic text character-by-character (`split("")`) inside kinetic headlines; rotate or reveal whole phrases with `opacity + y` (`P11`), keep Arabic display headings at `leading-[1.36–1.45]`, and flip scrubbers/chevrons cleanly under `[dir="rtl"]`.
 - **Deep Playbooks (Read Before Building UI)**:

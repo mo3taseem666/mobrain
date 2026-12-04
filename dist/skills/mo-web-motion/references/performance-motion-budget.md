@@ -24,6 +24,7 @@ Rich animation MUST coexist with fast page loads and 60fps mobile scrolling. Enf
 | `rotate`, `skew` | Animating `filter: blur(...)` on large surfaces (`R12`) |
 | `opacity` / `autoAlpha` | `transition-all` watching every property (`R13`) |
 | `clipPath` (`inset(...)`) | `setState` inside `mousemove`/`pointermove` (`R15`) |
+| Static directional scrim + single active `<img>` + `rAF translate3d` | Animated `@property` gradients, `<section onPointerMove>` `--var` radial repaints, Hero `>=2` `backdrop-blur-*` stacks (`R21`) |
 
 ---
 

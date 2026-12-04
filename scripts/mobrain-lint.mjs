@@ -862,6 +862,34 @@ function lintFile(filePath, rootDir, mode) {
       }
     }
 
+    // Reflex R21 (JS/TSX): Full-bleed <section>/<main> onPointerMove mutating CSS vars OR stacked Hero backdrop-blur-*
+    if (!uiPrimitive && jsx) {
+      const sectionPtrMatch = /<(?:section|main)\b[^>]*\bon(?:Pointer|Mouse)Move\s*=/.exec(code);
+      if (sectionPtrMatch && /style\.setProperty\s*\(\s*["']--/.test(code)) {
+        pushFinding(findings, ignores, {
+          id: "R21-PAINT-THRASH-EFFECTS",
+          tier: "reflex",
+          file: relPath,
+          line: lineNumberAt(code, sectionPtrMatch.index),
+          message:
+            "Mutating CSS custom properties via onPointerMove on a full-bleed <section>/<main> triggers subtree style recalc and radial-gradient repaints every frame; use static directional scrims or a rAF-throttled translate3d element.",
+        });
+      }
+
+      if (/(?:^|\/)[^/]*[Hh]ero[^/]*\.(?:tsx|jsx)$/.test(relPath)) {
+        const heroBlurs = [...code.matchAll(/\bbackdrop-blur-(?:sm|md|lg|xl|2xl)\b/g)];
+        if (heroBlurs.length >= 2) {
+          pushFinding(findings, ignores, {
+            id: "R21-PAINT-THRASH-EFFECTS",
+            tier: "reflex",
+            file: relPath,
+            line: lineNumberAt(code, heroBlurs[1].index),
+            message: `Stacking ${heroBlurs.length} backdrop-blur-* surfaces inside a Hero component causes heavy GPU compositing lag; replace Hero backdrop blurs with crisp matte translucent fills.`,
+          });
+        }
+      }
+    }
+
     // Finish P04: GSAP or Lenis usage without prefers-reduced-motion handling
     const motionImport = /\bfrom\s+["'](?:gsap|lenis)(?:\/[^"']+)?["']/.exec(code);
     const isOnlyUseLenis =
@@ -892,6 +920,29 @@ function lintFile(filePath, rootDir, mode) {
         line: lineNumberAt(code, fullMotionImport.index),
         message: "Full `motion` imported without LazyMotion; prefer <LazyMotion features={domAnimation} strict> + `m` (~4.6 KB).",
       });
+    }
+  }
+
+  // Reflex R21 (CSS): Animated @property driving gradient paint every frame
+  if (filePath.endsWith(".css") && mode !== "dashboard") {
+    const propRe = /@property\s+(--[\w-]+)/g;
+    let propMatch;
+    while ((propMatch = propRe.exec(code)) !== null) {
+      const propName = propMatch[1];
+      const escaped = propName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const animatedInKeyframes = new RegExp(`@keyframes[\\s\\S]*?${escaped}\\s*:`).test(code);
+      const usedInGradient = new RegExp(
+        `(?:conic|radial|linear)-gradient\\([\\s\\S]*?var\\(\\s*${escaped}\\b`
+      ).test(code);
+      if (animatedInKeyframes && usedInGradient) {
+        pushFinding(findings, ignores, {
+          id: "R21-PAINT-THRASH-EFFECTS",
+          tier: "reflex",
+          file: relPath,
+          line: lineNumberAt(code, propMatch.index),
+          message: `Animating CSS @property ${propName} inside a gradient forces continuous full-area repaints; use a static optical top edge hairline + GPU opacity hover instead.`,
+        });
+      }
     }
   }
 
@@ -1241,14 +1292,15 @@ function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
 
     if (
       /style\.setProperty\s*\(\s*["']--(?:mx|my|x|y|mouse|cursor|spot)/.test(code) ||
-      (/\b(?:onPointerMove|onMouseMove)\b/.test(code) && /--(?:mx|my|spot|cursor)/.test(code))
+      (/\b(?:onPointerMove|onMouseMove)\b/.test(code) &&
+        (/--(?:mx|my|spot|cursor)/.test(code) || /\btranslate3d\s*\(/.test(code)))
     ) {
       signatureCategories.add("cursor-specular");
     }
     if (/\b(?:useScroll|useTransform|ScrollTrigger|animation-timeline\s*:)\b/.test(code)) {
       signatureCategories.add("scroll-linked");
     }
-    if (/@property\s+--|conic-gradient\(/.test(code)) {
+    if (/\bborder-beam\b|conic-gradient\(/.test(code)) {
       signatureCategories.add("border-beam");
     }
   }

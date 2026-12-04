@@ -8,8 +8,8 @@ Instead of importing bloated third-party wrappers verbatim (which cause offscree
 
 | Effect Idea | Naive Library Mistake | MoBrain 60fps Hardened Solution |
 | :--- | :--- | :--- |
-| **Traveling Neon/Metallic Border Beam** | Spinning SVG path length / Motion JS loop | Pure CSS `@property --beam-angle` conic mask (`0 KB JS`, 100% compositor) |
-| **Cursor Spotlight / Glow Card** | React `useState({ x, y })` inside `onMouseMove` | Direct DOM `el.style.setProperty("--mx", ...)` + `--my` on CSS `radial-gradient` border mask (`0` re-renders) |
+| **Metallic Border Highlight** | Spinning SVG path length, JS loop, or animated `@property` conic-gradient repainting 60–120x/s (`R21`) | Zero-paint optical top hairline `.border-beam::before` (`linear-gradient` static edge + `opacity` hover transition, `0 KB JS`, zero continuous repaints) |
+| **Cursor Spotlight / Glow Card** | React `useState({ x, y })` inside `onMouseMove`, OR repainted CSS `radial-gradient(at var(--mx) var(--my))` on every move | Single pre-painted compositor orb `div` moved with `requestAnimationFrame` + `translate3d(x, y, 0)` + unmount `cancelAnimationFrame` (`0` re-renders, `0` gradient re-rasterization!) |
 | **Interactive Particle / Dot Field** | `3x` Retina DPR, uncapped full-screen Three.js running forever offscreen | Light Canvas 2D `< 65` lines capped at `Math.min(dpr, 1.5)` + `IntersectionObserver` + `visibilitychange` (`R20`) |
 | **Kinetic Rotating Headline** | Character-by-character `split("")` breaking Arabic ligatures | Whole-phrase `AnimatePresence` + `opacity` & `y` swap (`P11`, works identically in Arabic & Latin) |
 | **Before / After Comparison** | Animating CSS `width`/`left` + broken RTL drag math | GPU `clip-path: inset(...)` synced to `--split` + `getBoundingClientRect()` directional math + keyboard `role="slider"` |
@@ -17,23 +17,11 @@ Instead of importing bloated third-party wrappers verbatim (which cause offscree
 
 ---
 
-## Tier 1 — Zero-JS / Pure-CSS GPU Primitives
+## Tier 1 — Zero-Paint CSS GPU Primitives
 
-### 1. `@property` Conic `BorderBeam` (`app/globals.css`)
-Subtle architectural/product metallic light gliding cleanly around a `1px` perimeter without JavaScript timers:
+### 1. Optical Metallic Hairline `BorderBeam` (`app/globals.css`)
+Subtle architectural/product metallic light edge without JavaScript timers or continuous `@property` gradient paint loops (`R21`):
 ```css
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes mobrain-beam-spin {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
 .border-beam {
   position: relative;
 }
@@ -41,35 +29,30 @@ Subtle architectural/product metallic light gliding cleanly around a `1px` perim
 .border-beam::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
+  inset-inline: 16px;
+  top: 0;
+  height: 1px;
   pointer-events: none;
-  background: conic-gradient(
-    from var(--beam-angle),
-    transparent 0deg 290deg,
-    var(--beam-color, rgba(212, 184, 146, 0.75)) 328deg,
-    transparent 360deg
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--beam-color, rgba(200, 168, 128, 0.78)) 50%,
+    transparent
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: mobrain-beam-spin 7s linear infinite;
+  opacity: 0.72;
+  transition: opacity 220ms ease-out;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .border-beam::before {
-    animation: none;
-    background: none;
-  }
+.border-beam:hover::before {
+  opacity: 1;
 }
 ```
 
-### 2. Zero-Rerender `SpecularCard` (Cursor-Tracking Hairline Rim + Surface Sheen)
-Inspired by React Bits Spotlight / Magic Bento — `0` React state updates on pointer movement:
+### 2. Zero-Paint `rAF` `SpecularCard` (Pre-Painted GPU `translate3d` Orb)
+Moves ONE pre-rasterized gradient orb inside `requestAnimationFrame` with `cancelAnimationFrame` unmount cleanup (`0` React state updates, `0` gradient re-rasterization per move):
 ```tsx
 "use client";
-import type { PointerEvent, ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
 export function SpecularCard({
   children,
@@ -78,51 +61,42 @@ export function SpecularCard({
   children: ReactNode;
   className?: string;
 }) {
+  const orbRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef(0);
+  const pendingRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== "mouse") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    if (e.pointerType !== "mouse" || !orbRef.current) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    pendingRef.current = { x: e.clientX - r.left - 112, y: e.clientY - r.top - 112 };
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const pos = pendingRef.current;
+      if (orbRef.current && pos) {
+        orbRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      }
+    });
   }
 
   return (
     <div
       onPointerMove={handlePointerMove}
-      className={`specular-card group relative overflow-hidden ${className}`}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse" && orbRef.current) orbRef.current.style.opacity = "1"; }}
+      onPointerLeave={() => { if (orbRef.current) orbRef.current.style.opacity = "0"; }}
+      className={`specular-card relative overflow-hidden ${className}`}
     >
-      {children}
+      <div
+        ref={orbRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 size-56 rounded-full opacity-0 transition-opacity duration-200 ease-out"
+        style={{ left: 0, background: "radial-gradient(circle, rgba(142, 107, 67, 0.14) 0%, transparent 70%)", willChange: "transform, opacity" }}
+      />
+      <div className="relative z-10">{children}</div>
     </div>
   );
-}
-```
-```css
-/* In app/globals.css */
-.specular-card {
-  --mx: 50%;
-  --my: 50%;
-}
-@media (hover: hover) and (pointer: fine) {
-  .specular-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 220ms ease-out;
-    background: radial-gradient(
-      260px circle at var(--mx) var(--my),
-      var(--specular-rim, rgba(142, 107, 67, 0.52)),
-      transparent 70%
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-  .specular-card:hover::after {
-    opacity: 1;
-  }
 }
 ```
 

@@ -4,6 +4,16 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-04
+
+### Fixed & Added
+- **Zero-Paint Living Hero Architecture & `R21-PAINT-THRASH-EFFECTS` (46 total rules, `21/21` tests)**:
+  - Diagnosed and eliminated real browser Living Hero lag caused by: (1) infinite `@property --beam-angle` `conic-gradient` CSS repaints (60–120 full layer paints/sec even while idle), (2) `<section onPointerMove>` mutating `--hx`/`--hy` over a viewport `radial-gradient` alongside spring transform parallax over 4 simultaneously stacked `100vw` `next/image` nodes, and (3) `>= 2` stacked `backdrop-blur-*` surfaces over the Hero backdrop.
+  - Upgraded `mo-web-signature` (`living-hero-choreography.md`, `signature-primitives-catalog.md`, `SKILL.md`), `mo-web-motion` (`performance-motion-budget.md`), `worker.md`, `mobrain-reviewer.md`, `browser-audit-rubric.md`, and `modules/websites/rules/AGENTS.md`:
+    - Living Heroes (`LH1`–`LH5`) now mount **1 active `<Image>`** inside `<AnimatePresence mode="sync">` GPU opacity crossfades with matte translucent surfaces and zero Hero `backdrop-blur-*` stacks.
+    - `BorderBeam` now uses a zero-paint optical top hairline (`linear-gradient` static edge + `opacity` hover transition); `SpecularCard` moves ONE pre-painted GPU `translate3d` orb via `requestAnimationFrame` with `cancelAnimationFrame` unmount cleanup.
+  - Added **`R21-PAINT-THRASH-EFFECTS`** to `scripts/mobrain-lint.mjs` (flags animated CSS `@property` gradient loops, `<section>`/`<main>` `onPointerMove` CSS-var mutations, and `>= 2` stacked `backdrop-blur-*` surfaces in Hero components) + updated `P12` and added Test 21 (`21/21` passing).
+
 ## [1.13.0] - 2026-12-04
 
 ### Changed & Added
