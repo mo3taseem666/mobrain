@@ -49,7 +49,13 @@ function validateJsonFile(relPath, errors) {
 
 export function validateRepo() {
   const errors = [];
-  const stats = { modulesChecked: 0, skillsChecked: 0, linksChecked: 0, rulesChecked: 0 };
+  const stats = {
+    modulesChecked: 0,
+    skillsChecked: 0,
+    linksChecked: 0,
+    rulesChecked: 0,
+    totalAgentsBytes: 0,
+  };
 
   const config = validateJsonFile("mobrain.config.json", errors);
   validateJsonFile("config/approved-stack.json", errors);
@@ -91,6 +97,7 @@ export function validateRepo() {
         errors.push(`${modEntry.path}/rules/AGENTS.md must NOT contain YAML frontmatter.`);
       }
       const bytes = Buffer.byteLength(agentsContent, "utf8");
+      stats.totalAgentsBytes += bytes;
       if (bytes > maxAgentsBytes) {
         errors.push(`${modEntry.path}/rules/AGENTS.md is ${bytes} bytes (max ${maxAgentsBytes}).`);
       }
@@ -134,6 +141,10 @@ export function validateRepo() {
         }
         if (!fm.description || fm.description.length < 15) {
           errors.push(`${relSkill} frontmatter description is missing or too short.`);
+        } else if (fm.description.length > 420) {
+          errors.push(
+            `${relSkill} frontmatter description is ${fm.description.length} chars (max 420 for crisp skill discovery).`
+          );
         }
       }
 
@@ -179,8 +190,9 @@ export function validateRepo() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const result = validateRepo();
   if (result.valid) {
+    const estTokens = Math.round(result.stats.totalAgentsBytes / 4);
     console.log(
-      `MoBrain Validation PASSED (${result.stats.modulesChecked} modules, ${result.stats.skillsChecked} skills, ${result.stats.rulesChecked} rules, ${result.stats.linksChecked} relative links verified).`
+      `MoBrain Validation PASSED (${result.stats.modulesChecked} modules, ${result.stats.skillsChecked} skills, ${result.stats.rulesChecked} rules, ${result.stats.linksChecked} relative links verified, AGENTS.md: ${result.stats.totalAgentsBytes} bytes / ~${estTokens} tokens).`
     );
     process.exit(0);
   } else {

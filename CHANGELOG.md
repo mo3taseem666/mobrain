@@ -4,6 +4,17 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-04
+
+### Changed & Added
+- **Research-Backed Harness Refactor (`ETH Zurich + Vercel + Anthropic + Impeccable + Taste-Skill` Best Practices)**:
+  - Cut combined always-on `AGENTS.md` footprint (`core` + `websites`) by ~40% down into an ultra-lean **Always / Ask First / Never** permission block + compressed Vercel-style pipe-delimited skill routing index (`~1,200` tokens total), curing the instruction accumulation trap.
+  - Added calibrated numeric **Dials** (`DESIGN_VARIANCE=8 | HERO_ALIVE=8 | MOTION_INTENSITY=7 | VISUAL_DENSITY=4` on public sites vs `3 / 0 / 2 / 7` on `/admin`) and crisp **Steering Commands** (`bolder`, `overdrive`, `quieter`, `distill`, `polish`, `critique`) in `modules/websites/rules/AGENTS.md` and `mo-web-signature`.
+  - Sharpened negative trigger boundaries (`Do NOT use for...`, strictly `<= 420` chars enforced by `validate.mjs`) across `mo-web-design`, `mo-web-signature`, `mo-web-motion`, `mo-web-ia-nav`, and `mo-web-dashboard`.
+- **Living Hero Choreography Doctrine (`LH1`–`LH5`) & Lint Rule `P13-STATIC-HERO-STAGE` (45 total rules, `20/20` tests)**:
+  - Authored `modules/websites/skills/mo-web-signature/references/living-hero-choreography.md`: bans static wallpaper Hero sections in favor of interactive scene switchers (`scaleX` auto-progress + hover/focus pause), `0`-rerender `--hx`/`--hy` atmospheric pointer light + spring depth, scroll-flattening perspective frames, or live Hero workbenches while preserving instant `priority` Scene 1 `LCP < 1.5s`.
+  - Added **`P13-STATIC-HERO-STAGE`** in `scripts/mobrain-lint.mjs` + updated `mobrain-reviewer.md`, `worker.md`, `browser-audit-rubric.md`, and Tests 19–20 (`20/20` passing).
+
 ## [1.12.0] - 2026-12-04
 
 ### Added

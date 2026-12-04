@@ -1265,6 +1265,27 @@ function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
     });
   }
 
+  // Finish P13: Multi-section public sites must ship a Living Hero stage (never a static wallpaper photo + static text)
+  if (homeCandidateSet.size > 0 && publicSectionCount >= 3 && homeAndHeroFiles.length > 0) {
+    const livingHeroRe =
+      /\b(?:useMotionValue|useSpring|useScroll|ScrollTrigger|AnimatePresence|useState|onPointerMove|border-beam|IntersectionObserver)\b|--(?:hx|hy|mx|my)\b|animation-timeline\s*:/;
+    const hasLivingHero = homeAndHeroFiles.some((f) => {
+      const code = stripCommentsPreservingLines(readFileSync(f, "utf8"));
+      return livingHeroRe.test(code);
+    });
+    if (!hasLivingHero) {
+      const primaryHero = path.relative(targetDir, homeAndHeroFiles[homeAndHeroFiles.length - 1]).replace(/\\/g, "/");
+      findings.push({
+        id: "P13-STATIC-HERO-STAGE",
+        tier: "finish",
+        file: primaryHero,
+        line: 1,
+        message:
+          "Hero section uses static imagery/text without interactive depth or kinetic choreography; adopt a Living Hero archetype (LH1–LH5: scene switcher, cursor atmospheric light + spring parallax, perspective stage, or live sandbox) via mo-web-signature.",
+      });
+    }
+  }
+
   return findings;
 }
 

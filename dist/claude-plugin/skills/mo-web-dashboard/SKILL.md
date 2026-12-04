@@ -1,6 +1,6 @@
 ---
 name: mo-web-dashboard
-description: Model-invoked Dashboard & CMS UI/UX skill. Activate whenever building admin panels, CMS CRUD pages, DataTables, modals/sheets, forms, pagination, or toast/delete confirmation flows in Next.js.
+description: Model-invoked Admin & CMS UI/UX laws: sidebar routes, Dialog/Sheet CRUD, TanStack DataTable + nuqs pagination, Sonner toasts, and AlertDialog deletes. Do NOT use for public marketing websites.
 ---
 
 # MoBrain Dashboard & CMS Craft (`mo-web-dashboard`)

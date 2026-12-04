@@ -1,6 +1,6 @@
 ---
 name: mo-web-motion
-description: Model-invoked web motion, Lenis smooth scroll, splash/preloader, hero visual choreography, and 60fps performance skill. Activate whenever adding Lenis scroll, GSAP ScrollTrigger, Motion (Framer Motion), splash shutters, hero image/parallax motion, WebGL shaders, pinned horizontal scenes, or micro-interactions on public websites.
+description: Model-invoked Lenis smooth scroll, GSAP ScrollTrigger, Motion (LazyMotion), splash curtains, and 60fps compositor discipline on (site)/ pages. Do NOT use inside /admin dashboards or static forms.
 ---
 
 # MoBrain Motion Choreography & Smooth Scroll (`mo-web-motion`)

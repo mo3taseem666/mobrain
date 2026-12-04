@@ -1,6 +1,6 @@
 ---
 name: mo-web-design
-description: Model-invoked visual design and Anti-AI-Slop discipline for public-facing websites. Activate whenever designing, styling, building heroes/sections, picking fonts/colors/icons, or polishing Arabic/English RTL websites.
+description: Model-invoked typography, color systems, RTL/Arabic rules, and anti-AI-slop visual styling for public websites. Do NOT use for /admin dashboards (use mo-web-dashboard) or Lenis/GSAP motion setups (use mo-web-motion).
 ---
 
 # MoBrain Anti-AI-Slop Public Website Design (`mo-web-design`)

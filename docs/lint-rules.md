@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (44 Rules)
+## Complete Rules Catalog (45 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -80,6 +80,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `P10-HOVER-TRANSITION-HYGIENE` | Interactive `<button>` / `<a>` / `<Link>` | Visual `hover:` state missing `transition-*` (`0ms` snap) OR paired with sluggish `duration-500+` (`>=500ms`) | Pair `transition-colors`/`transition-transform` with crisp `duration-200 ease-out` (`200–250ms`) |
 | `P11-PERSISTENT-CLIPPATH-CROP` | `.tsx/.jsx` | Settled `clipPath: "inset(0 ...)"` without resetting `clipPath: "none"` (slices serif/Arabic descenders & shaves card borders) | Animate `opacity` + `y` instead, or reset `clipPath: "none"` on completion |
 | `P12-MISSING-SIGNATURE-INTERACTIVE-CRAFT` | Multi-section public site | Public site (`>= 3` `<section>`s) using static cards with `< 2` signature 60fps interaction techniques | Pair `>= 3` signature primitives (`BorderBeam`, `SpecularCard`, `CompareScrubber`, `ExpandingAccordionGallery`, `TracingSpineTimeline`, `MorphingPillTabs`) via `mo-web-signature` |
+| `P13-STATIC-HERO-STAGE` | Multi-section public Hero | Static wallpaper photo/text Hero with zero interactive scene/atmosphere switch, cursor light, parallax, or GPU stage | Adopt a Living Hero (`LH1`–`LH5`) in `mo-web-signature/references/living-hero-choreography.md` |
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: mo-web-ia-nav
-description: Model-invoked Information Architecture and Navbar engineering skill. Activate when planning website pages/routes or building/fixing navigation bars, mega-menus, dropdowns, and mobile drawers.
+description: Model-invoked multi-page Information Architecture, route blueprints, and zero-bug Navbar/Drawer engineering. Do NOT use for visual typography/colors (use mo-web-design) or /admin tables/modals (use mo-web-dashboard).
 ---
 
 # Multi-Page IA & Bespoke Navbar Craft (`mo-web-ia-nav`)

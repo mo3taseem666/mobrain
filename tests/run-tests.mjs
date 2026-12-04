@@ -982,3 +982,91 @@ export function SignatureStage() {
     rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("19. P13 catches static wallpaper Hero sections and passes Living Hero choreography", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-p13-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "components"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+    writeFileSync(path.join(tmpDir, "public", "images", "hero.jpg"), "img");
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function s(){return [];}\n");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function r(){return {rules:[]};}\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import { Alexandria, Readex_Pro, Bricolage_Grotesque, Outfit } from "next/font/google";
+export const metadata = { title: "Living" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" dir="ltr"><body>{children}</body></html>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "components", "HeroStage.tsx"),
+      `export function HeroStage() {
+  return <section className="min-h-[100svh]"><h1>Static Hero</h1></section>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "page.tsx"),
+      `import { HeroStage } from "@/components/HeroStage";
+export default function Page() {
+  return (
+    <main>
+      <HeroStage />
+      <section><h2>One</h2></section>
+      <section><h2>Two</h2></section>
+    </main>
+  );
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    const failReport = JSON.parse(failRes.stdout);
+    const p13 = failReport.findings.filter((f) => f.id === "P13-STATIC-HERO-STAGE");
+    assert.equal(p13.length, 1, `Expected 1 P13 finding on static Hero, got ${p13.length}`);
+
+    writeFileSync(
+      path.join(tmpDir, "components", "HeroStage.tsx"),
+      `"use client";
+import { useState } from "react";
+export function HeroStage() {
+  const [scene, setScene] = useState(0);
+  return (
+    <section
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--hx", \`\${e.clientX - r.left}px\`);
+      }}
+      className="min-h-[100svh] border-beam"
+    >
+      <h1>Living Hero {scene}</h1>
+      <button type="button" onClick={() => setScene(1)} className="transition-colors duration-200 ease-out hover:bg-white/10">Next Scene</button>
+    </section>
+  );
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    const passReport = JSON.parse(passRes.stdout);
+    const p13Pass = passReport.findings.filter((f) => f.id === "P13-STATIC-HERO-STAGE");
+    assert.equal(p13Pass.length, 0, `Expected 0 P13 findings with Living Hero, got ${JSON.stringify(p13Pass)}`);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("20. Lean AGENTS.md token budget, crisp skill descriptions, and Living Hero defaults", () => {
+  const coreBytes = Buffer.byteLength(readFileSync(path.join(REPO_ROOT, "core/rules/AGENTS.md"), "utf8"), "utf8");
+  const webBytes = Buffer.byteLength(readFileSync(path.join(REPO_ROOT, "modules/websites/rules/AGENTS.md"), "utf8"), "utf8");
+  assert.ok(coreBytes + webBytes <= 5500, `Combined AGENTS.md exceeded 5500 bytes (${coreBytes + webBytes})`);
+
+  const sigMd = readFileSync(path.join(REPO_ROOT, "modules/websites/skills/mo-web-signature/SKILL.md"), "utf8");
+  assert.match(sigMd, /HERO_ALIVE=8/);
+  assert.match(sigMd, /living-hero-choreography\.md/);
+  assert.match(sigMd, /bolder/);
+  assert.match(sigMd, /overdrive/);
+});

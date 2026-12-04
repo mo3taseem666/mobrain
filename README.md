@@ -53,7 +53,7 @@ flowchart TD
 | **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
 | **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 15 modular Agent Skills (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | Modular plugins (`mobrain-core` + `mobrain-websites`) with hooks & reviewer in `~/.gemini/config/plugins/` |
-| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 44-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
+| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 45-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
 
 ### Local Development & Contributing
 ```bash

@@ -35,7 +35,7 @@
 | **OpenAI Codex / المشروع العام** | `npx mobrain install --codex` *(أو `npx mobrain install`)* | `.agents/skills/` و`AGENTS.md` المدمج بأمان و`.agents/scripts/mobrain-lint.mjs` |
 | **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 15 القياسية (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | البلجنز العالمية (`mobrain-core` + `mobrain-websites`) بالـ Hooks والمراجع داخل `~/.gemini/config/plugins/` |
-| **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 44 قاعدة أمان وأداء وتصميم (بدون dependencies) |
+| **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 45 قاعدة أمان وأداء وتصميم (بدون dependencies) |
 
 ### التطوير المحلي والتعديل على MoBrain
 ```bash
