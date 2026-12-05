@@ -988,6 +988,48 @@ function checkLenisCssConflict(files, rootDir, mode) {
   return findings;
 }
 
+function checkLenisRouteScrollReset(files, rootDir, mode) {
+  if (mode === "dashboard") return [];
+  const lenisMounts = [];
+  let hasRouteReset = false;
+
+  for (const filePath of files) {
+    if (!isScriptFile(filePath)) continue;
+    const relPath = path.relative(rootDir, filePath).replace(/\\/g, "/");
+    if (isAdminPath(relPath) || isUiPrimitivePath(relPath)) continue;
+
+    const raw = readFileSync(filePath, "utf8");
+    const ignores = extractIgnores(raw);
+    const code = stripCommentsPreservingLines(raw);
+
+    const mountMatch = /\bnew\s+Lenis\s*\(|<ReactLenis\b/.exec(code);
+    if (mountMatch) {
+      lenisMounts.push({
+        ignores,
+        finding: {
+          id: "R22-LENIS-MISSING-ROUTE-SCROLL-RESET",
+          tier: "reflex",
+          file: relPath,
+          line: lineNumberAt(code, mountMatch.index),
+          message:
+            "Lenis smooth scroll mounted without Next.js route-change scroll-to-top reset (usePathname + lenis.scrollTo(0, { immediate: true, force: true }) + window.scrollTo); navigating between pages will retain stale scroll offset.",
+        },
+      });
+    }
+
+    if (/\b(?:usePathname|router\.events)\b/.test(code) && /\.scrollTo\s*\(/.test(code)) {
+      hasRouteReset = true;
+    }
+  }
+
+  if (lenisMounts.length === 0 || hasRouteReset) return [];
+  const findings = [];
+  for (const hit of lenisMounts) {
+    pushFinding(findings, hit.ignores, hit.finding);
+  }
+  return findings;
+}
+
 function findNextAppRoots(targetDir) {
   const candidates = [path.join(targetDir, "app"), path.join(targetDir, "src", "app")];
   return candidates.filter((dir) => existsSync(dir) && statSync(dir).isDirectory());
@@ -1497,6 +1539,7 @@ export function runLint(targetDir, options = {}) {
     findings.push(...lintFile(file, absTarget, mode));
   }
   findings.push(...checkLenisCssConflict(files, absTarget, mode));
+  findings.push(...checkLenisRouteScrollReset(files, absTarget, mode));
   if (existsSync(absTarget) && statSync(absTarget).isDirectory()) {
     findings.push(...checkProjectSeoEssentials(absTarget, mode));
     findings.push(...checkProjectVisualAndMotionCraft(absTarget, files, mode));

@@ -59,6 +59,7 @@ test("2. mobrain-lint catches all expected Floor, Reflex, and Finish rules on ba
     "R12-ANIMATE-BLUR-FILTER",
     "R13-TRANSITION-ALL-SLOP",
     "R14-RAF-OR-LENIS-NO-CLEANUP",
+    "R22-LENIS-MISSING-ROUTE-SCROLL-RESET",
     "R15-STATE-IN-HIGH-FREQ-LISTENER",
     "R16-CLIENT-PAGE-BLOAT",
     "R17-RTL-DIRECTIONAL-ICON",
@@ -1126,6 +1127,60 @@ export function HeroStage() {
     assert.equal(passRes.status, 0, `Expected exit 0 after zero-paint cleanup, got ${passRes.status}:\n${passRes.stdout}`);
     const passReport = JSON.parse(passRes.stdout);
     assert.equal(passReport.counts.reflex, 0);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("22. R22 catches Lenis mounted without Next.js route-change scroll-to-top reset", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-r22-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "components", "site"), { recursive: true });
+    writeFileSync(
+      path.join(tmpDir, "components", "site", "MotionShell.tsx"),
+      `"use client";
+import { useEffect } from "react";
+import Lenis from "lenis";
+export function MotionShell() {
+  useEffect(() => {
+    const lenis = new Lenis({ duration: 1.05, syncTouch: false });
+    return () => lenis.destroy();
+  }, []);
+  return null;
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 1, "R22 is Reflex tier (exit 1 with --strict)");
+    const failReport = JSON.parse(failRes.stdout);
+    const r22 = failReport.findings.filter((f) => f.id === "R22-LENIS-MISSING-ROUTE-SCROLL-RESET");
+    assert.equal(r22.length, 1, `Expected 1 R22 finding, got ${r22.length}`);
+
+    writeFileSync(
+      path.join(tmpDir, "components", "site", "MotionShell.tsx"),
+      `"use client";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import Lenis from "lenis";
+export function MotionShell() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const lenis = new Lenis({ duration: 1.05, syncTouch: false });
+    lenis.scrollTo(0, { immediate: true, force: true });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    return () => lenis.destroy();
+  }, [pathname]);
+  return null;
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(passRes.status, 0, `Expected exit 0 once usePathname + scrollTo(0) reset added, got ${passRes.status}:\n${passRes.stdout}`);
+    const passReport = JSON.parse(passRes.stdout);
+    const r22Pass = passReport.findings.filter((f) => f.id === "R22-LENIS-MISSING-ROUTE-SCROLL-RESET");
+    assert.equal(r22Pass.length, 0);
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }

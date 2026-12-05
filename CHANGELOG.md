@@ -4,6 +4,13 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-05
+
+### Fixed & Added
+- **Lenis + Next.js Multi-Page Route Scroll-to-Top Reset & `R22-LENIS-MISSING-ROUTE-SCROLL-RESET` (47 total rules, `22/22` tests)**:
+  - Fixed soft App Router navigations retaining stale `Lenis` scroll coordinates after deep page scrolls or scroll-locked drawers: added `<Suspense fallback={null}><RouteScrollReset /></Suspense>` calling `lenis.scrollTo(0, { immediate: true, force: true })` + `lenis.resize()` + `window.scrollTo({ top: 0, left: 0, behavior: "instant" })` (preserving `#hash` target jumps) and resetting navbar scroll chrome on route changes.
+  - Added **`R22-LENIS-MISSING-ROUTE-SCROLL-RESET`** in `scripts/mobrain-lint.mjs` (flags `new Lenis()` / `<ReactLenis>` mounts without `usePathname` + `scrollTo()` reset), updated `lenis-and-scroll-sync.md`, `mo-web-motion/SKILL.md`, `browser-audit-rubric.md`, `AGENTS.md`, `worker.md`, `mobrain-reviewer.md`, `clean-mobrain-site/components/SmoothScroll.tsx`, and added Test 22 (`22/22` passing).
+
 ## [1.15.0] - 2026-12-05
 
 ### Added

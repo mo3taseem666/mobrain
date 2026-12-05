@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 
 ---
 
-## Complete Rules Catalog (46 Rules)
+## Complete Rules Catalog (47 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -64,6 +64,7 @@ node ~/.gemini/config/plugins/mobrain-websites/scripts/mobrain-lint.mjs . --stri
 | `R19-ARABIC-TIGHT-TYPOGRAPHY` | RTL/Arabic `.tsx/.jsx` | Unprefixed `leading-none`/`leading-tight`/`leading-[1.0..1.29]` on headings OR negative `tracking-tight` in Arabic/RTL | Use airy Arabic rhythm (`leading-[1.36–1.45]`) and scope tight spacing to `ltr:` only |
 | `R20-UNOPTIMIZED-CANVAS-OR-WEBGL` | `.tsx/.jsx/.ts/.js` | Animated `<canvas>` / WebGL `requestAnimationFrame` missing DPR cap (`Math.min(dpr, 1.5)`) or `IntersectionObserver` / `visibilitychange` pause | Enforce DPR cap + offscreen/hidden tab pause per `mo-web-signature` |
 | `R21-PAINT-THRASH-EFFECTS` | `.css/.tsx/.jsx` | Animated `@property` gradient loops, `<section>`/`<main>` `onPointerMove` CSS-var mutations, or `>= 2` stacked `backdrop-blur-*` Hero surfaces | Use zero-paint optical `.border-beam`, `rAF translate3d` orbs, single active Hero `<Image>`, & matte fills |
+| `R22-LENIS-MISSING-ROUTE-SCROLL-RESET` | `(site)/` Lenis shell | `new Lenis()` / `<ReactLenis>` mounted without `usePathname()` scroll-to-top reset (`scrollTo(0)`) | Add `<RouteScrollReset />` (`lenis.scrollTo(0, { immediate: true, force: true })` + `window.scrollTo`) preserving `#hash` anchors |
 
 ### Tier 3: `FINISH` Checks (Informational Craft Polish)
 
