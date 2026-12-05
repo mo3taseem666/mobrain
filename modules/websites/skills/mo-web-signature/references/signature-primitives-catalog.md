@@ -276,7 +276,7 @@ export function InteractiveDotField({ className = "" }: { className?: string }) 
 
 ### 17. `HeroVolumetricRays` (Zero-Dependency WebGL1 `LightRays` / `Beams` Engine)
 Inspired by React Bits `LightRays` / `Beams`, rewritten without `ogl`/`three.js` bundle overhead and guarded against headless/broken WebGL drivers (Codearia 2026 rule):
-- Desktop `pointer: fine` & `>= 1024px` ONLY; skipped cleanly under `prefers-reduced-motion: reduce`.
+- Desktop (`>= 1024px` and not `(hover: none) and (pointer: coarse)`) ONLY, checking `e.pointerType === "mouse"` in listeners so hybrid/virtualized mice always work while touchscreens skip overhead; skipped cleanly under `prefers-reduced-motion: reduce`.
 - Wraps `canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" })` in `try/catch` AND listens for `webglcontextlost` (`e.preventDefault()`), cleanly rendering `null` fallback rather than leaving a broken dark hole or throwing console errors.
 - Caps pixel resolution to `Math.min(devicePixelRatio, 1.5) * 0.55`, throttles render ticks to `30fps` (`now - lastDraw >= 33`), pauses automatically via `IntersectionObserver` + `visibilitychange` (`R20`), and shifts beam color temperature seamlessly via uniform interpolation (`uDaylight`).
 
