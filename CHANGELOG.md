@@ -4,6 +4,16 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-05
+
+### Added
+- **Award-Grade 3D Hero, Context-Aware Studio Cursor & `details.so` Split-Media Navbar (Zero-Paint `0.00` Scroll CLS)**:
+  - Authored **`HeroVolumetricRays`** (zero-dependency React Bits `LightRays`/`Beams` evolution in raw WebGL1 with `try/catch` + `webglcontextlost` graceful fallback, `30fps` + DPR `0.55x` cap, `IntersectionObserver` + `visibilitychange` offscreen pause per `R20`, shifting warm `2400K` dusk ↔ crisp morning sunlight color temperature live).
+  - Authored **`Tilted3DPlate`** (`preserve-3d` multi-Z architectural plaque driven by an auto-sleeping `rAF` tilt + pre-painted GPU `translate3d` glare sheen orb — 0 gradient re-rasterization, 0 React `setState`).
+  - Authored **`ContextAwareCursor`** (auto-sleeping GPU `translate3d + scale` Studio Viewfinder transforming on hover into localized semantic badges `OPEN`/`افتح`, `VIEW`/`عرض`, `‹ DRAG ›`/`‹ اسحب ›`, `READ`/`اقرأ` with `0` width/height reflows and native RTL/LTR accuracy).
+  - Upgraded bespoke navigation archetype **#11** in `navbar-craft-patterns.md` (`details.so` **Dynamic Architectural Capsule + Split-Media Floating Studio Card** featuring `2×2` dot-grid morph trigger + `M` hotkey, DOM-ref live scroll `%` ring, sibling-dimming Roman-numeral index, and live crossfading preview imagery) with **constant header dimensions (`0.00` scroll CLS)** across mobile and desktop.
+  - Updated `mo-web-signature` (`19` primitives catalog + `living-hero-choreography.md` + `SKILL.md`), `taste-vault.md` (`0F`), `AGENTS.md`, `worker.md`, `mobrain-reviewer.md`, `docs/README.ar.md`, and `docs/websites-module.md`.
+
 ## [1.14.0] - 2026-12-04
 
 ### Fixed & Added

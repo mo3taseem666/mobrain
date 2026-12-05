@@ -1,4 +1,4 @@
-# 16 Performance-Hardened Signature Primitives (60fps Catalog)
+# 19 Performance-Hardened Signature Primitives (60fps Catalog)
 
 Instead of importing bloated third-party wrappers verbatim (which cause offscreen GPU burn, Retina DPR overload, and layout thrash), author clean local primitives inside `components/site/` using these production patterns.
 
@@ -269,3 +269,24 @@ export function InteractiveDotField({ className = "" }: { className?: string }) 
   return <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none ${className}`} />;
 }
 ```
+
+---
+
+## Tier 4 — 3D Spatial Hero & Context Cursor Primitives (`R20` / `R21` Hardened)
+
+### 17. `HeroVolumetricRays` (Zero-Dependency WebGL1 `LightRays` / `Beams` Engine)
+Inspired by React Bits `LightRays` / `Beams`, rewritten without `ogl`/`three.js` bundle overhead and guarded against headless/broken WebGL drivers (Codearia 2026 rule):
+- Desktop `pointer: fine` & `>= 1024px` ONLY; skipped cleanly under `prefers-reduced-motion: reduce`.
+- Wraps `canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" })` in `try/catch` AND listens for `webglcontextlost` (`e.preventDefault()`), cleanly rendering `null` fallback rather than leaving a broken dark hole or throwing console errors.
+- Caps pixel resolution to `Math.min(devicePixelRatio, 1.5) * 0.55`, throttles render ticks to `30fps` (`now - lastDraw >= 33`), pauses automatically via `IntersectionObserver` + `visibilitychange` (`R20`), and shifts beam color temperature seamlessly via uniform interpolation (`uDaylight`).
+
+### 18. `Tilted3DPlate` (`preserve-3d` Perspective Focal Artifact — Zero Gradient Repaints)
+Inspired by React Bits `TiltedCard` and Awwwards SOTD spatial plaques:
+- Uses an auto-sleeping `requestAnimationFrame` lerp (`cancelAnimationFrame` on unmount, stopping at `0` CPU when mouse rests!) driving `perspective(1050px) rotateX(...) rotateY(...)` directly on the container ref (`0` React `setState`).
+- Separates visual depth cleanly via `translateZ(18px)` architectural media crop + `translateZ(26px)` telemetry copy (`city`, `coordinates`, `numeral`) + ONE pre-painted GPU `translate3d` glare sheen orb (`top-0` + inline `style={{ left: 0 }}` to pass `R06`).
+
+### 19. `ContextAwareCursor` (Studio Viewfinder & Semantic Action Badge)
+Inspired by React Bits `TargetCursor` and Awwwards contextual cursors (`VIEW`/`عرض`, `OPEN`/`افتح`, `‹ DRAG ›`/`‹ اسحب ›`, `READ`/`اقرأ`):
+- Strictly desktop `(hover: hover) and (pointer: fine)` and disabled under `prefers-reduced-motion`.
+- Uses `dir="ltr"` overlay root so physical `(clientX, clientY)` coordinates align 1:1 on RTL `/ar` as well as `/en`.
+- Animates strictly via GPU `transform: translate3d(...) scale(...)` and `opacity` (NEVER transitioning `width`/`height` on hover), resolving targets cleanly via `target.closest("[data-cursor], a, button, [role='tab'], [role='slider']")` without per-frame `getBoundingClientRect()` polling.
