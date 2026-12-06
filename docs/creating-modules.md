@@ -1,11 +1,11 @@
 # Creating & Activating New Modules
 
-MoBrain scaffolds five future modules under `modules/`:
-- `modules/backend-apis`
+MoBrain scaffolds three future modules under `modules/`:
 - `modules/devops-deploy`
-- `modules/security-testing`
 - `modules/ai-agents`
 - `modules/mobile`
+
+*(Note: Backend Architecture & API Contracts live in `modules/architect` (`mo-arch-backend`), and Security Engineering lives in `modules/security` (`mo-sec-shield`). Optional specialist subagents can also be declared under `agents/*.md` and validated automatically via `npm run validate`.)*
 
 ---
 

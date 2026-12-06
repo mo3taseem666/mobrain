@@ -1,0 +1,17 @@
+{
+  "status": "active",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-frontend",
+    "displayName": "MoBrain Frontend (Staff UI & UX)",
+    "description": "Staff Frontend & UX Engineer: multi-page IA, 0-CLS details.so navbars, Lenis route scroll reset, /admin DataTables & Modal CRUD, bilingual RTL, and Next.js SEO/GSC.",
+    "version": "2.0.0",
+    "author": "MoBrain",
+    "repository": "https://github.com/mo3taseem666/mobrain",
+    "suggestedPrompts": [
+      "Architect multi-page routes and a 0-CLS details.so split-media navbar (/mo-fe-ia-nav)",
+      "Build an Admin/CMS workspace with TanStack DataTable, nuqs, and Dialog/Sheet CRUD (/mo-fe-dashboard)",
+      "Configure Next.js Technical SEO, sitemap, JSON-LD, and /admin/seo GSC manager (/mo-fe-seo)"
+    ]
+  }
+}

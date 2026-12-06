@@ -15,8 +15,12 @@ mobrain/
 │   ├── agents/mobrain-reviewer.md# Fresh-context adversarial reviewer
 │   └── skills/                   # Core skills (mo-brain, mo-grill, etc.)
 ├── modules/
-│   ├── websites/                 # Phase 1 complete website + CMS/SEO module
-│   └── <future-modules>/         # Planned scaffolds (backend-apis, devops-deploy, etc.)
+│   ├── architect/                # Stack, Next.js + Drizzle + API contracts (mobrain-architect)
+│   ├── design/                   # Brand DNA, Living Hero primitives, GSAP/Lenis (mobrain-design)
+│   ├── frontend/                 # Multi-page IA, /admin CMS, SEO/GSC (mobrain-frontend)
+│   ├── security/                 # Auth/RBAC, DAL, CSP, OWASP Next.js checks (mobrain-security)
+│   ├── qa/                       # Adversarial review & 4-viewport RTL audits (mobrain-qa)
+│   └── <future-modules>/         # Planned scaffolds (devops-deploy, ai-agents, mobile)
 ├── scripts/
 │   ├── mobrain-lint.mjs          # Zero-dependency static analyzer
 │   ├── sync.mjs                  # Multi-target exporter (antigravity/project/portable)
@@ -32,7 +36,7 @@ AI agents perform poorly when overloaded with giant system prompts. MoBrain enfo
 
 - **`rules/AGENTS.md` <= 6 KB (plain markdown, no frontmatter)**: Contains only non-negotiable Floors, the Trigger Routing Table, Citation Discipline, and Subagent propagation rules.
 - **`SKILL.md` <= 300 lines**: Holds the actionable workflow and pointers. Deep catalogs, Drizzle schemas, CSS presets, and checklists live in `references/` and are read only when that branch of work is active.
-- **Modular Plugin Isolation**: Each active module compiles into its own Antigravity plugin (`mobrain-core`, `mobrain-websites`). You can disable `mobrain-websites` when working on non-web repositories while keeping `mobrain-core` active everywhere.
+- **Modular Plugin Isolation**: Each active department compiles into its own Antigravity plugin (`mobrain-core`, `mobrain-architect`, `mobrain-design`, `mobrain-frontend`, `mobrain-security`, `mobrain-qa`). You can disable UI/web plugins (`mobrain-design`, `mobrain-frontend`) when working on non-web repositories while keeping `mobrain-core`, `mobrain-architect`, `mobrain-security`, and `mobrain-qa` active.
 
 ## 3. Three-Layer Enforcement Model
 

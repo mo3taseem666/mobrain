@@ -52,6 +52,7 @@ export function validateRepo() {
   const stats = {
     modulesChecked: 0,
     skillsChecked: 0,
+    agentsChecked: 0,
     linksChecked: 0,
     rulesChecked: 0,
     totalAgentsBytes: 0,
@@ -159,6 +160,35 @@ export function validateRepo() {
         }
       }
     }
+
+    // Validate specialist subagent specs under agents/*.md if present
+    const agentsDir = path.join(modDir, "agents");
+    if (existsSync(agentsDir)) {
+      for (const dirent of readdirSync(agentsDir, { withFileTypes: true })) {
+        if (!dirent.isFile() || !dirent.name.endsWith(".md")) continue;
+        stats.agentsChecked++;
+        const expectedAgentName = dirent.name.replace(/\.md$/, "");
+        const relAgent = path.join(modEntry.path, "agents", dirent.name);
+        const rawAgent = readFileSync(path.join(agentsDir, dirent.name), "utf8");
+        const afm = parseFrontmatter(rawAgent);
+        if (!afm) {
+          errors.push(`${relAgent} missing valid YAML frontmatter.`);
+        } else {
+          if (afm.name !== expectedAgentName) {
+            errors.push(`${relAgent} frontmatter name '${afm.name}' does not match '${expectedAgentName}'.`);
+          }
+          if (!afm.description || afm.description.length < 15 || afm.description.length > 420) {
+            errors.push(`${relAgent} frontmatter description must be 15..420 chars.`);
+          }
+        }
+      }
+    }
+  }
+
+  if (stats.totalAgentsBytes > maxAgentsBytes) {
+    errors.push(
+      `Combined active rules/AGENTS.md (${stats.totalAgentsBytes} bytes) exceeds maxAgentsBytes (${maxAgentsBytes}).`
+    );
   }
 
   // Validate relative markdown links in README.md and docs/*.md
@@ -192,7 +222,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (result.valid) {
     const estTokens = Math.round(result.stats.totalAgentsBytes / 4);
     console.log(
-      `MoBrain Validation PASSED (${result.stats.modulesChecked} modules, ${result.stats.skillsChecked} skills, ${result.stats.rulesChecked} rules, ${result.stats.linksChecked} relative links verified, AGENTS.md: ${result.stats.totalAgentsBytes} bytes / ~${estTokens} tokens).`
+      `MoBrain Validation PASSED (${result.stats.modulesChecked} modules, ${result.stats.skillsChecked} skills, ${result.stats.agentsChecked} agents, ${result.stats.rulesChecked} rules, ${result.stats.linksChecked} relative links verified, AGENTS.md: ${result.stats.totalAgentsBytes} bytes / ~${estTokens} tokens).`
     );
     process.exit(0);
   } else {

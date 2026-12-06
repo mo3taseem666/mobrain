@@ -171,7 +171,8 @@ test("6. session-start.mjs emits valid Antigravity SessionStart injectSteps cont
   const out = JSON.parse(res.stdout);
   assert.ok(Array.isArray(out.injectSteps));
   assert.ok(typeof out.injectSteps[0]?.systemMessage?.systemMessage === "string");
-  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("MoBrain Core"));
+  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("MoBrain v2.0 Studio Team OS"));
+  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("6 departments"));
 });
 
 test("7. sync.mjs cleanly generates antigravity, project, and portable targets", () => {
@@ -183,16 +184,29 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     assert.equal(agyRes.status, 0, agyRes.stderr);
 
     const corePluginDir = path.join(agyDest, "mobrain-core");
-    const webPluginDir = path.join(agyDest, "mobrain-websites");
+    const archPluginDir = path.join(agyDest, "mobrain-architect");
+    const designPluginDir = path.join(agyDest, "mobrain-design");
+    const fePluginDir = path.join(agyDest, "mobrain-frontend");
+    const secPluginDir = path.join(agyDest, "mobrain-security");
+    const qaPluginDir = path.join(agyDest, "mobrain-qa");
     assert.ok(existsSync(path.join(corePluginDir, "plugin.json")));
     assert.ok(existsSync(path.join(corePluginDir, "hooks.json")), "hooks.json must live at plugin root");
     assert.ok(existsSync(path.join(corePluginDir, "hooks", "research-install-gate.mjs")));
     assert.ok(existsSync(path.join(corePluginDir, "hooks", "approved-stack.json")));
     assert.ok(existsSync(path.join(corePluginDir, "rules", "AGENTS.md")));
-    assert.ok(existsSync(path.join(corePluginDir, "agents", "mobrain-reviewer.md")));
+    assert.ok(existsSync(path.join(corePluginDir, "skills", "mo-ingest", "SKILL.md")));
     assert.ok(existsSync(path.join(corePluginDir, "scripts", "mobrain-lint.mjs")));
-    assert.ok(existsSync(path.join(webPluginDir, "plugin.json")));
-    assert.ok(existsSync(path.join(webPluginDir, "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(archPluginDir, "plugin.json")));
+    assert.ok(existsSync(path.join(archPluginDir, "skills", "mo-arch-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(archPluginDir, "agents", "mobrain-architect.md")));
+    assert.ok(existsSync(path.join(designPluginDir, "skills", "mo-design-signature", "SKILL.md")));
+    assert.ok(existsSync(path.join(designPluginDir, "agents", "mobrain-art-director.md")));
+    assert.ok(existsSync(path.join(fePluginDir, "skills", "mo-fe-seo", "SKILL.md")));
+    assert.ok(existsSync(path.join(fePluginDir, "agents", "mobrain-frontend-eng.md")));
+    assert.ok(existsSync(path.join(secPluginDir, "skills", "mo-sec-shield", "SKILL.md")));
+    assert.ok(existsSync(path.join(secPluginDir, "agents", "mobrain-sec-auditor.md")));
+    assert.ok(existsSync(path.join(qaPluginDir, "skills", "mo-qa-audit", "SKILL.md")));
+    assert.ok(existsSync(path.join(qaPluginDir, "agents", "mobrain-reviewer.md")));
 
     const coreManifest = JSON.parse(readFileSync(path.join(corePluginDir, "plugin.json"), "utf8"));
     assert.equal(coreManifest.name, "mobrain-core");
@@ -216,7 +230,8 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     const updatedAgents = readFileSync(path.join(projDest, "AGENTS.md"), "utf8");
     assert.ok(updatedAgents.includes("# Next.js Official Docs Pointer"));
     assert.ok(updatedAgents.includes("<!-- MOBRAIN:START -->"));
-    assert.ok(existsSync(path.join(projDest, ".agents", "skills", "mo-web-seo", "SKILL.md")));
+    assert.ok(existsSync(path.join(projDest, ".agents", "skills", "mo-fe-seo", "SKILL.md")));
+    assert.ok(existsSync(path.join(projDest, ".agents", "agents", "mobrain-architect.md")));
     assert.ok(existsSync(path.join(projDest, ".agents", "scripts", "mobrain-lint.mjs")));
 
     // 7c: Portable target
@@ -224,7 +239,8 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     const portRes = runNode("scripts/sync.mjs", ["--target", "portable", "--dest", portDest]);
     assert.equal(portRes.status, 0, portRes.stderr);
     assert.ok(existsSync(path.join(portDest, "skills", "mo-brain", "SKILL.md")));
-    assert.ok(existsSync(path.join(portDest, "skills", "mo-web-dashboard", "SKILL.md")));
+    assert.ok(existsSync(path.join(portDest, "skills", "mo-fe-dashboard", "SKILL.md")));
+    assert.ok(existsSync(path.join(portDest, "skills", "mo-ingest", "SKILL.md")));
     assert.ok(existsSync(path.join(portDest, "claude-plugin", ".claude-plugin", "plugin.json")));
     assert.ok(existsSync(path.join(portDest, "claude-plugin", "hooks", "hooks.json")));
     assert.ok(existsSync(path.join(portDest, "claude-plugin", "hooks", "research-install-gate.mjs")));
@@ -239,8 +255,16 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     const claudeRes2 = runNode("scripts/sync.mjs", ["--target", "claude", "--dest", claudeDest]);
     assert.equal(claudeRes1.status, 0, claudeRes1.stderr);
     assert.equal(claudeRes2.status, 0, claudeRes2.stderr);
-    assert.ok(existsSync(path.join(claudeDest, ".claude", "skills", "mo-web-init", "SKILL.md")));
-    assert.ok(existsSync(path.join(claudeDest, ".claude", "agents", "mobrain-reviewer.md")));
+    assert.ok(existsSync(path.join(claudeDest, ".claude", "skills", "mo-arch-init", "SKILL.md")));
+    for (const agentFile of [
+      "mobrain-architect.md",
+      "mobrain-art-director.md",
+      "mobrain-frontend-eng.md",
+      "mobrain-sec-auditor.md",
+      "mobrain-reviewer.md",
+    ]) {
+      assert.ok(existsSync(path.join(claudeDest, ".claude", "agents", agentFile)), `Missing ${agentFile}`);
+    }
     assert.ok(existsSync(path.join(claudeDest, ".claude", "hooks", "research-install-gate.mjs")));
     assert.ok(existsSync(path.join(claudeDest, ".claude", "hooks", "approved-stack.json")));
     assert.ok(existsSync(path.join(claudeDest, ".claude", "scripts", "mobrain-lint.mjs")));
@@ -256,11 +280,14 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     const cursorRes = runNode("scripts/sync.mjs", ["--target", "cursor", "--dest", cursorDest]);
     assert.equal(cursorRes.status, 0, cursorRes.stderr);
     const coreMdc = readFileSync(path.join(cursorDest, ".cursor", "rules", "mobrain-core.mdc"), "utf8");
-    const webMdc = readFileSync(path.join(cursorDest, ".cursor", "rules", "mobrain-websites.mdc"), "utf8");
+    const designMdc = readFileSync(path.join(cursorDest, ".cursor", "rules", "mobrain-design.mdc"), "utf8");
     assert.match(coreMdc, /^---\ndescription: "/);
     assert.ok(coreMdc.includes("alwaysApply: true"));
-    assert.ok(webMdc.includes("alwaysApply: true"));
-    assert.ok(existsSync(path.join(cursorDest, ".agents", "skills", "mo-web-design", "SKILL.md")));
+    assert.ok(designMdc.includes("alwaysApply: true"));
+    for (const modName of ["architect", "frontend", "security", "qa"]) {
+      assert.ok(existsSync(path.join(cursorDest, ".cursor", "rules", `mobrain-${modName}.mdc`)));
+    }
+    assert.ok(existsSync(path.join(cursorDest, ".agents", "skills", "mo-design-system", "SKILL.md")));
     assert.ok(existsSync(path.join(cursorDest, "AGENTS.md")));
   } finally {
     rmSync(tmpRoot, { recursive: true, force: true });
@@ -287,8 +314,9 @@ test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and li
   const doc = runNode(cli, ["doctor", "--json"]);
   assert.equal(doc.status, 0);
   const report = JSON.parse(doc.stdout);
-  assert.ok(report.activeModules.includes("core"));
-  assert.ok(report.activeModules.includes("websites"));
+  for (const modName of ["core", "architect", "design", "frontend", "security", "qa"]) {
+    assert.ok(report.activeModules.includes(modName), `Missing active module ${modName}`);
+  }
   assert.equal(report.validation.valid, true);
 
   const cleanLint = runNode(cli, ["lint", path.join(REPO_ROOT, "tests/fixtures/clean-mobrain-site"), "--strict"]);
@@ -302,7 +330,7 @@ test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and li
     const defaultInstall = runNode(cli, ["install", "--dest", tmpDefaultProj]);
     assert.equal(defaultInstall.status, 0, defaultInstall.stderr);
     assert.match(defaultInstall.stdout, /installed into project/);
-    assert.ok(existsSync(path.join(tmpDefaultProj, ".agents", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(tmpDefaultProj, ".agents", "skills", "mo-arch-init", "SKILL.md")));
     assert.ok(existsSync(path.join(tmpDefaultProj, ".agents", "scripts", "mobrain-lint.mjs")));
     assert.ok(existsSync(path.join(tmpDefaultProj, "AGENTS.md")));
 
@@ -312,7 +340,9 @@ test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and li
     assert.equal(agyInstall.status, 0, agyInstall.stderr);
     assert.match(agyInstall.stdout, /installed for Antigravity/);
     assert.ok(existsSync(path.join(tmpAgy, "mobrain-core", "hooks.json")));
-    assert.ok(existsSync(path.join(tmpAgy, "mobrain-websites", "plugin.json")));
+    for (const pluginName of ["mobrain-architect", "mobrain-design", "mobrain-frontend", "mobrain-security", "mobrain-qa"]) {
+      assert.ok(existsSync(path.join(tmpAgy, pluginName, "plugin.json")), `Missing ${pluginName}/plugin.json`);
+    }
 
     // Explicit --claude flag
     const tmpClaude = path.join(tmpInstallRoot, "claude");
@@ -331,7 +361,7 @@ test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and li
     assert.equal(cursorInstall.status, 0, cursorInstall.stderr);
     assert.match(cursorInstall.stdout, /installed for Cursor/);
     assert.ok(existsSync(path.join(tmpCursor, ".cursor", "rules", "mobrain-core.mdc")));
-    assert.ok(existsSync(path.join(tmpCursor, ".cursor", "rules", "mobrain-websites.mdc")));
+    assert.ok(existsSync(path.join(tmpCursor, ".cursor", "rules", "mobrain-design.mdc")));
     assert.ok(existsSync(path.join(tmpCursor, "AGENTS.md")));
 
     // Explicit --codex flag
@@ -340,7 +370,7 @@ test("8. bin/mobrain.mjs CLI handles --version, --help, validate, doctor, and li
     const codexInstall = runNode(cli, ["install", "--codex", "--dest", tmpCodex]);
     assert.equal(codexInstall.status, 0, codexInstall.stderr);
     assert.match(codexInstall.stdout, /installed for Codex/);
-    assert.ok(existsSync(path.join(tmpCodex, ".agents", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(tmpCodex, ".agents", "skills", "mo-arch-init", "SKILL.md")));
     assert.ok(existsSync(path.join(tmpCodex, "AGENTS.md")));
   } finally {
     rmSync(tmpInstallRoot, { recursive: true, force: true });
@@ -525,7 +555,7 @@ test("11. unpacked npm tarball runs validate, doctor, and install --project self
       encoding: "utf8",
     });
     assert.equal(instRes.status, 0, `Tarball install --project failed:\n${instRes.stderr}`);
-    assert.ok(existsSync(path.join(targetProj, ".agents", "skills", "mo-web-init", "SKILL.md")));
+    assert.ok(existsSync(path.join(targetProj, ".agents", "skills", "mo-arch-init", "SKILL.md")));
     assert.ok(existsSync(path.join(targetProj, "AGENTS.md")));
   } finally {
     rmSync(tmpPackDir, { recursive: true, force: true });
@@ -1054,12 +1084,22 @@ export function HeroStage() {
   }
 });
 
-test("20. Lean AGENTS.md token budget, crisp skill descriptions, and Living Hero defaults", () => {
-  const coreBytes = Buffer.byteLength(readFileSync(path.join(REPO_ROOT, "core/rules/AGENTS.md"), "utf8"), "utf8");
-  const webBytes = Buffer.byteLength(readFileSync(path.join(REPO_ROOT, "modules/websites/rules/AGENTS.md"), "utf8"), "utf8");
-  assert.ok(coreBytes + webBytes <= 5500, `Combined AGENTS.md exceeded 5500 bytes (${coreBytes + webBytes})`);
+test("20. Lean AGENTS.md token budget across all 6 departments, crisp skill descriptions, and Living Hero defaults", () => {
+  const agentFiles = [
+    "core/rules/AGENTS.md",
+    "modules/architect/rules/AGENTS.md",
+    "modules/design/rules/AGENTS.md",
+    "modules/frontend/rules/AGENTS.md",
+    "modules/security/rules/AGENTS.md",
+    "modules/qa/rules/AGENTS.md",
+  ];
+  const totalBytes = agentFiles.reduce(
+    (sum, rel) => sum + Buffer.byteLength(readFileSync(path.join(REPO_ROOT, rel), "utf8"), "utf8"),
+    0
+  );
+  assert.ok(totalBytes <= 5500, `Combined AGENTS.md exceeded 5500 bytes (${totalBytes})`);
 
-  const sigMd = readFileSync(path.join(REPO_ROOT, "modules/websites/skills/mo-web-signature/SKILL.md"), "utf8");
+  const sigMd = readFileSync(path.join(REPO_ROOT, "modules/design/skills/mo-design-signature/SKILL.md"), "utf8");
   assert.match(sigMd, /HERO_ALIVE=8/);
   assert.match(sigMd, /living-hero-choreography\.md/);
   assert.match(sigMd, /bolder/);
@@ -1184,4 +1224,61 @@ export function MotionShell() {
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("23. Studio Team OS v2.0 structure (6 active departments, 17 skills, 5 specialists, mo-ingest, & Material Flask DNA)", () => {
+  const cfg = JSON.parse(readFileSync(path.join(REPO_ROOT, "mobrain.config.json"), "utf8"));
+  const entries = Object.entries(cfg.modules);
+  assert.equal(entries.length, 9, `Expected 9 modules configured, got ${entries.length}`);
+  const activeNames = entries.filter(([, m]) => m.status === "active").map(([name]) => name);
+  assert.deepEqual(activeNames, ["core", "architect", "design", "frontend", "security", "qa"]);
+  const plannedNames = entries.filter(([, m]) => m.status !== "active").map(([name]) => name);
+  assert.deepEqual(plannedNames, ["devops-deploy", "ai-agents", "mobile"]);
+
+  const expectedSkills = [
+    "core/skills/mo-brain/SKILL.md",
+    "core/skills/mo-grill/SKILL.md",
+    "core/skills/mo-ingest/SKILL.md",
+    "core/skills/mo-learn/SKILL.md",
+    "modules/architect/skills/mo-arch-init/SKILL.md",
+    "modules/architect/skills/mo-arch-backend/SKILL.md",
+    "modules/architect/skills/mo-research-pkg/SKILL.md",
+    "modules/design/skills/mo-design-system/SKILL.md",
+    "modules/design/skills/mo-design-signature/SKILL.md",
+    "modules/design/skills/mo-design-motion/SKILL.md",
+    "modules/design/skills/mo-taste-add/SKILL.md",
+    "modules/frontend/skills/mo-fe-ia-nav/SKILL.md",
+    "modules/frontend/skills/mo-fe-dashboard/SKILL.md",
+    "modules/frontend/skills/mo-fe-seo/SKILL.md",
+    "modules/security/skills/mo-sec-shield/SKILL.md",
+    "modules/qa/skills/mo-review/SKILL.md",
+    "modules/qa/skills/mo-qa-audit/SKILL.md",
+  ];
+  for (const rel of expectedSkills) {
+    assert.ok(existsSync(path.join(REPO_ROOT, rel)), `Expected skill ${rel} to exist`);
+  }
+
+  const expectedAgents = [
+    "modules/architect/agents/mobrain-architect.md",
+    "modules/design/agents/mobrain-art-director.md",
+    "modules/frontend/agents/mobrain-frontend-eng.md",
+    "modules/security/agents/mobrain-sec-auditor.md",
+    "modules/qa/agents/mobrain-reviewer.md",
+  ];
+  for (const rel of expectedAgents) {
+    assert.ok(existsSync(path.join(REPO_ROOT, rel)), `Expected specialist agent ${rel} to exist`);
+  }
+
+  const vault = readFileSync(
+    path.join(REPO_ROOT, "modules/design/skills/mo-design-system/references/taste-vault.md"),
+    "utf8"
+  );
+  assert.match(vault, /0G\.\s+Material Flask/);
+
+  const catalog = readFileSync(
+    path.join(REPO_ROOT, "modules/design/skills/mo-design-signature/references/signature-primitives-catalog.md"),
+    "utf8"
+  );
+  assert.match(catalog, /TopographicMistCanvas/);
+  assert.match(catalog, /RotatingWireframeCanvas/);
 });

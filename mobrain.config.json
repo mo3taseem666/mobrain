@@ -1,5 +1,5 @@
 {
-  "version": "1.16.0",
+  "version": "2.0.0",
   "approvedStackPath": "config/approved-stack.json",
   "targets": {
     "antigravity": {
@@ -22,27 +22,39 @@
       "status": "active",
       "alwaysOn": true
     },
-    "websites": {
-      "path": "modules/websites",
-      "pluginName": "mobrain-websites",
+    "architect": {
+      "path": "modules/architect",
+      "pluginName": "mobrain-architect",
       "status": "active",
       "alwaysOn": false
     },
-    "backend-apis": {
-      "path": "modules/backend-apis",
-      "pluginName": "mobrain-backend-apis",
-      "status": "planned",
+    "design": {
+      "path": "modules/design",
+      "pluginName": "mobrain-design",
+      "status": "active",
+      "alwaysOn": false
+    },
+    "frontend": {
+      "path": "modules/frontend",
+      "pluginName": "mobrain-frontend",
+      "status": "active",
+      "alwaysOn": false
+    },
+    "security": {
+      "path": "modules/security",
+      "pluginName": "mobrain-security",
+      "status": "active",
+      "alwaysOn": false
+    },
+    "qa": {
+      "path": "modules/qa",
+      "pluginName": "mobrain-qa",
+      "status": "active",
       "alwaysOn": false
     },
     "devops-deploy": {
       "path": "modules/devops-deploy",
       "pluginName": "mobrain-devops-deploy",
-      "status": "planned",
-      "alwaysOn": false
-    },
-    "security-testing": {
-      "path": "modules/security-testing",
-      "pluginName": "mobrain-security-testing",
       "status": "planned",
       "alwaysOn": false
     },

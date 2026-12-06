@@ -4,6 +4,22 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-06
+
+### Breaking & Changed — 6-Department Studio Team OS
+- **Monorepo Restructuring (`modules/websites/` -> 5 Specialist Departments + `core/`)**:
+  - Split the single `websites` monolith into **6 active Studio Team OS modules** (`core`, `architect`, `design`, `frontend`, `security`, `qa`) plus `3` remaining planned platform stubs (`devops-deploy`, `ai-agents`, `mobile`) — **`9` modules**, **`17` skills**, and **`5` bounded specialist subagents** (`mobrain-architect`, `mobrain-art-director`, `mobrain-frontend-eng`, `mobrain-sec-auditor`, `mobrain-reviewer`).
+  - Replaced legacy `mo-web-*` skill identifiers with domain-scoped names: `mo-arch-init`, `mo-arch-backend`, `mo-research-pkg` (`architect`), `mo-design-system`, `mo-design-signature`, `mo-design-motion`, `mo-taste-add` (`design`), `mo-fe-ia-nav`, `mo-fe-dashboard`, `mo-fe-seo` (`frontend`), `mo-sec-shield` (`security`), `mo-review`, `mo-qa-audit` (`qa`), and `mo-brain`, `mo-grill`, `mo-ingest`, `mo-learn` (`core`).
+  - Kept all **47 deterministic lint rules** (`F01–F12`, `R01–R22`, `P01–P13`) intact while updating `scripts/validate.mjs` (validates `agents/*.md` frontmatter + combined `AGENTS.md` context budget) and `scripts/sync.mjs` (prunes stale `mobrain-websites` Antigravity plugin on sync and exports department agents cleanly across Antigravity, Claude Code, Codex/Project, Cursor, and `dist/`).
+
+### Added
+- **Material Flask DNA (`Taste Vault 0G` + Signature Primitives `#20` & `#21`)**:
+  - Distilled editorial & tactile craft from the *Material Flask* reference into `taste-vault.md` (`0G. Material Flask`), `signature-primitives-catalog.md` (`#20 TopographicMistCanvas`, `#21 RotatingWireframeCanvas` + spring-eased ground shadow product stage), and `scroll-scenes-and-microinteractions.md` (pinned dwell-cadence multi-chapter wipe transitions), stripped of smooth-scroll/blur/rAF-uncapped anti-patterns (`R10`, `R12`, `R20`, `R21`).
+- **`mo-ingest` Knowledge & Reference Pipeline & Backend Architecture Skill**:
+  - Added `core/skills/mo-ingest/SKILL.md` for absorbing technical articles, docs, URLs, and reference archives into MoBrain rules, primitives, or Taste Vault entries without context bloat.
+  - Added `modules/architect/skills/mo-arch-backend/SKILL.md` (`references/data-and-api-contracts.md`) covering Drizzle schema conventions, Server Action / Route Handler contracts, cursor pagination, and indexing.
+  - Added `docs/team-os.md` and `docs/departments-guide.md`; updated docs, CLI/sync tooling, and expanded test coverage (`23/23` tests passing).
+
 ## [1.16.0] - 2026-12-05
 
 ### Fixed & Added

@@ -1,0 +1,17 @@
+{
+  "status": "active",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-design",
+    "displayName": "MoBrain Design (Art Director)",
+    "description": "Creative & Art Director: Anti-AI-Slop public design, bespoke AR/EN typography, Living Hero 3D/WebGL signature craft (21 primitives), Lenis/GSAP motion, and Taste Vault visual DNA curation.",
+    "version": "2.0.0",
+    "author": "MoBrain",
+    "repository": "https://github.com/mo3taseem666/mobrain",
+    "suggestedPrompts": [
+      "Lock DESIGN.md with our Creative Director defaults (Living Hero + 21 signature 60fps primitives)",
+      "Distill a reference URL, screenshot, or uploaded zip (/mo-taste-add) into Taste Vault",
+      "Critique this page against Taste Vault 0A–0G and Anti-AI-Slop visual standards"
+    ]
+  }
+}

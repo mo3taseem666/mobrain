@@ -856,7 +856,7 @@ function lintFile(filePath, rootDir, mode) {
             file: relPath,
             line: lineNumberAt(code, canvasOrGlMatch.index),
             message:
-              "Animated <canvas>/WebGL loop must cap DPR (Math.min(devicePixelRatio, 1.5)) and pause offscreen/tab-hidden via IntersectionObserver + visibilitychange (mo-web-signature).",
+              "Animated <canvas>/WebGL loop must cap DPR (Math.min(devicePixelRatio, 1.5)) and pause offscreen/tab-hidden via IntersectionObserver + visibilitychange (mo-design-signature).",
           });
         }
       }
@@ -1355,7 +1355,7 @@ function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
       file: primaryHome,
       line: 1,
       message:
-        "Multi-section public site lacks signature 60fps interactive primitives (found < 2 techniques); integrate >= 3 patterns from mo-web-signature (BorderBeam, SpecularCard, CompareScrubber, ExpandingAccordionGallery, TracingSpineTimeline, MorphingPillTabs).",
+        "Multi-section public site lacks signature 60fps interactive primitives (found < 2 techniques); integrate >= 3 patterns from mo-design-signature (BorderBeam, SpecularCard, CompareScrubber, ExpandingAccordionGallery, TracingSpineTimeline, MorphingPillTabs).",
     });
   }
 
@@ -1375,7 +1375,7 @@ function checkProjectVisualAndMotionCraft(targetDir, files, mode) {
         file: primaryHero,
         line: 1,
         message:
-          "Hero section uses static imagery/text without interactive depth or kinetic choreography; adopt a Living Hero archetype (LH1–LH5: scene switcher, cursor atmospheric light + spring parallax, perspective stage, or live sandbox) via mo-web-signature.",
+          "Hero section uses static imagery/text without interactive depth or kinetic choreography; adopt a Living Hero archetype (LH1–LH5: scene switcher, WebGL light rays, 3D plate, or live sandbox) via mo-design-signature.",
       });
     }
   }

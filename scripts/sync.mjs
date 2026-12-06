@@ -99,9 +99,15 @@ function copyIfExists(src, dest, dryRun) {
   return true;
 }
 
-function syncAntigravity(modules, destRoot, dryRun) {
+function syncAntigravity(modules, destRoot, dryRun, pruneLegacy = false) {
   const root = path.resolve(destRoot || expandHome("~/.gemini/config/plugins"));
   const synced = [];
+
+  if (pruneLegacy && !dryRun) {
+    for (const legacyPlugin of ["mobrain-websites"]) {
+      rmSync(path.join(root, legacyPlugin), { recursive: true, force: true });
+    }
+  }
 
   for (const { entry, modDir, modMeta } of modules) {
     const pluginDir = path.join(root, entry.pluginName);
@@ -206,6 +212,13 @@ function syncProject(modules, destProject, dryRun) {
       ensureCleanDir(destSkill, dryRun);
       copyIfExists(path.join(srcSkills, entry.name), destSkill, dryRun);
       installedSkills.push(entry.name);
+    }
+  }
+
+  for (const { modDir } of modules) {
+    const srcAgents = path.join(modDir, "agents");
+    if (existsSync(srcAgents)) {
+      copyIfExists(srcAgents, path.join(projectRoot, ".agents", "agents"), dryRun);
     }
   }
 
@@ -412,7 +425,7 @@ function syncPortable(modules, destDist, dryRun) {
     name: "mobrain",
     version: pkgVersion,
     description:
-      "MoBrain modular engineering & Next.js website/CMS taste brain (Single Source of Truth).",
+      "MoBrain 6-Department Studio Team OS & mechanical quality gates (Single Source of Truth).",
   };
   if (!dryRun) {
     mkdirSync(path.join(claudePluginDir, ".claude-plugin"), { recursive: true });
@@ -451,7 +464,11 @@ export function runSync(rawArgs = []) {
   const modules = resolveSelectedModules(config, opts.modules);
 
   if (opts.target === "antigravity") {
-    return { target: "antigravity", dryRun: opts.dryRun, result: syncAntigravity(modules, opts.dest, opts.dryRun) };
+    return {
+      target: "antigravity",
+      dryRun: opts.dryRun,
+      result: syncAntigravity(modules, opts.dest, opts.dryRun, !opts.modules),
+    };
   }
   if (opts.target === "project" || opts.target === "codex") {
     return { target: opts.target, dryRun: opts.dryRun, result: syncProject(modules, opts.dest, opts.dryRun) };

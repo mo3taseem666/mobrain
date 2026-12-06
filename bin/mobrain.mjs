@@ -28,10 +28,10 @@ Usage:
 Commands:
   install   Universal setup into the current project (default), or target a specific agent
               Options: --claude  --cursor  --codex  --antigravity  --project
-                       --dest <path>  --modules core,websites  --dry-run  --json
+                       --dest <path>  --modules core,architect,design,frontend,security,qa  --dry-run  --json
   sync      Sync modules into any target harness
               Options: --target project|claude|cursor|codex|antigravity|portable
-                       --modules core,websites  --dest <path>  --dry-run
+                       --modules core,architect,design,frontend,security,qa  --dest <path>  --dry-run
   lint      Run the zero-dependency anti-slop, RTL, Dashboard UX & SEO scanner
               Usage: mobrain lint <target-dir> [--strict] [--json] [--mode site|dashboard|all]
   validate  Validate SKILL.md frontmatter, AGENTS.md budgets, links, and manifests
@@ -119,7 +119,7 @@ function runDoctor(args) {
       console.log(`  - ${plugin}: ${info.installed ? "INSTALLED" : "NOT INSTALLED"} (${info.path})`);
     }
     console.log(
-      `Repo validation: ${validation.valid ? "PASS" : "FAIL"} (${validation.stats.skillsChecked} skills, ${validation.stats.linksChecked} links)`
+      `Repo validation: ${validation.valid ? "PASS" : "FAIL"} (${validation.stats.skillsChecked} skills, ${validation.stats.agentsChecked} agents, ${validation.stats.linksChecked} links)`
     );
     if (!validation.valid) {
       for (const err of validation.errors) console.error(`  ! ${err}`);
@@ -201,7 +201,7 @@ function runInstall(subArgs) {
   } else if (outcome.target === "claude") {
     console.log(`MoBrain v${pkg.version} installed for Claude Code${suffix}: ${outcome.result.projectRoot}`);
     console.log(`  - ${outcome.result.skillsCount} skills -> .claude/skills/`);
-    console.log("  - reviewer agent -> .claude/agents/mobrain-reviewer.md");
+    console.log("  - specialist agents -> .claude/agents/");
     console.log("  - install gate hook -> .claude/hooks/research-install-gate.mjs + .claude/settings.json");
     console.log("  - rules merged -> CLAUDE.md");
   } else if (outcome.target === "cursor") {
@@ -258,7 +258,7 @@ function main() {
     const result = validateRepo();
     if (result.valid) {
       console.log(
-        `MoBrain Validation PASSED (${result.stats.modulesChecked} modules, ${result.stats.skillsChecked} skills, ${result.stats.rulesChecked} rules, ${result.stats.linksChecked} relative links verified).`
+        `MoBrain Validation PASSED (${result.stats.modulesChecked} modules, ${result.stats.skillsChecked} skills, ${result.stats.agentsChecked} agents, ${result.stats.rulesChecked} rules, ${result.stats.linksChecked} relative links verified).`
       );
       process.exit(0);
     } else {

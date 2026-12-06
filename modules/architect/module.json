@@ -1,0 +1,17 @@
+{
+  "status": "active",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-architect",
+    "displayName": "MoBrain Architect",
+    "description": "Principal Architecture & Stack Strategist: Research-Before-Install gates, Next.js full-stack initialization, Drizzle schemas, server-only DAL contracts, and API design.",
+    "version": "2.0.0",
+    "author": "MoBrain",
+    "repository": "https://github.com/mo3taseem666/mobrain",
+    "suggestedPrompts": [
+      "Bootstrap a new Next.js full-stack app (/mo-arch-init) with Drizzle, Better Auth, and custom tokens",
+      "Research and compare modern npm packages (/mo-research-pkg) before lifting the install gate",
+      "Design Drizzle schemas, server-only DAL queries, and Server Actions (/mo-arch-backend)"
+    ]
+  }
+}

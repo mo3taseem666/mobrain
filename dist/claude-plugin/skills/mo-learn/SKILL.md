@@ -1,33 +1,32 @@
 ---
 name: mo-learn
-description: Continuous self-learning skill for MoBrain. Use whenever the owner corrects an agent mistake, adds a new ban/preference, likes a pattern, or wants to persist a lesson into MoBrain permanently.
+description: Continuous self-learning skill for MoBrain. Use whenever the owner corrects an agent mistake, adds a new ban/preference, likes a pattern, or wants to persist a quick lesson into MoBrain permanently. For deep articles, URLs, repos, or reference zips, route to mo-ingest.
 ---
 
 # MoBrain Self-Learning Loop (`mo-learn`)
 
-Every correction or insight from a real project should upgrade MoBrain permanently so the owner never repeats themselves.
+Every correction or preference should permanently upgrade the right MoBrain department so the owner never repeats themselves. For external engineering/design articles, tutorials, GitHub repos, or uploaded code archives, invoke **`mo-ingest`** instead of ad-hoc copying.
 
 ## Procedure
 
-1. **Capture the Lesson**: Restate the exact rule, preference, ban, or pattern in 1–2 concrete sentences (include a bad vs. good code example if applicable).
-2. **Classify the Right Destination inside `<mobrain-repo>`** (or `$MOBRAIN_HOME`):
+1. **Capture the Lesson**: Restate the exact rule, preference, ban, or architectural choice in 1–2 crisp sentences (with bad vs. good code if applicable).
+2. **Route to the Owning Department (`modules/`)**:
 
-   | What Changed | Target File(s) |
-   | :--- | :--- |
-   | Universal engineering habit | `core/rules/AGENTS.md` or relevant `core/skills/*/SKILL.md` |
-   | Website visual rule / AI tell ban | `modules/websites/skills/mo-web-design/references/ai-slop-catalog.md` (+ `SKILL.md` if high priority) |
-   | Dashboard UX / table / modal rule | `modules/websites/skills/mo-web-dashboard/references/dashboard-ux-laws.md` |
-   | Navbar or routing rule | `modules/websites/skills/mo-web-ia-nav/references/navbar-craft-patterns.md` |
-   | SEO or GSC requirement | `modules/websites/skills/mo-web-seo/references/nextjs-seo-checklist.md` or `cms-seo-schema.md` |
-   | Mechanically detectable pattern | Add a regex/AST check to `scripts/mobrain-lint.mjs` + test case in `tests/run-tests.mjs` |
-   | Approve or ban an npm package | `config/approved-stack.json` |
-   | New visual inspiration site | Delegate to `mo-taste-add` (`taste-vault.md`) |
+   | Lesson Category | Owning Department | Target File(s) |
+   | :--- | :--- | :--- |
+   | Team workflow, grilling, or knowledge capture | Core (`core/`) | `core/rules/AGENTS.md` or `core/skills/*/SKILL.md` |
+   | Stack choices, Next.js setup, Drizzle/DAL/API contracts | Architect (`modules/architect/`) | `config/approved-stack.json` or `modules/architect/skills/*/references/*` |
+   | Typography, colors, AI-slop bans, RTL, 3D Hero, WebGL, motion | Design (`modules/design/`) | `modules/design/skills/mo-design-system/references/ai-slop-catalog.md`, `taste-vault.md`, or `mo-design-signature/references/*` |
+   | Navigation/menus, multi-page IA, `/admin` UX, Technical SEO | Frontend (`modules/frontend/`) | `modules/frontend/skills/mo-fe-ia-nav|mo-fe-dashboard|mo-fe-seo/references/*` |
+   | Auth/RBAC, CSP headers, XSS/SQLi, uploads, rate limits | Security (`modules/security/`) | `modules/security/skills/mo-sec-shield/references/*` |
+   | Verification checks, browser rubrics, reviewer criteria | QA (`modules/qa/`) | `modules/qa/skills/mo-qa-audit/references/*` or `modules/qa/agents/mobrain-reviewer.md` |
+   | Mechanically detectable violation | Linter (`scripts/`) | Add rule to `scripts/mobrain-lint.mjs` + test fixture in `tests/run-tests.mjs` + `docs/lint-rules.md` |
 
-3. **Respect Budget & Disclosure Constraints**:
-   - Never bloat `rules/AGENTS.md` (must stay `<= 6 KB`). Put deep examples and catalogs in `references/`.
-   - Keep every `SKILL.md` concise (`<= 300 lines`).
-4. **Validate & Sync**:
+3. **Enforce Progressive Disclosure & Budgets**:
+   - Keep combined active `rules/AGENTS.md` strictly `<= 5,500` bytes (`<= 6 KB` hard validator cap). Put deep templates and examples inside `references/*.md`.
+   - Keep every `SKILL.md` `<= 300` lines and frontmatter `description <= 420` chars.
+4. **Validate, Test & Sync**:
    ```bash
    cd <mobrain-repo> && npm run validate && npm test && npm run sync:all
    ```
-5. **Report Clearly**: Tell the owner which file(s) were updated, whether a mechanical `mobrain-lint` rule was added, and confirm that plugins and portable skills were re-synced.
+5. **Report Clearly**: List updated department files, any new lint rule ID, and confirm `validate`, `test`, and `sync:all` passed.

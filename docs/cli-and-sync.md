@@ -12,9 +12,9 @@ Universal one-command installer wrapping `sync` with sensible defaults:
 - `--claude` — Installs `.claude/skills/`, `.claude/agents/`, `CLAUDE.md`, `.claude/hooks/research-install-gate.mjs`, `.claude/scripts/mobrain-lint.mjs`, and wires the `PreToolUse` `Bash` hook into `.claude/settings.json`.
 - `--cursor` — Generates `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`), plus `.agents/skills/`, `.agents/scripts/mobrain-lint.mjs`, and `AGENTS.md`.
 - `--codex` — Alias for universal project setup (`.agents/skills/` + `AGENTS.md` + linter).
-- `--antigravity` — Installs active plugins (`mobrain-core` and `mobrain-websites`) under `~/.gemini/config/plugins/`.
+- `--antigravity` — Installs active plugins (`mobrain-core`, `mobrain-architect`, `mobrain-design`, `mobrain-frontend`, `mobrain-security`, `mobrain-qa`) under `~/.gemini/config/plugins/`.
 - `--dest <path>` — Override destination directory (defaults to current working directory for project/agent targets).
-- `--modules core,websites` — Install only specific modules.
+- `--modules core,architect,design` — Install only specific modules.
 - `--dry-run` / `--json` — Preview changes or emit JSON summary.
 
 ### `mobrain doctor [--json]`
@@ -41,7 +41,7 @@ Exports active modules from the repository to target agent harnesses:
 - `--target cursor --dest <repo-path>` — Generates `.cursor/rules/<pluginName>.mdc` (`alwaysApply: true`) plus `.agents/skills/`, linter, and `AGENTS.md`.
 - `--target antigravity` *(default for `sync`)* — Builds self-contained plugins under `~/.gemini/config/plugins/mobrain-<module>/` (override path with `--dest`). Places `hooks.json` at plugin root, bundles `approved-stack.json` inside `hooks/`, bundles `scripts/mobrain-lint.mjs`, and strips internal keys from `plugin.json`.
 - `--target portable` — Generates `dist/skills/` (flat `skills.sh` format), `dist/claude-plugin/` (with `hooks/hooks.json` + dual-protocol gate), and `.claude-plugin/marketplace.json`.
-- `--modules core,websites` — Sync only specific modules.
+- `--modules core,design,frontend` — Sync only specific modules.
 - `--dry-run` — Preview sync actions without writing files.
 
 ---

@@ -19,7 +19,7 @@ npx mobrain lint <project-dir> --strict
 Also run the project's own checks (`pnpm typecheck` / `tsc --noEmit`, `pnpm lint`, `pnpm test`, `pnpm build` as applicable).
 
 ### 2. Fresh-Context Subagent Review
-Invoke the `mobrain-reviewer` subagent (or a fresh `research`/review subagent instructed to follow `core/agents/mobrain-reviewer.md`) with:
+Invoke the `mobrain-reviewer` subagent (or a fresh review subagent following `modules/qa/agents/mobrain-reviewer.md` alongside specialist `mobrain-art-director` / `mobrain-sec-auditor` as needed) with:
 - Scope of changed files (`git diff` or created paths)
 - Path to `PRODUCT.md` and `DESIGN.md` (if present)
 - Static lint output from Step 1

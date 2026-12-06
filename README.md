@@ -20,9 +20,13 @@ MoBrain enforces quality with a **3-Layer Defense Architecture**:
 ```mermaid
 flowchart TD
     SSOT["MoBrain Monorepo (Single Source of Truth)"]
-    SSOT --> CORE["core/ (Always-On Engineering Brain)"]
-    SSOT --> WEB["modules/websites/ (Next.js + CMS/Dashboard + SEO)"]
-    SSOT --> FUTURE["modules/{backend-apis,devops-deploy,security-testing,ai-agents,mobile}/"]
+    SSOT --> CORE["core/ (Team Brain + mo-ingest + mo-grill + mo-learn)"]
+    SSOT --> ARCH["modules/architect/ (Stack + Drizzle + API Contracts)"]
+    SSOT --> DESIGN["modules/design/ (Brand DNA + Living Hero + Motion)"]
+    SSOT --> FE["modules/frontend/ (Multi-Page IA + /admin + SEO)"]
+    SSOT --> SEC["modules/security/ (Auth/RBAC + DAL + OWASP)"]
+    SSOT --> QA["modules/qa/ (mobrain-reviewer + 4-Viewport Audit)"]
+    SSOT --> FUTURE["modules/{devops-deploy,ai-agents,mobile}/"]
 
     SSOT -->|"npx mobrain install --claude"| CLAUDE["Claude Code (.claude/skills + CLAUDE.md + PreToolUse Hook)"]
     SSOT -->|"npx mobrain install --cursor"| CURSOR["Cursor (.cursor/rules/*.mdc + .agents/skills)"]
@@ -48,11 +52,11 @@ flowchart TD
 
 | Agent / Tool | One-Command Setup | What Gets Installed |
 | :--- | :--- | :--- |
-| **Claude Code** | `npx mobrain install --claude` | `.claude/skills/`, `CLAUDE.md`, `mobrain-reviewer`, `PreToolUse` Bash install gate (`.claude/settings.json`), & linter |
+| **Claude Code** | `npx mobrain install --claude` | `.claude/skills/`, `.claude/agents/` (5 specialists), `CLAUDE.md`, `PreToolUse` Bash install gate, & linter |
 | **Cursor** | `npx mobrain install --cursor` | `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`), `.agents/skills/`, `AGENTS.md`, & linter |
-| **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
-| **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 15 modular Agent Skills (`SKILL.md` + `references/`) |
-| **Google Antigravity** | `npx mobrain install --antigravity` | Modular plugins (`mobrain-core` + `mobrain-websites`) with hooks & reviewer in `~/.gemini/config/plugins/` |
+| **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, `.agents/agents/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
+| **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 17 modular Agent Skills (`SKILL.md` + `references/`) |
+| **Google Antigravity** | `npx mobrain install --antigravity` | Modular Studio Team OS plugins (`mobrain-core`, `architect`, `design`, `frontend`, `security`, `qa`) in `~/.gemini/config/plugins/` |
 | **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 47-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
 
 ### Local Development & Contributing
@@ -73,7 +77,7 @@ npm run sync:all
 ### Registries & Marketplaces
 - **npm Registry**: [npmjs.com/package/mobrain](https://www.npmjs.com/package/mobrain) (`npx mobrain install`, `npx mobrain lint . --strict`).
 - **Claude Code Marketplace**: `.claude-plugin/marketplace.json` points directly to `./dist/claude-plugin` (including dual-protocol hooks).
-- **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 15 skills cleanly.
+- **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 17 skills cleanly.
 - **npm & Publishing Guide**: See [docs/publishing-npm.md](./docs/publishing-npm.md).
 
 ---
@@ -82,11 +86,13 @@ npm run sync:all
 
 | Module | Plugin Name | Status | Scope |
 | :--- | :--- | :--- | :--- |
-| `core/` | `mobrain-core` | **Active** | Master router, citation discipline, research-before-install gate, grilling, two-axis review, self-learning (`mo-learn`) |
-| `modules/websites/` | `mobrain-websites` | **Active** | Next.js defaults, Drizzle/Better Auth, Anti-AI-Slop design, Zero-lag Lenis/GSAP/Motion, Security Shield (`dal/`/CSP/Zod), AR/EN RTL-first, Phosphor icons, Multi-page IA & Navbars, Dashboard UX, SEO/GSC |
-| `modules/backend-apis/` | `mobrain-backend-apis` | Planned | API contracts, database indexing, queues, rate limiting |
+| `core/` | `mobrain-core` | **Active** | Master router, citation discipline, grilling (`mo-grill`), knowledge ingestion (`mo-ingest`), self-learning (`mo-learn`) |
+| `modules/architect/` | `mobrain-architect` | **Active** | Next.js scaffold (`mo-arch-init`), Backend/API/Drizzle contracts (`mo-arch-backend`), Research-Before-Install (`mo-research-pkg`), `mobrain-architect` |
+| `modules/design/` | `mobrain-design` | **Active** | Anti-AI-Slop design system + AR/EN RTL, Taste Vault (`0G` Material Flask), 21 `60fps` Living Hero primitives, GSAP/Lenis motion, `mobrain-art-director` |
+| `modules/frontend/` | `mobrain-frontend` | **Active** | Multi-page IA & constant-height navbars, `/admin` DataTable CMS UX, Technical SEO/GSC, `mobrain-frontend-eng` |
+| `modules/security/` | `mobrain-security` | **Active** | `server-only` DAL, auth+RBAC+Zod Server Actions, CSP/headers, DOMPurify, uploads, `mobrain-sec-auditor` |
+| `modules/qa/` | `mobrain-qa` | **Active** | Adversarial 2-axis review (`mo-review`), 4-viewport/RTL + Lighthouse audit (`mo-qa-audit`), `mobrain-reviewer` |
 | `modules/devops-deploy/` | `mobrain-devops-deploy` | Planned | Docker, CI/CD, reverse proxies, VPS observability |
-| `modules/security-testing/` | `mobrain-security-testing` | Planned | OWASP hardening, TDD, Playwright E2E, performance |
 | `modules/ai-agents/` | `mobrain-ai-agents` | Planned | LLM SDKs, structured outputs, evals, multi-agent workflows |
 | `modules/mobile/` | `mobrain-mobile` | Planned | React Native / Expo & Flutter, RTL mobile ergonomics |
 
@@ -94,27 +100,46 @@ npm run sync:all
 
 ## Skills Index
 
-### `core/` (Always-On Brain)
+### `core/` (Team OS Brain & Knowledge Pipeline)
 | Skill | Mode | Purpose |
 | :--- | :--- | :--- |
-| `mo-brain` | Router | Master trigger routing table + `worker.md` subagent propagation |
+| `mo-brain` | Router | Master Studio Team OS trigger routing + `worker.md` contract propagation |
 | `mo-grill` | User-invoked | One-question-at-a-time alignment interview -> `PRODUCT.md` + `GLOSSARY.md` |
-| `mo-research-pkg` | Model-invoked | Evaluates 2–3 modern npm candidates before lifting the install gate |
-| `mo-review` | User-invoked | Deterministic lint + fresh-context two-axis review (`mobrain-reviewer`) |
+| `mo-ingest` | User-invoked | Structured pipeline to ingest articles, URLs, and zips into MoBrain rules, primitives, or Taste Vault |
 | `mo-learn` | User-invoked | Turns corrections and new preferences into permanent rules/skills + re-syncs |
 
-### `modules/websites/` (Next.js + Motion + CMS/Dashboard + SEO)
+### `modules/architect/` (Tech Lead · `mobrain-architect`)
 | Skill | Mode | Purpose |
 | :--- | :--- | :--- |
-| `mo-web-init` | User-invoked | Bootstraps Next.js (`--yes` defaults), `(site)`/`(admin)` groups, Drizzle, Better Auth, shadcn + Phosphor |
-| `mo-web-design` | Model-invoked | Prevents First & Second-Order AI Slop; enforces AR/EN RTL-first, Phosphor icons, Hero-First cold review |
-| `mo-web-motion` | Model-invoked | Lenis smooth scroll, GSAP/`motion/react` choreography, LCP-safe splash, hero image motion, WebGL & 60fps budget |
-| `mo-web-ia-nav` | Model-invoked | Multi-page architecture by default + 10 bespoke menu archetypes & zero-bug engineering |
-| `mo-web-dashboard` | Model-invoked | Dedicated sidebar routes, Smart Modal/Sheet CRUD, TanStack Table + `nuqs`, `Sonner`, `AlertDialog` |
-| `mo-web-seo` | Model-invoked | Next.js Metadata API, `sitemap.ts`, `robots.ts`, JSON-LD, `/admin/seo` GSC/GA4 + SERP Preview + 301 Redirects |
-| `mo-web-security` | Model-invoked | `server-only` DAL, auth+RBAC+Zod Server Actions, CSP/headers, DOMPurify, safe uploads, rate limiting |
-| `mo-web-audit` | User-invoked | 3-layer pre-delivery audit: `mobrain lint --strict` + 4-viewport/RTL + Lighthouse trace + security check |
+| `mo-arch-init` | User-invoked | Bootstraps Next.js (`--yes` defaults), `(site)`/`(admin)` groups, Drizzle, Better Auth, `DESIGN.md` |
+| `mo-arch-backend` | Model-invoked | Drizzle schemas, Server Action / Route Handler contracts, pagination, error shapes, indexing |
+| `mo-research-pkg` | Model-invoked | Evaluates 2–3 modern npm candidates before lifting the install gate |
+
+### `modules/design/` (Art Director · `mobrain-art-director`)
+| Skill | Mode | Purpose |
+| :--- | :--- | :--- |
+| `mo-design-system` | Model-invoked | Anti-AI-Slop design system, AR/EN RTL-first typography, Taste Vault (`0A`–`0G` Material Flask) |
+| `mo-design-signature` | Model-invoked | Interactive `100svh` Living Heroes (`LH1`–`LH5`) + 21 zero-paint `60fps` primitives (`#20` Mist, `#21` 3D Stage) |
+| `mo-design-motion` | Model-invoked | Single-RAF Lenis + GSAP ScrollTrigger choreography, LCP-safe splash, dwell-cadence pinned scenes |
 | `mo-taste-add` | User-invoked | Distills visual DNA from an inspiring URL/screenshot into `taste-vault.md` |
+
+### `modules/frontend/` (Frontend Engineer · `mobrain-frontend-eng`)
+| Skill | Mode | Purpose |
+| :--- | :--- | :--- |
+| `mo-fe-ia-nav` | Model-invoked | Multi-page architecture by default + constant-height navbars & zero-bug drawers |
+| `mo-fe-dashboard` | Model-invoked | Dedicated `/admin` sidebar routes, Dialog/Sheet CRUD, TanStack Table + `nuqs`, `Sonner`, `AlertDialog` |
+| `mo-fe-seo` | Model-invoked | Next.js Metadata API, `sitemap.ts`, `robots.ts`, JSON-LD, `/admin/seo` GSC/GA4 + SERP Preview |
+
+### `modules/security/` (Security Auditor · `mobrain-sec-auditor`)
+| Skill | Mode | Purpose |
+| :--- | :--- | :--- |
+| `mo-sec-shield` | Model-invoked | `server-only` DAL, auth+RBAC+Zod Server Actions, CSP/headers, DOMPurify, safe uploads, rate limiting |
+
+### `modules/qa/` (QA Reviewer · `mobrain-reviewer`)
+| Skill | Mode | Purpose |
+| :--- | :--- | :--- |
+| `mo-review` | User-invoked | Deterministic lint + fresh-context two-axis review (`mobrain-reviewer`) |
+| `mo-qa-audit` | User-invoked | 3-layer pre-delivery audit: `mobrain lint --strict` + 4-viewport/RTL + Lighthouse trace |
 
 ---
 
@@ -141,7 +166,8 @@ mobrain sync --target portable          # Build dist/skills/ and .claude-plugin/
 - **[CLI & Multi-Agent Sync](./docs/cli-and-sync.md)** — Every command, flag, and sync target explained
 - **[Lint Rules Reference](./docs/lint-rules.md)** — All 47 `Floor` / `Reflex` / `Finish` checks & CI setup
 - **[Hooks & Approved Stack](./docs/hooks-and-approved-stack.md)** — `SessionStart`, `PreToolUse` install gate, & `approved-stack.json`
-- **[Websites Module Guide](./docs/websites-module.md)** — Deep dive into Next.js, Anti-Slop, RTL, Dashboard UX, & SEO/GSC
+- **[Studio Team OS Architecture](./docs/team-os.md)** — How MoBrain works as a 6-department studio team with bounded specialists and `mo-ingest`
+- **[Departments Guide](./docs/departments-guide.md)** — Deep dive into `architect`, `design`, `frontend`, `security`, and `qa` responsibilities
 - **[Creating New Modules](./docs/creating-modules.md)** — How to scaffold, validate, and activate new modules
 - **[Publishing to npm & Public OSS](./docs/publishing-npm.md)** — Checklist for going public and publishing on npm
 
