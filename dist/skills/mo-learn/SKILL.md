@@ -17,9 +17,12 @@ Every correction or preference should permanently upgrade the right MoBrain depa
    | Team workflow, grilling, or knowledge capture | Core (`core/`) | `core/rules/AGENTS.md` or `core/skills/*/SKILL.md` |
    | Stack choices, Next.js setup, Drizzle/DAL/API contracts | Architect (`modules/architect/`) | `config/approved-stack.json` or `modules/architect/skills/*/references/*` |
    | Typography, colors, AI-slop bans, RTL, 3D Hero, WebGL, motion | Design (`modules/design/`) | `modules/design/skills/mo-design-system/references/ai-slop-catalog.md`, `taste-vault.md`, or `mo-design-signature/references/*` |
-   | Navigation/menus, multi-page IA, `/admin` UX, Technical SEO | Frontend (`modules/frontend/`) | `modules/frontend/skills/mo-fe-ia-nav|mo-fe-dashboard|mo-fe-seo/references/*` |
+   | Navigation/menus, multi-page IA, `/admin` UX | Frontend (`modules/frontend/`) | `modules/frontend/skills/mo-fe-ia-nav\|mo-fe-dashboard/references/*` |
+   | Technical SEO, RSC crawlability, AEO/GEO, keywords | SEO (`modules/seo/`) | `modules/seo/skills/mo-seo-tech\|mo-seo-content/references/*` |
+   | Positioning, AR/EN copy, CRO, GA4/UTM, A/B tests | Marketing (`modules/marketing/`) | `modules/marketing/skills/mo-mkt-copy\|mo-mkt-cro/references/*` |
    | Auth/RBAC, CSP headers, XSS/SQLi, uploads, rate limits | Security (`modules/security/`) | `modules/security/skills/mo-sec-shield/references/*` |
    | Verification checks, browser rubrics, reviewer criteria | QA (`modules/qa/`) | `modules/qa/skills/mo-qa-audit/references/*` or `modules/qa/agents/mobrain-reviewer.md` |
+   | Graduating a planned department (`growth`/`business`) | Core + New Module | Invoke `mo-ingest` graduation checklist -> `mobrain.config.json` |
    | Mechanically detectable violation | Linter (`scripts/`) | Add rule to `scripts/mobrain-lint.mjs` + test fixture in `tests/run-tests.mjs` + `docs/lint-rules.md` |
 
 3. **Enforce Progressive Disclosure & Budgets**:

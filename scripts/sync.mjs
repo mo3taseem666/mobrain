@@ -40,6 +40,7 @@ function parseArgs(argv) {
   const opts = {
     target: "antigravity",
     modules: null,
+    divisions: null,
     dest: null,
     dryRun: false,
   };
@@ -50,7 +51,18 @@ function parseArgs(argv) {
     else if (arg.startsWith("--target=")) opts.target = arg.split("=")[1];
     else if (arg === "--modules" && argv[i + 1]) opts.modules = argv[++i].split(",").filter(Boolean);
     else if (arg.startsWith("--modules=")) opts.modules = arg.split("=")[1].split(",").filter(Boolean);
-    else if (arg === "--dest" && argv[i + 1]) opts.dest = expandHome(argv[++i]);
+    else if ((arg === "--divisions" || arg === "--division") && argv[i + 1]) {
+      opts.divisions = argv[++i]
+        .split(",")
+        .map((d) => d.trim().toLowerCase())
+        .filter(Boolean);
+    } else if (arg.startsWith("--divisions=") || arg.startsWith("--division=")) {
+      opts.divisions = arg
+        .split("=")[1]
+        .split(",")
+        .map((d) => d.trim().toLowerCase())
+        .filter(Boolean);
+    } else if (arg === "--dest" && argv[i + 1]) opts.dest = expandHome(argv[++i]);
     else if (arg.startsWith("--dest=")) opts.dest = expandHome(arg.split("=")[1]);
   }
   return opts;
@@ -60,11 +72,18 @@ function loadConfig() {
   return JSON.parse(readFileSync(path.join(REPO_ROOT, "mobrain.config.json"), "utf8"));
 }
 
-function resolveSelectedModules(config, requested) {
+function resolveSelectedModules(config, requestedModules, requestedDivisions) {
   const selected = [];
   for (const [key, entry] of Object.entries(config.modules || {})) {
-    if (requested && !requested.includes(key)) continue;
-    if (!requested && entry.status !== "active") continue;
+    if (requestedModules) {
+      if (!requestedModules.includes(key)) continue;
+    } else if (requestedDivisions) {
+      if (entry.status !== "active") continue;
+      const div = String(entry.division || "").toLowerCase();
+      if (!entry.alwaysOn && !requestedDivisions.includes(div)) continue;
+    } else {
+      if (entry.status !== "active") continue;
+    }
     const modDir = path.join(REPO_ROOT, entry.path);
     const modJsonPath = path.join(modDir, "module.json");
     if (!existsSync(modJsonPath)) continue;
@@ -425,7 +444,7 @@ function syncPortable(modules, destDist, dryRun) {
     name: "mobrain",
     version: pkgVersion,
     description:
-      "MoBrain 6-Department Studio Team OS & mechanical quality gates (Single Source of Truth).",
+      "MoBrain Multi-Division Digital Company OS (Engineering, Design, SEO, Marketing) & 47 quality gates.",
   };
   if (!dryRun) {
     mkdirSync(path.join(claudePluginDir, ".claude-plugin"), { recursive: true });
@@ -461,13 +480,13 @@ function syncPortable(modules, destDist, dryRun) {
 export function runSync(rawArgs = []) {
   const opts = parseArgs(rawArgs);
   const config = loadConfig();
-  const modules = resolveSelectedModules(config, opts.modules);
+  const modules = resolveSelectedModules(config, opts.modules, opts.divisions);
 
   if (opts.target === "antigravity") {
     return {
       target: "antigravity",
       dryRun: opts.dryRun,
-      result: syncAntigravity(modules, opts.dest, opts.dryRun, !opts.modules),
+      result: syncAntigravity(modules, opts.dest, opts.dryRun, !opts.modules && !opts.divisions),
     };
   }
   if (opts.target === "project" || opts.target === "codex") {

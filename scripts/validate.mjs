@@ -19,6 +19,8 @@ const ALLOWED_PLUGIN_FIELDS = new Set([
   "disabled",
 ]);
 
+const VALID_DIVISIONS = new Set(["core", "engineering", "design", "growth", "business"]);
+
 function parseFrontmatter(content) {
   const match = content.match(/^---\n([\s\S]*?)\n---\n/);
   if (!match) return null;
@@ -66,9 +68,15 @@ export function validateRepo() {
 
   const maxSkillLines = config.lint?.maxSkillLines ?? 300;
   const maxAgentsBytes = config.lint?.maxAgentsBytes ?? 6144;
+  const maxModuleAgentsBytes = config.lint?.maxModuleAgentsBytes ?? 1800;
 
   for (const [modKey, modEntry] of Object.entries(config.modules)) {
     stats.modulesChecked++;
+    if (!modEntry.division || !VALID_DIVISIONS.has(modEntry.division)) {
+      errors.push(
+        `Module '${modKey}' in mobrain.config.json must declare a valid division (${[...VALID_DIVISIONS].join(", ")}).`
+      );
+    }
     const modDir = path.join(REPO_ROOT, modEntry.path);
     const modJsonRel = path.join(modEntry.path, "module.json");
     const modJson = validateJsonFile(modJsonRel, errors);
@@ -99,8 +107,8 @@ export function validateRepo() {
       }
       const bytes = Buffer.byteLength(agentsContent, "utf8");
       stats.totalAgentsBytes += bytes;
-      if (bytes > maxAgentsBytes) {
-        errors.push(`${modEntry.path}/rules/AGENTS.md is ${bytes} bytes (max ${maxAgentsBytes}).`);
+      if (bytes > maxModuleAgentsBytes) {
+        errors.push(`${modEntry.path}/rules/AGENTS.md is ${bytes} bytes (max ${maxModuleAgentsBytes}).`);
       }
     }
 

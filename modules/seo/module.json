@@ -1,0 +1,17 @@
+{
+  "status": "active",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-seo",
+    "displayName": "MoBrain SEO (Technical, AEO & GEO)",
+    "description": "Principal SEO/AEO/GEO Department: Next.js RSC crawlability, metadata/sitemaps/JSON-LD, /admin/seo GSC suite, bilingual AR/EN keyword intent, answer-first structures, and AI citation authority.",
+    "version": "2.1.0",
+    "author": "MoBrain",
+    "repository": "https://github.com/mo3taseem666/mobrain",
+    "suggestedPrompts": [
+      "Configure Next.js Technical SEO, AI crawler RSC HTML, JSON-LD, and /admin/seo GSC suite (/mo-seo-tech)",
+      "Design an SEO + AEO + GEO content architecture, bilingual AR/EN keyword map, and internal linking plan (/mo-seo-content)",
+      "Audit crawlability, schema parity, and AI search citation readiness via mobrain-seo-strategist"
+    ]
+  }
+}

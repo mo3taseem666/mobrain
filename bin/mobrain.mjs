@@ -28,10 +28,12 @@ Usage:
 Commands:
   install   Universal setup into the current project (default), or target a specific agent
               Options: --claude  --cursor  --codex  --antigravity  --project
-                       --dest <path>  --modules core,architect,design,frontend,security,qa  --dry-run  --json
+                       --dest <path>  --modules core,seo,marketing
+                       --divisions core,engineering,design,growth  --dry-run  --json
   sync      Sync modules into any target harness
               Options: --target project|claude|cursor|codex|antigravity|portable
-                       --modules core,architect,design,frontend,security,qa  --dest <path>  --dry-run
+                       --modules core,seo,marketing  --divisions engineering,growth
+                       --dest <path>  --dry-run
   lint      Run the zero-dependency anti-slop, RTL, Dashboard UX & SEO scanner
               Usage: mobrain lint <target-dir> [--strict] [--json] [--mode site|dashboard|all]
   validate  Validate SKILL.md frontmatter, AGENTS.md budgets, links, and manifests
@@ -82,11 +84,15 @@ function runDoctor(args) {
   const pluginsRoot = path.join(os.homedir(), ".gemini", "config", "plugins");
   const activeModules = [];
   const plannedModules = [];
+  const divisions = {};
   const installedPlugins = {};
 
   for (const [name, mod] of Object.entries(config.modules || {})) {
+    const div = mod.division || "other";
+    if (!divisions[div]) divisions[div] = { active: [], planned: [] };
     if (mod.status === "active") {
       activeModules.push(name);
+      divisions[div].active.push(name);
       const pluginDir = path.join(pluginsRoot, mod.pluginName);
       installedPlugins[mod.pluginName] = {
         installed: existsSync(path.join(pluginDir, "plugin.json")),
@@ -94,6 +100,7 @@ function runDoctor(args) {
       };
     } else {
       plannedModules.push(name);
+      divisions[div].planned.push(name);
     }
   }
 
@@ -102,6 +109,7 @@ function runDoctor(args) {
     version: pkg.version,
     nodeVersion: process.version,
     repoRoot: REPO_ROOT,
+    divisions,
     activeModules,
     plannedModules,
     antigravityPlugins: installedPlugins,
@@ -112,6 +120,7 @@ function runDoctor(args) {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(`MoBrain Doctor (v${pkg.version}, Node ${process.version})`);
+    console.log(`Divisions:       ${Object.keys(divisions).join(", ")}`);
     console.log(`Active modules:  ${activeModules.join(", ")}`);
     console.log(`Planned modules: ${plannedModules.join(", ")}`);
     console.log("Antigravity plugins:");
@@ -134,6 +143,7 @@ function runInstall(subArgs) {
   let explicitTarget = false;
   let dest = null;
   let modules = null;
+  let divisions = null;
   let dryRun = false;
   let asJson = false;
 
@@ -172,6 +182,10 @@ function runInstall(subArgs) {
       modules = subArgs[++i];
     } else if (arg.startsWith("--modules=")) {
       modules = arg.split("=")[1];
+    } else if ((arg === "--divisions" || arg === "--division") && subArgs[i + 1]) {
+      divisions = subArgs[++i];
+    } else if (arg.startsWith("--divisions=") || arg.startsWith("--division=")) {
+      divisions = arg.split("=")[1];
     }
   }
 
@@ -182,6 +196,7 @@ function runInstall(subArgs) {
   const syncArgs = ["--target", target];
   if (dest) syncArgs.push("--dest", dest);
   if (modules) syncArgs.push("--modules", modules);
+  if (divisions) syncArgs.push("--divisions", divisions);
   if (dryRun) syncArgs.push("--dry-run");
 
   const outcome = runSync(syncArgs);

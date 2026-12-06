@@ -10,7 +10,7 @@ Bootstrap every new website/app with solid architecture, locked product truth, a
 ## Prerequisites & Research
 
 1. Read [architecture-blueprint.md](./references/architecture-blueprint.md) and [design-md-template.md](./references/design-md-template.md).
-2. Coordinate across departments: read `mo-design-system`, `mo-design-signature`, `mo-design-motion`, `mo-fe-ia-nav`, `mo-fe-dashboard`, `mo-fe-seo`, `mo-arch-backend`, and `mo-sec-shield`.
+2. Coordinate across departments: read `mo-design-system`, `mo-design-signature`, `mo-design-motion`, `mo-fe-ia-nav`, `mo-fe-dashboard`, `mo-seo-tech`, `mo-seo-content`, `mo-mkt-copy`, `mo-arch-backend`, and `mo-sec-shield`.
 3. For any package outside `config/approved-stack.json` (e.g., rich-text editor, storage SDK, email provider), run `mo-research-pkg` first.
 
 ## Bootstrap Sequence (Execute in Order)

@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "approvedStackPath": "config/approved-stack.json",
   "targets": {
     "antigravity": {
@@ -13,60 +13,112 @@
   "lint": {
     "defaultMode": "all",
     "maxSkillLines": 300,
-    "maxAgentsBytes": 6144
+    "maxAgentsBytes": 6144,
+    "maxModuleAgentsBytes": 1800
   },
   "modules": {
     "core": {
       "path": "core",
       "pluginName": "mobrain-core",
+      "division": "core",
       "status": "active",
       "alwaysOn": true
     },
     "architect": {
       "path": "modules/architect",
       "pluginName": "mobrain-architect",
+      "division": "engineering",
       "status": "active",
       "alwaysOn": false
     },
     "design": {
       "path": "modules/design",
       "pluginName": "mobrain-design",
+      "division": "design",
       "status": "active",
       "alwaysOn": false
     },
     "frontend": {
       "path": "modules/frontend",
       "pluginName": "mobrain-frontend",
+      "division": "engineering",
       "status": "active",
       "alwaysOn": false
     },
     "security": {
       "path": "modules/security",
       "pluginName": "mobrain-security",
+      "division": "engineering",
       "status": "active",
       "alwaysOn": false
     },
     "qa": {
       "path": "modules/qa",
       "pluginName": "mobrain-qa",
+      "division": "engineering",
+      "status": "active",
+      "alwaysOn": false
+    },
+    "seo": {
+      "path": "modules/seo",
+      "pluginName": "mobrain-seo",
+      "division": "growth",
+      "status": "active",
+      "alwaysOn": false
+    },
+    "marketing": {
+      "path": "modules/marketing",
+      "pluginName": "mobrain-marketing",
+      "division": "growth",
       "status": "active",
       "alwaysOn": false
     },
     "devops-deploy": {
       "path": "modules/devops-deploy",
       "pluginName": "mobrain-devops-deploy",
+      "division": "engineering",
       "status": "planned",
       "alwaysOn": false
     },
     "ai-agents": {
       "path": "modules/ai-agents",
       "pluginName": "mobrain-ai-agents",
+      "division": "engineering",
       "status": "planned",
       "alwaysOn": false
     },
     "mobile": {
       "path": "modules/mobile",
       "pluginName": "mobrain-mobile",
+      "division": "engineering",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "content-social": {
+      "path": "modules/content-social",
+      "pluginName": "mobrain-content-social",
+      "division": "growth",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "paid-media": {
+      "path": "modules/paid-media",
+      "pluginName": "mobrain-paid-media",
+      "division": "growth",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "product-strategy": {
+      "path": "modules/product-strategy",
+      "pluginName": "mobrain-product-strategy",
+      "division": "business",
+      "status": "planned",
+      "alwaysOn": false
+    },
+    "sales-ops": {
+      "path": "modules/sales-ops",
+      "pluginName": "mobrain-sales-ops",
+      "division": "business",
       "status": "planned",
       "alwaysOn": false
     }

@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-sales-ops",
+    "displayName": "MoBrain Sales & RevOps",
+    "description": "Outbound personalization, client discovery scripts, proposal & SOW templates, CRM pipeline hygiene, and retention/upsell playbooks.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

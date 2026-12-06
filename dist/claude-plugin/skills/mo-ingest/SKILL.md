@@ -1,11 +1,11 @@
 ---
 name: mo-ingest
-description: User- and model-invoked Knowledge Ingestion Pipeline. Use whenever the owner shares an article, URL, video transcript, GitHub repo, or code archive (.zip) to extract proven engineering, design, motion, architecture, or security practices and upgrade the right MoBrain department.
+description: User- and model-invoked Knowledge Ingestion Pipeline. Use whenever the owner shares an article, URL, video transcript, repo, or zip across Engineering, Design, SEO, Marketing, Product, or Sales to upgrade or graduate MoBrain departments.
 ---
 
 # MoBrain Article & Reference Ingestion Pipeline (`mo-ingest`)
 
-Turn high-signal engineering articles, benchmarks, talks, repos, and uploaded `.zip` references into clean, permanent, token-efficient MoBrain upgrades—never bloated copy-paste markdown.
+Turn high-signal engineering, design, SEO, AEO/GEO, marketing, CRO, product, or sales articles, talks, repos, and `.zip` references into permanent, token-efficient MoBrain upgrades—never bloated copy-paste markdown.
 
 ## Five-Stage Ingestion Pipeline
 
@@ -25,12 +25,23 @@ Ask *"Which specialist owns this decision during future builds?"*:
 - **Visual Direction / Palette / Contrast / Taste Benchmark** -> `modules/design/skills/mo-design-system/references/taste-vault.md` (`<!-- TASTE_VAULT_CUSTOM_ENTRIES -->`) or `ai-slop-catalog.md` / `design-directions.md` (pair with `mo-taste-add` when capturing visual references).
 - **Interactive UI / 3D / WebGL / Shader Primitive** -> `modules/design/skills/mo-design-signature/references/signature-primitives-catalog.md` (+ `living-hero-choreography.md` if Hero-level), hardened to `R20`/`R21`.
 - **Scroll Choreography / GSAP / Lenis / Timing** -> `modules/design/skills/mo-design-motion/references/*`.
-- **Navbar / Multi-Page IA / `/admin` UX / SEO** -> `modules/frontend/skills/mo-fe-ia-nav|mo-fe-dashboard|mo-fe-seo/references/*`.
+- **Navbar / Multi-Page IA / `/admin` UX** -> `modules/frontend/skills/mo-fe-ia-nav|mo-fe-dashboard/references/*`.
+- **Technical SEO / AEO / GEO / AI Search / Content Architecture** -> `modules/seo/skills/mo-seo-tech|mo-seo-content/references/*`.
+- **Positioning / Bilingual Copywriting / CRO / Funnels / Analytics** -> `modules/marketing/skills/mo-mkt-copy|mo-mkt-cro/references/*`.
 - **Stack Choice / DB Schema / Backend Contracts / Caching** -> `config/approved-stack.json` or `modules/architect/skills/mo-arch-backend/references/*`.
 - **Auth / Headers / Validation / Security** -> `modules/security/skills/mo-sec-shield/references/*`.
 - **Browser QA / Review Axis** -> `modules/qa/skills/mo-qa-audit/references/browser-audit-rubric.md` or `modules/qa/agents/mobrain-reviewer.md`.
 - **Deterministic Enforcement (High-Leverage!)** -> `scripts/mobrain-lint.mjs` + test fixture in `tests/run-tests.mjs` + `docs/lint-rules.md`.
-- **Subagent Role Boundary Change** -> owning department `agents/*.md` (`architect`, `art-director`, `frontend-eng`, `sec-auditor`, `reviewer`).
+- **Subagent Role Boundary Change** -> owning department `agents/*.md` (`architect`, `art-director`, `frontend-eng`, `sec-auditor`, `seo-strategist`, `growth-marketer`, `reviewer`).
+
+### Graduating Planned or New Company Departments (Auto-Expansion)
+When ingested articles establish a substantial, recurring discipline currently parked as `planned` (`content-social`, `paid-media`, `product-strategy`, `sales-ops`, `devops-deploy`, `ai-agents`, `mobile`) or introduce a brand-new company function:
+1. Create or activate `modules/<dept>/`:
+   - `module.json` (`"status": "active"`, `"version": matching package.json`, `<= 3` prompts)
+   - `rules/AGENTS.md` (ultra-compact `< 450` bytes so total active `AGENTS.md` stays `<= 5,500` bytes)
+   - `agents/<specialist>.md` (YAML `name` + `description <= 420` chars)
+   - `skills/<prefix>-<topic>/SKILL.md` (`<= 300` lines) + deep `references/*.md`
+2. Register `"division"` in `mobrain.config.json` (`core` | `engineering` | `design` | `growth` | `business`), add a routing row in `mo-brain/SKILL.md` & `core/rules/AGENTS.md`, and extend `tests/run-tests.mjs`.
 
 ### Stage 4 — Enforce Token-Budget & De-Duplication Discipline
 - Prefer putting deep details inside `references/*.md` (loaded only when needed via Progressive Disclosure) rather than stuffing always-on `rules/AGENTS.md`.

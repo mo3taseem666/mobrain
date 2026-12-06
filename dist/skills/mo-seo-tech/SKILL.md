@@ -1,9 +1,9 @@
 ---
-name: mo-fe-seo
-description: Model-invoked Next.js Technical SEO & GSC Dashboard skill. Activate when building Next.js layouts, pages, metadata, sitemaps, robots, JSON-LD, bilingual hreflang, or the /admin/seo and /admin/seo/redirects dashboard screens.
+name: mo-seo-tech
+description: Model-invoked Next.js Technical SEO & GSC CMS skill. Activate for metadataBase, generateMetadata, canonicals, bilingual hreflang, sitemap.ts/robots.ts, XSS-safe JSON-LD, AI crawler RSC renderability (GPTBot/ClaudeBot/PerplexityBot), single-hop 301s, or /admin/seo & redirects screens.
 ---
 
-# MoBrain Next.js Technical SEO & GSC CMS (`mo-fe-seo`)
+# MoBrain Next.js Technical SEO & AI Crawlability (`mo-seo-tech`)
 
 Every website ships production-ready for search engines, social sharing, and Google Search Console out of the box—manageable directly from `/admin/seo` without touching code.
 
@@ -17,6 +17,7 @@ Read [nextjs-seo-checklist.md](./references/nextjs-seo-checklist.md) for copy-re
 - **`app/opengraph-image.tsx` & `app/manifest.ts`**: Default social card and PWA manifest.
 - **XSS-Safe Typed JSON-LD**: Co-located `Organization`, `WebSite`, `BreadcrumbList`, `Article`, `Product`, and `FAQPage` schemas serialized with `.replace(/</g, "\\u003c")`.
 - **Core Web Vitals**: `next/image` with explicit `sizes`/`priority` on LCP hero visuals + `next/font/google` + zero layout shift.
+- **2026 AI Crawler & RSC Renderability (`GPTBot`, `ClaudeBot`, `PerplexityBot`)**: Because AI crawlers rarely execute client-side JS bundles, render primary copy, question headings, comparison tables, canonical URLs, internal links, and dense JSON-LD (`Organization`, `Article`, `FAQPage`, `Product`) inside server-rendered RSC HTML (never trap public copy inside `"use client"` root wrappers). Avoid multi-hop redirect chains (use single-hop `301`s) and collaborate with `mo-seo-content` so schema claims match visible text verbatim.
 
 ## Layer 2: Admin Dashboard SEO & GSC Suite (`/admin/seo`)
 

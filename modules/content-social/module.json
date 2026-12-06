@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-content-social",
+    "displayName": "MoBrain Content & Social Media",
+    "description": "Multi-channel editorial calendar, X/LinkedIn/YouTube/Reels repurposing, community hooks, and bilingual AR/EN brand distribution.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

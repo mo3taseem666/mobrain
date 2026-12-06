@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-paid-media",
+    "displayName": "MoBrain Paid Media & Ads",
+    "description": "Google Ads, Meta Ads, TikTok/LinkedIn acquisition structures, creative testing matrices, ROAS/CPA guardrails, and landing message match.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

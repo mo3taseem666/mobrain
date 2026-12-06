@@ -2,7 +2,7 @@
 
 > **[صفحة الحزمة على npm](https://www.npmjs.com/package/mobrain)** | **[المستودع الرسمي على GitHub](https://github.com/mo3taseem666/mobrain)** | **[الإصدارات (Releases)](https://github.com/mo3taseem666/mobrain/releases)**
 
-**MoBrain** هو "دماغك الهندسي وذوقك البصري" في مكان واحد — نظام موديولار (**Modular Monorepo**) يجمع قواعد البرمجة، معايير تصميم الويب (Anti-AI-Slop)، قوانين UX للداشبورد، دعم العربية/RTL، ومعايير الـ SEO، ويزامنها تلقائياً من مصدر واحد (**Single Source of Truth**) لكل أدوات الـ AI Coding (`Antigravity`, `Claude Code`, `Cursor`, `Codex`, و `skills.sh`).
+**MoBrain** هو "نظام تشغيل شركة رقمية متكاملة (**Multi-Division Company OS**)" في مكان واحد — نظام موديولار (**Modular Monorepo**) بيضم أقسام **الهندسة (`Architect`, `Frontend`, `Security`, `QA`)**، **التصميم (`Design`)**، **النمو (`SEO` + `Marketing/CRO`)**، وفتحات جاهزة لـ `Content/Social`, `Paid Media`, `Product Strategy`, و `Sales/RevOps` من مصدر واحد (**Single Source of Truth**) بيتزامن تلقائياً مع `Antigravity`, `Claude Code`, `Cursor`, `Codex`, و `skills.sh`.
 
 ---
 
@@ -22,7 +22,7 @@
 3. **الطبقة الثالثة — Lifecycle Hooks + المراجعة البصرية**:
    - `SessionStart`: يحقن تذكير بتفعيل MoBrain عند بداية كل جلسة.
    - `PreToolUse` (`research-install-gate.mjs`): يمنع التثبيت الأعمى لأي مكتبة غير موجودة في `config/approved-stack.json` قبل ما الـ Agent يشغّل `mo-research-pkg` ويقارن البدائل.
-   - `5` Subagents متخصصة مقيدة بنظام **Bounded Specialists** (`mobrain-architect`, `mobrain-art-director`, `mobrain-frontend-eng`, `mobrain-sec-auditor`, `mobrain-reviewer`) كل منهم له اختصاص واضح ومحاسبة مزدوجة (**Standards** + **Spec**).
+   - `7` Subagents متخصصة مقيدة بنظام **Bounded Specialists** (`mobrain-architect`, `mobrain-art-director`, `mobrain-frontend-eng`, `mobrain-sec-auditor`, `mobrain-seo-strategist`, `mobrain-growth-marketer`, `mobrain-reviewer`) كل منهم له اختصاص واضح ومحاسبة مزدوجة (**Standards** + **Spec**).
 
 ---
 
@@ -30,11 +30,11 @@
 
 | الأداة | أمر التثبيت المباشر | ما يتم تثبيته |
 | :--- | :--- | :--- |
-| **Claude Code** | `npx mobrain install --claude` | `.claude/skills/` و`.claude/agents/` (5 متخصصين) و`CLAUDE.md` وحارس التثبيت (`PreToolUse`) واللينتر |
+| **Claude Code** | `npx mobrain install --claude` | `.claude/skills/` و`.claude/agents/` (7 متخصصين) و`CLAUDE.md` وحارس التثبيت (`PreToolUse`) واللينتر |
 | **Cursor** | `npx mobrain install --cursor` | ملفات `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`) و`.agents/skills/` و`AGENTS.md` |
-| **OpenAI Codex / المشروع العام** | `npx mobrain install --codex` *(أو `npx mobrain install`)* | `.agents/skills/` و`.agents/agents/` و`AGENTS.md` المدمج بأمان و`.agents/scripts/mobrain-lint.mjs` |
-| **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 17 القياسية (`SKILL.md` + `references/`) |
-| **Google Antigravity** | `npx mobrain install --antigravity` | أقسام التيم الـ 6 (`mobrain-core`, `architect`, `design`, `frontend`, `security`, `qa`) بالـ Hooks والمتخصصين في `~/.gemini/config/plugins/` |
+| **OpenAI Codex / المشروع العام** | `npx mobrain install --codex` *(أو `npx mobrain install --divisions growth`)* | `.agents/skills/` و`.agents/agents/` و`AGENTS.md` المدمج بأمان و`.agents/scripts/mobrain-lint.mjs` |
+| **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 20 القياسية (`SKILL.md` + `references/`) |
+| **Google Antigravity** | `npx mobrain install --antigravity` | أقسام الشركة الـ 8 (`core`, `architect`, `design`, `frontend`, `security`, `qa`, `seo`, `marketing`) بالـ Hooks والمتخصصين في `~/.gemini/config/plugins/` |
 | **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 47 قاعدة أمان وأداء وتصميم (بدون dependencies) |
 
 ### التطوير المحلي والتعديل على MoBrain
@@ -57,40 +57,38 @@ npm run doctor
 
 ---
 
-## دليل الأقسام والمهارات (6 أقسام و 17 Skill مفعّلة)
+## دليل القطاعات والأقسام والمهارات (5 قطاعات · 8 أقسام مفعّلة · 20 Skill)
 
-### 1. الموديول الأساسي (`core/` -> `mobrain-core`)
-- **`mo-brain`**: العقل المركزي وجدول توجيه الأقسام وبروتوكول `worker.md` للـ Subagents.
-- **`mo-grill`**: استجواب هندسي سؤال بسؤال (مع توصية لكل سؤال) لتوليد `PRODUCT.md` و `GLOSSARY.md` قبل كتابة أي كود.
-- **`mo-ingest`**: خط استقبال وهضم المقالات التقنية، الروابط، أو ملفات المشاريع المضغوطة وتحويلها لقواعد ومكونات جاهزة في التيم.
+### 1. القيادة المركزية (`core/` -> `mobrain-core`)
+- **`mo-brain`**: العقل المركزي وجدول توجيه قطاعات الشركة وبروتوكول `worker.md` للـ Subagents.
+- **`mo-grill`**: استجواب هندسي/تجاري سؤال بسؤال (مع توصية لكل سؤال) لتوليد `PRODUCT.md` و `GLOSSARY.md`.
+- **`mo-ingest`**: خط استقبال وهضم المقالات (برمجة، SEO، تسويق، مبيعات، منتج) أو ملفات `.zip` وتحويلها لقواعد ومهارات أو ترقية أقسام جديدة تلقائياً.
 - **`mo-learn`**: لما تقوله "متعملش كذا تاني" أو "عايزين نعتمد القاعدة دي"، بيحدث المستودع هنا ويعيد المزامنة أوتوماتيك.
 
-### 2. قسم المعمارية والباك إند (`modules/architect/` -> `mobrain-architect`) — *`mobrain-architect`*
-- **`mo-arch-init`**: تأسيس Next.js Recommended Defaults (`create-next-app@latest --yes`) + فصل `(site)` عن `(admin)` + PostgreSQL/Drizzle + Better Auth + Zod + shadcn/ui بـ Phosphor Icons + Custom Tokens + `DESIGN.md`.
-- **`mo-arch-backend`**: عقود الـ Backend والبيانات (Drizzle schemas، عقود Server Actions / Route Handlers، الفهارس، وحالات الخطأ والـ Pagination).
-- **`mo-research-pkg`**: بحث ومقارنة 2–3 مكتبات حديثة قبل فك حظر الـ Install Hook.
+### 2. قطاع الهندسة (`engineering`): المعمارية والفرونت والأمان والجودة
+- **`architect` (`mobrain-architect`)**: `mo-arch-init` (تأسيس Next.js + Drizzle + Better Auth) + `mo-arch-backend` (عقود الجداول والـ Server Actions) + `mo-research-pkg` (حارس المكتبات).
+- **`frontend` (`mobrain-frontend-eng`)**: `mo-fe-ia-nav` (صفحات متعددة و Navbars بارتفاع ثابت `0` CLS بدون Lenis lag) + `mo-fe-dashboard` (Routes مستقلة، Smart Dialog/Sheet CRUD، TanStack Table + `nuqs`).
+- **`security` (`mobrain-sec-auditor`)**: `mo-sec-shield` (`dal/` بـ `server-only`، Auth/RBAC/IDOR + Zod، تعقيم `DOMPurify`، CSP ورفع الملفات الآمن).
+- **`qa` (`mobrain-reviewer`)**: `mo-review` و `mo-qa-audit` (فحص `mobrain lint --strict` لـ 47 قاعدة + متصفح فعلي 4 مقاسات و RTL + Performance Trace + Fresh-Context Review).
 
-### 3. قسم التصميم والهوية الحركية (`modules/design/` -> `mobrain-design`) — *`mobrain-art-director`*
-- **`mo-design-system`**: منع First/Second/Third-Order AI Slop + دعم عربي/إنجليزي RTL-First + Personal Taste Vault (`0A`–`0G` بما فيها *Material Flask*).
-- **`mo-design-signature`**: محرك الافتراضي الحرفي — **21** مكوّن تفاعلي `60fps` بدون Repaint (`TopographicMistCanvas` #20، منصة `RotatingWireframeCanvas` ثلاثية الأبعاد بظلال Spring #21، `HeroVolumetricRays`, `Tilted3DPlate`, `ContextAwareCursor`, `BorderBeam`, `SpecularCard`, `CompareScrubber`) + `100svh` Living Heroes.
-- **`mo-design-motion`**: هندسة الحركة والأداء (`Lenis` smooth scroll بـ Single-RAF مع `GSAP ScrollTrigger`، شاشات Splash آمنة على LCP، مشاهد التثبيت والـ Wipe متعددة الفصول بإيقاع Dwell، وقوانين `60fps`).
-- **`mo-taste-add`**: تحليل أي رابط موقع يعجبك واستخراج الـ DNA البصري بتاعه وحفظه في `taste-vault.md`.
+### 3. قطاع التصميم (`design`) — *`mobrain-art-director`*
+- **`mo-design-system`**: منع AI Slop + عربي/إنجليزي RTL-First + Personal Taste Vault (`0A`–`0G` بما فيها *Material Flask*).
+- **`mo-design-signature`**: **21** مكوّن تفاعلي `60fps` (`TopographicMistCanvas` #20، `RotatingWireframeCanvas` #21، `HeroVolumetricRays`، `Tilted3DPlate`، `ContextAwareCursor`، إلخ) + `100svh` Living Heroes.
+- **`mo-design-motion` و `mo-taste-add`**: هندسة `Lenis` Single-RAF + `GSAP` الآمنة، وتحليل أي موقع مرجعي وإضافته للـ Taste Vault.
 
-### 4. قسم الفرونت إند والـ SEO (`modules/frontend/` -> `mobrain-frontend`) — *`mobrain-frontend-eng`*
-- **`mo-fe-ia-nav`**: بناء مواقع متعددة الصفحات افتراضياً + كبسولات وأنماط Navbar بارتفاع ثابت (`0` CLS) وعقد **Zero-Bug Menus**.
-- **`mo-fe-dashboard`**: قوانين الـ UX للداشبورد (Routes مستقلة في Sidebar، Smart Dialog/Sheet CRUD، TanStack Table + `nuqs`، `Sonner` و `AlertDialog`).
-- **`mo-fe-seo`**: طبقة Technical SEO في Next.js (`generateMetadata`, `sitemap.ts`, `robots.ts`, `hreflang`, JSON-LD) + لوحة `/admin/seo` بـ **GSC** و **SERP Preview** و **Redirects**.
-
-### 5. قسم الأمان (`modules/security/` -> `mobrain-security`) — *`mobrain-sec-auditor`*
-- **`mo-sec-shield`**: درع الأمان الإنتاجي — طبقة `dal/` بـ `import "server-only"` و DTOs محددة، حماية كل Server Action بـ Auth/RBAC/Anti-IDOR و Zod، تعقيم HTML بـ `DOMPurify`، ترويسات الأمان و CSP، رفع الملفات الآمن بـ magic bytes، ومنع Open Redirects + Rate Limiting.
-
-### 6. قسم الجودة والمراجعة (`modules/qa/` -> `mobrain-qa`) — *`mobrain-reviewer`*
-- **`mo-review`**: فحص `mobrain lint --strict` + إطلاق `mobrain-reviewer` لمراجعة المعايير والمواصفات.
-- **`mo-qa-audit`**: بوابة التسليم الثلاثية (Static Lint 47 قاعدة + فحص متصفح فعلي على 4 مقاسات و RTL + قياس **Lighthouse & Performance Trace** + Fresh-Context Review).
+### 4. قطاع النمو (`growth`): الـ SEO والتسويق (`seo` و `marketing`) — **مفعّلان**
+- **قسم الـ SEO (`modules/seo/` -> `mobrain-seo`) — *`mobrain-seo-strategist`***:
+  - **`mo-seo-tech`**: سيو تقني جاهز لمحركات البحث وزواحف الـ AI (`GPTBot`, `ClaudeBot`, `PerplexityBot`) عبر RSC HTML، و `metadataBase`/`sitemap`/`robots`/JSON-LD، ولوحة `/admin/seo` بـ **GSC** و **SERP Preview** و **301 Redirects**.
+  - **`mo-seo-content`**: منظومة **SEO + AEO + GEO** — بحث كلمات عربي/إنجليزي طبيعي (خليجي/مصري/فصحى بدون ترجمة حرفية)، بنية **Pillar-Cluster**، فقرات إجابة مباشرة `40–60` كلمة للـ AI Overviews، و **Information Gain** لجذب الاستشهاد من نماذج الذكاء الاصطناعي.
+- **قسم التسويق والـ CRO (`modules/marketing/` -> `mobrain-marketing`) — *`mobrain-growth-marketer`***:
+  - **`mo-mkt-copy`**: تحديد الـ **Positioning & ICP** قبل الكتابة، نصوص بيع عربي/إنجليزي واقعية بدون كليشيهات AI، وهيكلة صفحات الهبوط ورسائل الإطلاق والإيميلات.
+  - **`mo-mkt-cro`**: فحص احتكاك التحويل في الهيرو والنماذج والأسعار، معايير أحداث **GA4 + UTM** النظيفة خارج `/admin`، وتجارب **A/B** مرتبة بالأولوية.
 
 ---
 
-## الموديولات المخطط لها مستقبلاً
-المعمارية جاهزة حالياً لاستقبال 3 موديولات إضافية في `modules/`:
-`devops-deploy`, `ai-agents`, `mobile`.
+## الموديولات المخطط لها للتوسع (جاهزة للتفعيل بـ `/mo-ingest`)
+المعمارية جاهزة حالياً لاستقبال **7 موديولات إضافية** عبر قطاعات الشركة:
+- **`engineering`**: `devops-deploy`, `ai-agents`, `mobile`
+- **`growth`**: `content-social`, `paid-media`
+- **`business`**: `product-strategy`, `sales-ops`
 راجع [دليل نظام التيم OS](./team-os.md)، [دليل الأقسام](./departments-guide.md)، [دليل إنشاء الموديولات](./creating-modules.md)، و [دليل النشر على npm](./publishing-npm.md).

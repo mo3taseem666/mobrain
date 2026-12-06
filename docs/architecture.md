@@ -12,15 +12,16 @@ mobrain/
 │   ├── module.json               # Plugin manifest metadata
 │   ├── rules/AGENTS.md           # Lean always-on instructions (< 6 KB)
 │   ├── hooks/                    # SessionStart + PreToolUse install gate
-│   ├── agents/mobrain-reviewer.md# Fresh-context adversarial reviewer
-│   └── skills/                   # Core skills (mo-brain, mo-grill, etc.)
+│   └── skills/                   # Core skills (mo-brain, mo-grill, mo-ingest, mo-learn)
 ├── modules/
 │   ├── architect/                # Stack, Next.js + Drizzle + API contracts (mobrain-architect)
 │   ├── design/                   # Brand DNA, Living Hero primitives, GSAP/Lenis (mobrain-design)
-│   ├── frontend/                 # Multi-page IA, /admin CMS, SEO/GSC (mobrain-frontend)
+│   ├── frontend/                 # Multi-page IA, bespoke navs, /admin CMS (mobrain-frontend)
 │   ├── security/                 # Auth/RBAC, DAL, CSP, OWASP Next.js checks (mobrain-security)
 │   ├── qa/                       # Adversarial review & 4-viewport RTL audits (mobrain-qa)
-│   └── <future-modules>/         # Planned scaffolds (devops-deploy, ai-agents, mobile)
+│   ├── seo/                      # Technical RSC SEO + AEO/GEO + /admin/seo (mobrain-seo)
+│   ├── marketing/                # Positioning, AR/EN copy, CRO, GA4/UTM (mobrain-marketing)
+│   └── <future-modules>/         # Planned (devops-deploy, ai-agents, mobile, content-social, paid-media, product-strategy, sales-ops)
 ├── scripts/
 │   ├── mobrain-lint.mjs          # Zero-dependency static analyzer
 │   ├── sync.mjs                  # Multi-target exporter (antigravity/project/portable)
@@ -36,7 +37,7 @@ AI agents perform poorly when overloaded with giant system prompts. MoBrain enfo
 
 - **`rules/AGENTS.md` <= 6 KB (plain markdown, no frontmatter)**: Contains only non-negotiable Floors, the Trigger Routing Table, Citation Discipline, and Subagent propagation rules.
 - **`SKILL.md` <= 300 lines**: Holds the actionable workflow and pointers. Deep catalogs, Drizzle schemas, CSS presets, and checklists live in `references/` and are read only when that branch of work is active.
-- **Modular Plugin Isolation**: Each active department compiles into its own Antigravity plugin (`mobrain-core`, `mobrain-architect`, `mobrain-design`, `mobrain-frontend`, `mobrain-security`, `mobrain-qa`). You can disable UI/web plugins (`mobrain-design`, `mobrain-frontend`) when working on non-web repositories while keeping `mobrain-core`, `mobrain-architect`, `mobrain-security`, and `mobrain-qa` active.
+- **Modular Division & Plugin Isolation**: Each active department compiles into its own Antigravity plugin (`mobrain-core`, `mobrain-architect`, `mobrain-design`, `mobrain-frontend`, `mobrain-security`, `mobrain-qa`, `mobrain-seo`, `mobrain-marketing`). Use `--divisions growth` or `--modules core,seo,marketing` to target just the teams relevant to your workspace.
 
 ## 3. Three-Layer Enforcement Model
 

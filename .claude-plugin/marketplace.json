@@ -7,8 +7,8 @@
     {
       "name": "mobrain",
       "source": "./dist/claude-plugin",
-      "description": "MoBrain 6-Department Studio Team OS & mechanical quality gates (Single Source of Truth).",
-      "version": "2.0.0"
+      "description": "MoBrain Multi-Division Digital Company OS (Engineering, Design, SEO, Marketing) & 47 quality gates.",
+      "version": "2.1.0"
     }
   ]
 }

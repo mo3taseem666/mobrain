@@ -4,6 +4,20 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-06
+
+### Added & Changed — Multi-Division Digital Company OS (`SEO` & `Marketing` Active)
+- **5-Division Company Topology (`15` Modules: `8` Active Departments, `7` Planned, `20` Skills, `7` Specialists)**:
+  - Organized `mobrain.config.json` with explicit `"division"` fields (`core`, `engineering`, `design`, `growth`, `business`) and added per-module + combined `AGENTS.md` byte checks (`<= 1800` per module, `5296 <= 5500` combined across all 8 active modules) in `scripts/validate.mjs`.
+  - **Graduated `seo` into a Dedicated Growth Department (`modules/seo/` · `mobrain-seo-strategist`)**:
+    - Moved `mo-fe-seo` -> `mo-seo-tech` and upgraded it with 2026 AI Crawler / RSC Renderability (`GPTBot`, `ClaudeBot`, `PerplexityBot`, single-hop `301`s, dense JSON-LD parity).
+    - Added `mo-seo-content` (`references/seo-aeo-geo-playbook.md`) covering Tri-Modal **SEO + AEO + GEO** (native Gulf/Egypt/MSA Arabic vs. English intent, Pillar-Cluster internal links, 40–60w answer-first blocks, Information Gain & E-E-A-T).
+  - **Created Dedicated `marketing` Department (`modules/marketing/` · `mobrain-growth-marketer`)**:
+    - Added `mo-mkt-copy` (`references/positioning-and-copy-playbook.md`) covering ICP positioning, non-cliché AR/EN copywriting, landing blueprints, email sequences, and launches.
+    - Added `mo-mkt-cro` (`references/cro-funnels-and-analytics.md`) covering page/form/pricing conversion friction audits, consent-safe GA4/UTM event taxonomy, `AARRR` diagnostics, and ICE-ranked A/B test cards.
+  - **Added 4 Planned Expansion Departments**: `content-social`, `paid-media` (`growth`), and `product-strategy`, `sales-ops` (`business`), alongside existing `devops-deploy`, `ai-agents`, and `mobile`.
+  - **Upgraded `/mo-ingest` & CLI `--divisions` Filtering**: Taught `mo-ingest` to route cross-company playbooks and graduate planned/new departments on demand; added `--divisions <csv>` filtering to `scripts/sync.mjs` and `bin/mobrain.mjs` (`doctor` & `install`), plus automated coverage (`24/24` tests passing).
+
 ## [2.0.0] - 2026-12-06
 
 ### Breaking & Changed — 6-Department Studio Team OS

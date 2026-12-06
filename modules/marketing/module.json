@@ -1,0 +1,17 @@
+{
+  "status": "active",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-marketing",
+    "displayName": "MoBrain Marketing & CRO",
+    "description": "Growth, Positioning & Conversion Rate Optimization Department: ICP positioning, concrete bilingual AR/EN copywriting, landing/form/pricing CRO, GA4/UTM telemetry, and A/B test playbooks.",
+    "version": "2.1.0",
+    "author": "MoBrain",
+    "repository": "https://github.com/mo3taseem666/mobrain",
+    "suggestedPrompts": [
+      "Lock ICP positioning and rewrite this landing page's AR/EN copy (/mo-mkt-copy)",
+      "Run a CRO conversion friction audit on our Hero, pricing, and signup forms (/mo-mkt-cro)",
+      "Design a clean GA4 conversion event schema, UTM taxonomy, and top 5 A/B tests"
+    ]
+  }
+}

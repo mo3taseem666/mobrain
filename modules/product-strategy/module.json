@@ -1,0 +1,11 @@
+{
+  "status": "planned",
+  "alwaysOn": false,
+  "plugin": {
+    "name": "mobrain-product-strategy",
+    "displayName": "MoBrain Product Strategy",
+    "description": "JTBD discovery, ICP validation, pricing & packaging strategy, PRDs, roadmap prioritization, and competitive moat analysis.",
+    "version": "0.1.0",
+    "author": "MoBrain"
+  }
+}

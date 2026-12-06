@@ -1,11 +1,15 @@
 # Creating & Activating New Modules
 
-MoBrain scaffolds three future modules under `modules/`:
-- `modules/devops-deploy`
-- `modules/ai-agents`
-- `modules/mobile`
+MoBrain scaffolds seven planned company modules across `engineering`, `growth`, and `business` under `modules/`:
+- `modules/devops-deploy` *(engineering)*
+- `modules/ai-agents` *(engineering)*
+- `modules/mobile` *(engineering)*
+- `modules/content-social` *(growth)*
+- `modules/paid-media` *(growth)*
+- `modules/product-strategy` *(business)*
+- `modules/sales-ops` *(business)*
 
-*(Note: Backend Architecture & API Contracts live in `modules/architect` (`mo-arch-backend`), and Security Engineering lives in `modules/security` (`mo-sec-shield`). Optional specialist subagents can also be declared under `agents/*.md` and validated automatically via `npm run validate`.)*
+*(Note: Backend Architecture lives in `modules/architect`, Security in `modules/security`, Technical + AEO/GEO SEO in `modules/seo`, and Copywriting/CRO in `modules/marketing`. Optional specialist subagents can be declared under `agents/*.md` and validated via `npm run validate`, or auto-graduated cleanly with `/mo-ingest`.)*
 
 ---
 

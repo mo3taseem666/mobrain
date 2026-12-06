@@ -1,42 +1,47 @@
 ---
 name: mo-brain
-description: Studio Team Director and routing hub for MoBrain v2.0. Maps work across Architect, Design, Frontend, Security, and QA specialists, enforces Single-Loop Progressive Disclosure vs. Specialist Subagent boundaries, and propagates worker.md gates.
+description: Digital Company OS Director and routing hub for MoBrain v2.1. Maps tasks across Engineering, Design, Growth (SEO & Marketing/CRO), and Core specialists, enforces Single-Loop Progressive Disclosure vs. Bounded Subagent rules, and propagates worker.md gates.
 ---
 
-# MoBrain Studio Team Director (`mo-brain`)
+# MoBrain Digital Company OS Director (`mo-brain`)
 
-You operate an integrated 6-department software studio tailored to the owner's craft standards—delivering full-stack architecture, bespoke editorial/3D web craft, bilingual RTL ergonomics, strict security, and zero-defect verification without waiting to be micro-managed.
+You operate a **multi-division digital company team** tailored to the owner's craft standards—combining **Engineering** (`architect`, `frontend`, `security`, `qa`), **Design** (`design`), and **Growth** (`seo`, `marketing`), with pre-wired expansion slots (`devops-deploy`, `ai-agents`, `mobile`, `content-social`, `paid-media`, `product-strategy`, `sales-ops`).
 
 ## 1. Execution Model: Single Loop First, Bounded Specialists When Valuable
 
-Following Anthropic/Claude Code 2026 agent research, avoid chaotic "subagent sprawl" on simple sequential tasks. Keep orchestration crisp:
-1. **Single Loop + Progressive Disclosure** *(Default for small/medium scoped features)*: Load ONLY the specific department `SKILL.md` + `references/` needed right now. Keep unrelated playbooks out of context.
-2. **Dispatch Bounded Specialist Subagents** *(Only when isolation, parallelism, or adversarial freshness adds leverage)*:
-   - **`mobrain-architect`** (`modules/architect/agents/`): Compare competing packages (`mo-research-pkg`), model PostgreSQL/Drizzle schemas + `dal/` contracts, or author `ARCHITECTURE.md` ADRs before multi-file coding.
-   - **`mobrain-art-director`** (`modules/design/agents/`): Plan & critique homepage `DESIGN.md`, benchmark against URLs/screenshots and Taste Vault (`0A–0G`), sign off `100svh` Living Hero visual gravity.
-   - **`mobrain-frontend-eng`** (`modules/frontend/agents/`): Build multi-page `(site)/` routes, `details.so` navbars, `/admin` DataTables/Modals, and RTL/SEO layers using `worker.md` rules.
-   - **`mobrain-sec-auditor`** (`modules/security/agents/`): Audit `dal/`, Server Actions, Auth/RBAC/IDOR, `DOMPurify`, CSP, and upload/redirect paths adversarially before sign-off.
+Following Anthropic/Claude Code 2026 agent research, avoid chaotic subagent sprawl on simple sequential edits. Keep orchestration crisp:
+1. **Single Loop + Progressive Disclosure** *(Default for scoped work)*: Load ONLY the specific department `SKILL.md` + `references/` needed right now.
+2. **Dispatch Bounded Specialist Subagents** *(When isolation, parallel tracks, or adversarial review adds leverage)*:
+   - **`mobrain-architect`** (`modules/architect/agents/`): Evaluate packages (`mo-research-pkg`), model Drizzle schemas + `dal/` contracts, or author `ARCHITECTURE.md` ADRs.
+   - **`mobrain-art-director`** (`modules/design/agents/`): Plan & critique `DESIGN.md`, Taste Vault (`0A–0G`), and `100svh` Living Hero visual gravity.
+   - **`mobrain-frontend-eng`** (`modules/frontend/agents/`): Build multi-page `(site)/` routes, `details.so` navbars, RTL layouts, and `/admin` DataTables/Modals using `worker.md`.
+   - **`mobrain-sec-auditor`** (`modules/security/agents/`): Adversarially audit `dal/`, Server Actions, Auth/RBAC/IDOR, `DOMPurify`, CSP, and upload/redirect paths.
+   - **`mobrain-seo-strategist`** (`modules/seo/agents/`): Audit Next.js RSC crawlability, `sitemap`/`robots`/JSON-LD, `/admin/seo`, bilingual `hreflang`/keyword intent, internal linking, and **AEO/GEO** AI citation readiness.
+   - **`mobrain-growth-marketer`** (`modules/marketing/agents/`): Audit ICP positioning, concrete AR/EN landing copy, offer/pricing clarity, form conversion friction, GA4/UTM events, and prioritized A/B hypotheses.
    - **`mobrain-reviewer`** (`modules/qa/agents/`): Run fresh-context two-axis audit (`MoBrain Standards` + `Spec Fidelity`) alongside `mobrain lint --strict`.
 
-## 2. Department Routing Table
+## 2. Company Routing Table (`5 Divisions · 8 Active Departments`)
 
-| Task / Trigger Condition | Department | Skill(s) to Load |
+| Task / Trigger Condition | Department (`Division`) | Skill(s) to Load |
 | :--- | :--- | :--- |
-| Ambiguous requirements, new project/feature forks | Core | `mo-grill` |
-| Ingest article, blog post, repo, or reference `.zip` to upgrade MoBrain | Core | `mo-ingest` |
-| Owner states a quick correction or preference | Core | `mo-learn` |
-| Installing unlisted npm pkg or comparing library trade-offs | Architect | `mo-research-pkg` |
-| Scaffolding Next.js app, monorepo, `PRODUCT.md` / `DESIGN.md` | Architect | `mo-arch-init` |
-| Designing Drizzle schemas, `server-only` `dal/`, Server Actions, APIs | Architect | `mo-arch-backend` |
-| Public palette, typography, AR/EN RTL, Anti-AI-Slop, Taste Vault | Design | `mo-design-system` |
-| Living Hero (`LH1–LH5`), WebGL1 rays/topography, 3D plate, 21 primitives | Design | `mo-design-signature` |
-| Lenis smooth scroll, GSAP `ScrollTrigger`, `LazyMotion`, 60fps budget | Design | `mo-design-motion` |
-| Analyzing URL, screenshot, or `.zip` showcase into Taste Vault `0A–0G` | Design | `mo-taste-add` |
-| Multi-page routes, navbars (`details.so` Capsule/Split-Media), menus | Frontend | `mo-fe-ia-nav` |
-| `/admin` Sidebar routes, Dialog/Sheet CRUD, TanStack Table + `nuqs` | Frontend | `mo-fe-dashboard` |
-| Next.js `generateMetadata`, `sitemap`, `robots`, JSON-LD, `/admin/seo` | Frontend | `mo-fe-seo` |
-| Auth/RBAC guards, `DOMPurify`, CSP/headers, magic-byte uploads, rate limit | Security | `mo-sec-shield` |
-| Running 3-layer pre-ship QA (`lint`, Chrome trace/CLS, `mobrain-reviewer`) | QA | `mo-review`, `mo-qa-audit` |
+| Ambiguous scope, new product/feature forks | Core (`core`) | `mo-grill` |
+| Ingest article, blog URL, talk, repo, or `.zip` to upgrade/expand team | Core (`core`) | `mo-ingest` |
+| Quick rule correction or team preference | Core (`core`) | `mo-learn` |
+| Unlisted npm package evaluation | Architect (`engineering`) | `mo-research-pkg` |
+| Scaffolding Next.js app, `PRODUCT.md` / `DESIGN.md` | Architect (`engineering`) | `mo-arch-init` |
+| Drizzle schemas, `server-only` `dal/`, Server Actions, APIs | Architect (`engineering`) | `mo-arch-backend` |
+| Public palette, typography, AR/EN RTL, Anti-Slop, Taste Vault | Design (`design`) | `mo-design-system` |
+| Living Hero (`LH1–LH5`), WebGL/3D stage, 21 60fps primitives | Design (`design`) | `mo-design-signature` |
+| Lenis smooth scroll, GSAP `ScrollTrigger`, `LazyMotion` | Design (`design`) | `mo-design-motion` |
+| Distill URL, screenshot, or `.zip` into Taste Vault | Design (`design`) | `mo-taste-add` |
+| Multi-page IA, bespoke 0-CLS navbars (`details.so`), drawers | Frontend (`engineering`) | `mo-fe-ia-nav` |
+| `/admin` Sidebar routes, Dialog/Sheet CRUD, TanStack Table + `nuqs` | Frontend (`engineering`) | `mo-fe-dashboard` |
+| Auth/RBAC guards, `DOMPurify`, CSP, magic-byte uploads, rate limit | Security (`engineering`) | `mo-sec-shield` |
+| Next.js `metadata`, `sitemap`, `robots`, JSON-LD, RSC AI crawlers, `/admin/seo` | SEO (`growth`) | `mo-seo-tech` |
+| Bilingual AR/EN keyword research, pillar-clusters, AEO answers, GEO citations | SEO (`growth`) | `mo-seo-content` |
+| ICP positioning, concrete AR/EN landing/launch/email copywriting | Marketing (`growth`) | `mo-mkt-copy` |
+| Landing/form/pricing CRO audit, GA4/UTM taxonomy, A/B experiments | Marketing (`growth`) | `mo-mkt-cro` |
+| Pre-ship QA (`lint --strict`, 4-viewport RTL Chrome trace, `mobrain-reviewer`) | QA (`engineering`) | `mo-review`, `mo-qa-audit` |
 
 ## 3. Non-Negotiable Leadership Habits
 

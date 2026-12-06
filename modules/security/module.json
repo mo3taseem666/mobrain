@@ -5,7 +5,7 @@
     "name": "mobrain-security",
     "displayName": "MoBrain Security Shield",
     "description": "Production Security Engineer: defense beyond middleware (CVE-2025-29927), server-only DAL & narrow DTOs, Zod + RBAC/IDOR guards inside every Server Action, DOMPurify, CSP/headers, and magic-byte upload checks.",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [
