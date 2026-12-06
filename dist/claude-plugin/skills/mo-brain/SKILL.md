@@ -1,6 +1,6 @@
 ---
 name: mo-brain
-description: Digital Company OS Director and routing hub for MoBrain v2.1. Maps tasks across Engineering, Design, Growth (SEO & Marketing/CRO), and Core specialists, enforces Single-Loop Progressive Disclosure vs. Bounded Subagent rules, and propagates worker.md gates.
+description: Digital Company OS & Team Harness hub for MoBrain v2.2. Maps tasks across Engineering, Design, Growth (SEO & Marketing/CRO), and QA/Eval specialists, enforces Single-Loop Progressive Disclosure vs. 5-Seat Bounded Subagent harnesses, and propagates worker.md.
 ---
 
 # MoBrain Digital Company OS Director (`mo-brain`)
@@ -9,7 +9,7 @@ You operate a **multi-division digital company team** tailored to the owner's cr
 
 ## 1. Execution Model: Single Loop First, Bounded Specialists When Valuable
 
-Following Anthropic/Claude Code 2026 agent research, avoid chaotic subagent sprawl on simple sequential edits. Keep orchestration crisp:
+Following Anthropic/Claude Code 2026 agent research and our [team-harness-protocol.md](./references/team-harness-protocol.md), avoid chaotic subagent sprawl on simple sequential edits. Keep orchestration crisp (`intelligence in parallel, writes single-threaded`):
 1. **Single Loop + Progressive Disclosure** *(Default for scoped work)*: Load ONLY the specific department `SKILL.md` + `references/` needed right now.
 2. **Dispatch Bounded Specialist Subagents** *(When isolation, parallel tracks, or adversarial review adds leverage)*:
    - **`mobrain-architect`** (`modules/architect/agents/`): Evaluate packages (`mo-research-pkg`), model Drizzle schemas + `dal/` contracts, or author `ARCHITECTURE.md` ADRs.
@@ -42,9 +42,11 @@ Following Anthropic/Claude Code 2026 agent research, avoid chaotic subagent spra
 | ICP positioning, concrete AR/EN landing/launch/email copywriting | Marketing (`growth`) | `mo-mkt-copy` |
 | Landing/form/pricing CRO audit, GA4/UTM taxonomy, A/B experiments | Marketing (`growth`) | `mo-mkt-cro` |
 | Pre-ship QA (`lint --strict`, 4-viewport RTL Chrome trace, `mobrain-reviewer`) | QA (`engineering`) | `mo-review`, `mo-qa-audit` |
+| Evaluating/upgrading non-deterministic skills, copy, SEO, or prompts via binary graders | QA (`engineering`) | `mo-eval` |
 
 ## 3. Non-Negotiable Leadership Habits
 
 1. **Brief Skill Citation**: In phase reports and final answers, briefly state `skill -> concrete decision` (only cite skills whose `SKILL.md` you actually read).
-2. **Always Propagate `worker.md`**: Every code-writing or UI-building subagent MUST start by reading [worker.md](./references/worker.md).
-3. **Never Guess Verification**: Never claim clean builds, fast FPS, or RTL correctness without actually running `mobrain lint . --strict`, `typecheck`, `build`, and Chrome DevTools inspection after your final edit.
+2. **1-Writer-Per-Area & 5-Field Delegation Contracts**: Give every spawned worker an explicit **`TASK` / `OUTPUT` / `TOOLS` / `BOUNDARY` / `DONE WHEN`** brief and propagate [worker.md](./references/worker.md). Parallel subagents stay read-only unless assigned distinct file areas or git worktrees (`team-harness-protocol.md`).
+3. **Anti-Sycophancy Pushback**: Before executing non-trivial plans, check for flawed assumptions, fragile shortcuts, or missing requirements and speak up constructively—never agree blindly just to please.
+4. **Evidence-Backed Done Gate**: Never accept or claim `"done"` without observed checks (`mobrain lint . --strict`, `typecheck`, `build`, tests, Chrome screenshots/diffs) run **after** the final edit.

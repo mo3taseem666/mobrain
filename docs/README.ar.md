@@ -33,7 +33,7 @@
 | **Claude Code** | `npx mobrain install --claude` | `.claude/skills/` و`.claude/agents/` (7 متخصصين) و`CLAUDE.md` وحارس التثبيت (`PreToolUse`) واللينتر |
 | **Cursor** | `npx mobrain install --cursor` | ملفات `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`) و`.agents/skills/` و`AGENTS.md` |
 | **OpenAI Codex / المشروع العام** | `npx mobrain install --codex` *(أو `npx mobrain install --divisions growth`)* | `.agents/skills/` و`.agents/agents/` و`AGENTS.md` المدمج بأمان و`.agents/scripts/mobrain-lint.mjs` |
-| **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 20 القياسية (`SKILL.md` + `references/`) |
+| **Windsurf / Copilot / 35+ أداة (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | جميع المهارات الـ 21 القياسية (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | أقسام الشركة الـ 8 (`core`, `architect`, `design`, `frontend`, `security`, `qa`, `seo`, `marketing`) بالـ Hooks والمتخصصين في `~/.gemini/config/plugins/` |
 | **فحص الكود من أي تيرمنال أو CI** | `npx mobrain lint . --strict` | فحص ميكانيكي لـ 47 قاعدة أمان وأداء وتصميم (بدون dependencies) |
 
@@ -57,19 +57,19 @@ npm run doctor
 
 ---
 
-## دليل القطاعات والأقسام والمهارات (5 قطاعات · 8 أقسام مفعّلة · 20 Skill)
+## دليل القطاعات والأقسام والمهارات (5 قطاعات · 8 أقسام مفعّلة · 21 Skill)
 
 ### 1. القيادة المركزية (`core/` -> `mobrain-core`)
-- **`mo-brain`**: العقل المركزي وجدول توجيه قطاعات الشركة وبروتوكول `worker.md` للـ Subagents.
-- **`mo-grill`**: استجواب هندسي/تجاري سؤال بسؤال (مع توصية لكل سؤال) لتوليد `PRODUCT.md` و `GLOSSARY.md`.
+- **`mo-brain`**: العقل المركزي، جدول توجيه قطاعات الشركة، وبروتوكول **5-Seat Team Harness** (كاتب واحد لكل نطاق، عقود من 5 حقول، ومقاومة المجاملة العمياء).
+- **`mo-grill`**: بناء **5-Part Brief** واضح + استجواب سؤال بسؤال لتوليد `PRODUCT.md` و `GLOSSARY.md`.
 - **`mo-ingest`**: خط استقبال وهضم المقالات (برمجة، SEO، تسويق، مبيعات، منتج) أو ملفات `.zip` وتحويلها لقواعد ومهارات أو ترقية أقسام جديدة تلقائياً.
-- **`mo-learn`**: لما تقوله "متعملش كذا تاني" أو "عايزين نعتمد القاعدة دي"، بيحدث المستودع هنا ويعيد المزامنة أوتوماتيك.
+- **`mo-learn`**: حلقة تحويل كل غلطة متكررة لقواعد دائمة + السبب (`Rule + Why`) ومراجعة دفعات التحسين في `proposed/`.
 
 ### 2. قطاع الهندسة (`engineering`): المعمارية والفرونت والأمان والجودة
 - **`architect` (`mobrain-architect`)**: `mo-arch-init` (تأسيس Next.js + Drizzle + Better Auth) + `mo-arch-backend` (عقود الجداول والـ Server Actions) + `mo-research-pkg` (حارس المكتبات).
 - **`frontend` (`mobrain-frontend-eng`)**: `mo-fe-ia-nav` (صفحات متعددة و Navbars بارتفاع ثابت `0` CLS بدون Lenis lag) + `mo-fe-dashboard` (Routes مستقلة، Smart Dialog/Sheet CRUD، TanStack Table + `nuqs`).
 - **`security` (`mobrain-sec-auditor`)**: `mo-sec-shield` (`dal/` بـ `server-only`، Auth/RBAC/IDOR + Zod، تعقيم `DOMPurify`، CSP ورفع الملفات الآمن).
-- **`qa` (`mobrain-reviewer`)**: `mo-review` و `mo-qa-audit` (فحص `mobrain lint --strict` لـ 47 قاعدة + متصفح فعلي 4 مقاسات و RTL + Performance Trace + Fresh-Context Review).
+- **`qa` (`mobrain-reviewer`)**: `mo-review` و `mo-qa-audit` (فحص 47 قاعدة + متصفح 4 مقاسات و RTL + مراجعة بعين جديدة معزولة) + **`mo-eval`** (اختبارات تقييم ثنائية `PASS/FAIL` بمعاير إحصائية `6–0 / 8–1 / 10–2`).
 
 ### 3. قطاع التصميم (`design`) — *`mobrain-art-director`*
 - **`mo-design-system`**: منع AI Slop + عربي/إنجليزي RTL-First + Personal Taste Vault (`0A`–`0G` بما فيها *Material Flask*).

@@ -4,14 +4,14 @@
   "plugin": {
     "name": "mobrain-qa",
     "displayName": "MoBrain QA (Verifier & Reviewer)",
-    "description": "Principal QA & Release Verifier: 47-rule deterministic mobrain lint --strict, multi-viewport + RTL + Performance trace audits, route scroll resets (R22), and fresh-context adversarial two-axis review.",
-    "version": "2.1.0",
+    "description": "Principal QA & Eval Verifier: 47-rule strict linter, multi-viewport + RTL + Performance trace audits, route scroll resets (R22), clean-context adversarial review, and binary PASS/FAIL skill evals (mo-eval).",
+    "version": "2.2.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [
       "Run the 3-layer pre-delivery QA audit (/mo-qa-audit) with 4-viewport RTL Chrome checks and Lighthouse trace",
-      "Run a fresh-context two-axis review (/mo-review) against MoBrain standards and PRODUCT.md/DESIGN.md",
-      "Execute npx mobrain lint . --strict across the project and fix every Floor or Reflex violation"
+      "Run a fresh-context two-axis review (/mo-review) with SHIP / FIX / START OVER verdict",
+      "Build binary PASS/FAIL evals and paired sign-test graders (/mo-eval) for copy, SEO, or prompts"
     ]
   }
 }

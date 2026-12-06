@@ -5,7 +5,7 @@
     "name": "mobrain-architect",
     "displayName": "MoBrain Architect",
     "description": "Principal Architecture & Stack Strategist: Research-Before-Install gates, Next.js full-stack initialization, Drizzle schemas, server-only DAL contracts, and API design.",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [

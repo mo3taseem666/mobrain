@@ -53,7 +53,7 @@ flowchart TD
 | **Claude Code** | `npx mobrain install --claude` | `.claude/skills/`, `.claude/agents/` (7 specialists), `CLAUDE.md`, `PreToolUse` Bash install gate, & linter |
 | **Cursor** | `npx mobrain install --cursor` | `.cursor/rules/mobrain-*.mdc` (`alwaysApply: true`), `.agents/skills/`, `AGENTS.md`, & linter |
 | **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, `.agents/agents/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
-| **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 20 modular Agent Skills (`SKILL.md` + `references/`) |
+| **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 21 modular Agent Skills (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | Modular Company OS plugins (`mobrain-core` + 7 division plugins) in `~/.gemini/config/plugins/` |
 | **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 47-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
 
@@ -75,7 +75,7 @@ npm run sync:all
 ### Registries & Marketplaces
 - **npm Registry**: [npmjs.com/package/mobrain](https://www.npmjs.com/package/mobrain) (`npx mobrain install`, `npx mobrain lint . --strict`).
 - **Claude Code Marketplace**: `.claude-plugin/marketplace.json` points directly to `./dist/claude-plugin` (including dual-protocol hooks).
-- **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 20 skills cleanly.
+- **Agent Skills CLI (`skills.sh`)**: `npx skills add mo3taseem666/mobrain` auto-discovers all 21 skills cleanly.
 - **npm & Publishing Guide**: See [docs/publishing-npm.md](./docs/publishing-npm.md).
 
 ---
@@ -88,7 +88,7 @@ npm run sync:all
 | `modules/architect/` | `mobrain-architect` | `engineering` | **Active** | Next.js scaffold (`mo-arch-init`), Drizzle/API contracts (`mo-arch-backend`), `mo-research-pkg`, `mobrain-architect` |
 | `modules/frontend/` | `mobrain-frontend` | `engineering` | **Active** | Multi-page IA & 0-CLS navbars (`mo-fe-ia-nav`), `/admin` DataTable CMS (`mo-fe-dashboard`), `mobrain-frontend-eng` |
 | `modules/security/` | `mobrain-security` | `engineering` | **Active** | `server-only` DAL, auth+RBAC+Zod actions, CSP, DOMPurify, uploads (`mo-sec-shield`), `mobrain-sec-auditor` |
-| `modules/qa/` | `mobrain-qa` | `engineering` | **Active** | Adversarial 2-axis review (`mo-review`), 4-viewport/RTL + Lighthouse audit (`mo-qa-audit`), `mobrain-reviewer` |
+| `modules/qa/` | `mobrain-qa` | `engineering` | **Active** | Clean-context review (`mo-review`), 4-viewport/RTL + Lighthouse audit (`mo-qa-audit`), binary PASS/FAIL `mo-eval`, `mobrain-reviewer` |
 | `modules/design/` | `mobrain-design` | `design` | **Active** | Anti-AI-Slop + AR/EN RTL, Taste Vault (`0G` Material Flask), 21 60fps primitives, GSAP/Lenis, `mobrain-art-director` |
 | `modules/seo/` | `mobrain-seo` | `growth` | **Active** | RSC AI crawlability, `sitemap`/JSON-LD, `/admin/seo` (`mo-seo-tech`), SEO+AEO+GEO strategy (`mo-seo-content`), `mobrain-seo-strategist` |
 | `modules/marketing/` | `mobrain-marketing` | `growth` | **Active** | ICP positioning & bilingual copy (`mo-mkt-copy`), conversion CRO & GA4/UTM (`mo-mkt-cro`), `mobrain-growth-marketer` |
@@ -102,15 +102,15 @@ npm run sync:all
 
 ---
 
-## Skills Index (`20 Active Skills`)
+## Skills Index (`21 Active Skills`)
 
-### `core/` (Company OS Brain & Knowledge Pipeline)
+### `core/` (Company OS Brain, Team Harness & Knowledge Pipeline)
 | Skill | Mode | Purpose |
 | :--- | :--- | :--- |
-| `mo-brain` | Router | Multi-division Company OS trigger routing + `worker.md` contract propagation |
-| `mo-grill` | User-invoked | One-question-at-a-time alignment interview -> `PRODUCT.md` + `GLOSSARY.md` |
+| `mo-brain` | Router | Multi-division Company OS router, 5-Seat Team Harness (`1` writer per area + `5`-field contracts), `worker.md` |
+| `mo-grill` | User-invoked | 5-Part New-Hire Brief + one-question alignment + anti-sycophancy pushback -> `PRODUCT.md` |
 | `mo-ingest` | User-invoked | Ingests articles, URLs, talks, and zips into existing or newly graduated company departments |
-| `mo-learn` | User-invoked | Turns quick corrections and preferences into permanent rules/skills + re-syncs |
+| `mo-learn` | User-invoked | Failure-to-Harness rule+why loop, `proposed/` batch dreaming, & instant plugin re-sync |
 
 ### `modules/architect/` (`engineering` · `mobrain-architect`)
 | Skill | Mode | Purpose |
@@ -133,8 +133,9 @@ npm run sync:all
 ### `modules/qa/` (`engineering` · `mobrain-reviewer`)
 | Skill | Mode | Purpose |
 | :--- | :--- | :--- |
-| `mo-review` | User-invoked | Deterministic lint + fresh-context two-axis review (`mobrain-reviewer`) |
+| `mo-review` | User-invoked | Deterministic lint + clean-context diff+contract review (`SHIP` / `FIX` / `START OVER`) |
 | `mo-qa-audit` | User-invoked | 3-layer pre-delivery audit: `mobrain lint --strict` + 4-viewport/RTL + Lighthouse trace |
+| `mo-eval` | User & Model | Trace-backed binary `PASS`/`FAIL` graders, cross-model judging, & `6–0 / 8–1 / 10–2` paired sign tests |
 
 ### `modules/design/` (`design` · `mobrain-art-director`)
 | Skill | Mode | Purpose |

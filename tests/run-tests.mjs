@@ -171,7 +171,7 @@ test("6. session-start.mjs emits valid Antigravity SessionStart injectSteps cont
   const out = JSON.parse(res.stdout);
   assert.ok(Array.isArray(out.injectSteps));
   assert.ok(typeof out.injectSteps[0]?.systemMessage?.systemMessage === "string");
-  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("MoBrain v2.1 Digital Company OS"));
+  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("MoBrain v2.2 Digital Company OS"));
   assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("8 departments"));
 });
 
@@ -208,6 +208,7 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     assert.ok(existsSync(path.join(secPluginDir, "skills", "mo-sec-shield", "SKILL.md")));
     assert.ok(existsSync(path.join(secPluginDir, "agents", "mobrain-sec-auditor.md")));
     assert.ok(existsSync(path.join(qaPluginDir, "skills", "mo-qa-audit", "SKILL.md")));
+    assert.ok(existsSync(path.join(qaPluginDir, "skills", "mo-eval", "SKILL.md")));
     assert.ok(existsSync(path.join(qaPluginDir, "agents", "mobrain-reviewer.md")));
     assert.ok(existsSync(path.join(seoPluginDir, "skills", "mo-seo-tech", "SKILL.md")));
     assert.ok(existsSync(path.join(seoPluginDir, "skills", "mo-seo-content", "SKILL.md")));
@@ -239,6 +240,7 @@ test("7. sync.mjs cleanly generates antigravity, project, and portable targets",
     assert.ok(updatedAgents.includes("# Next.js Official Docs Pointer"));
     assert.ok(updatedAgents.includes("<!-- MOBRAIN:START -->"));
     assert.ok(existsSync(path.join(projDest, ".agents", "skills", "mo-seo-tech", "SKILL.md")));
+    assert.ok(existsSync(path.join(projDest, ".agents", "skills", "mo-eval", "SKILL.md")));
     assert.ok(existsSync(path.join(projDest, ".agents", "skills", "mo-mkt-copy", "SKILL.md")));
     assert.ok(existsSync(path.join(projDest, ".agents", "agents", "mobrain-architect.md")));
     assert.ok(existsSync(path.join(projDest, ".agents", "agents", "mobrain-seo-strategist.md")));
@@ -1250,7 +1252,7 @@ export function MotionShell() {
   }
 });
 
-test("23. Company OS v2.1 structure (5 divisions, 8 active departments, 20 skills, 7 specialists, SEO/Marketing, & Material Flask DNA)", () => {
+test("23. Company OS v2.2 structure (5 divisions, 8 active departments, 21 skills, 7 specialists, Harness & mo-eval, & Material Flask DNA)", () => {
   const cfg = JSON.parse(readFileSync(path.join(REPO_ROOT, "mobrain.config.json"), "utf8"));
   const entries = Object.entries(cfg.modules);
   assert.equal(entries.length, 15, `Expected 15 modules configured, got ${entries.length}`);
@@ -1287,6 +1289,7 @@ test("23. Company OS v2.1 structure (5 divisions, 8 active departments, 20 skill
     "modules/security/skills/mo-sec-shield/SKILL.md",
     "modules/qa/skills/mo-review/SKILL.md",
     "modules/qa/skills/mo-qa-audit/SKILL.md",
+    "modules/qa/skills/mo-eval/SKILL.md",
     "modules/seo/skills/mo-seo-tech/SKILL.md",
     "modules/seo/skills/mo-seo-content/SKILL.md",
     "modules/marketing/skills/mo-mkt-copy/SKILL.md",
@@ -1322,6 +1325,21 @@ test("23. Company OS v2.1 structure (5 divisions, 8 active departments, 20 skill
   );
   assert.match(catalog, /TopographicMistCanvas/);
   assert.match(catalog, /RotatingWireframeCanvas/);
+
+  const harness = readFileSync(
+    path.join(REPO_ROOT, "core/skills/mo-brain/references/team-harness-protocol.md"),
+    "utf8"
+  );
+  assert.match(harness, /DONE WHEN/);
+  assert.match(harness, /single-threaded/i);
+
+  const evalPlaybook = readFileSync(
+    path.join(REPO_ROOT, "modules/qa/skills/mo-eval/references/eval-and-grading-playbook.md"),
+    "utf8"
+  );
+  assert.match(evalPlaybook, /6–0/);
+  assert.match(evalPlaybook, /8–1/);
+  assert.match(evalPlaybook, /10–2/);
 });
 
 test("24. CLI & sync --divisions filtering installs only Core + target division departments cleanly", () => {

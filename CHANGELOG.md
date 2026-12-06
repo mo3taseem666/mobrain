@@ -4,6 +4,18 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-06
+
+### Added & Hardened — Harness Engineering, Binary Skill Evals (`mo-eval`) & Context Memory Discipline
+*Ingested & battle-hardened from **@0xPontiuz** ("Harness Engineering: How to Build AI Agent Teams That Actually Work") & **@gregisenberg** ("How to get dangerously good with AI agents", hardened with Semanalia's statistical audit):*
+- **5-Seat Multi-Agent Team Harness (`core/skills/mo-brain/references/team-harness-protocol.md`)**:
+  - Formalized **Lead / Reader (parallel, read-only) / Builder (`1` writer per file slice/worktree) / Clean-Context Reviewer / Verifier** ("Intelligence in parallel, writes single-threaded"), mandatory **5-Field Delegation Contracts** (`TASK`, `OUTPUT`, `TOOLS`, `BOUNDARY`, `DONE WHEN`), shared state files (`PLAN.md`, append-only `DECISIONS.md`, `PROGRESS.md`, `< 1`-page `HANDOFF.md`), `T0 -> T3` escalation, hard exit on budget hits, and draft-first automation gates (`10` clean runs before auto-send).
+- **New `mo-eval` Skill (`modules/qa/skills/mo-eval/`)**:
+  - Added binary `PASS`/`FAIL` grading rubrics (`3–6` real-failure questions, banning `1–5` scales), blind pairwise A/B grading, cross-model judge calibration (`10` manual cases), `3x` variance + cost logging, **statistically hardened paired sign-test acceptance (`6–0`, `8–1`, `10–2` at `p < 0.05` — rejecting `+18` random-noise overfitting)**, and locked-test (`cases/` + `holdouts/` + `grader.md` read-only) iteration loops.
+- **Hardened Clean-Context Reviewer (`mobrain-reviewer.md`) & Core Workflows (`mo-grill`, `mo-learn`, `mo-taste-add`, `mo-mkt-copy`)**:
+  - Enforced strict clean-context reviewer isolation (contract + `git diff` + proof ONLY), evidence-backed `"done"` claims, and `PASS (SHIP)` / `FAIL (FIX)` / `FAIL (START OVER)` verdicts.
+  - Upgraded `mo-grill` with **5-Part New-Hire Briefs** + **Anti-Sycophancy Pushback**, `mo-learn` with **Failure-to-Harness** + `"Rule + Why"` + `proposed/` batch dreaming, `mo-taste-add` with rejection-driven taste logs, and `mo-mkt-copy` with lazy `< 1`-page `voice.md`/`facts.md` discipline banning secrets/PII in cloud files and bloated prompt-cost context dumps (`21` total skills, `24/24` tests passing).
+
 ## [2.1.0] - 2026-12-06
 
 ### Added & Changed — Multi-Division Digital Company OS (`SEO` & `Marketing` Active)

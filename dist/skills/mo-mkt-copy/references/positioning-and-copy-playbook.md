@@ -49,3 +49,13 @@ Fill this before writing hero copy (derive strictly from `PRODUCT.md` or user in
   4. `Day 9`: Objection & comparison clarity (*build vs. buy / manual vs. automated*).
   5. `Day 13`: Direct offer / consultation invite with clear summary of unlocked value.
 - **Launch Checklist Sequence (`T-7 -> T+7`)**: Waitlist/tease -> Partner & social proof -> Direct buyer launch -> Customer case vignette -> Objection Q&A recap.
+
+---
+
+## 5. Lazy Brand Memory Discipline (`voice.md` & `facts.md`)
+
+When maintaining ongoing brand messaging inside a repository, keep optional brand memory lean and isolated from coding context:
+- **Load Lazily & Cap at `< 1` Page Each**: Read `voice.md` / `facts.md` ONLY when drafting marketing copy, emails, or positioning—never inject general narrative prose into engineering turns (`where repository studies show bloated context files add >20% token cost without improving code success`).
+- **Examples Teach Faster Than Adjectives**: Put `3` real owner-approved passages + `3` real rejected passages inside `voice.md` rather than vague mood words.
+- **Dated Verifiable `facts.md` + "Rule + Why"**: Every fact carries an ISO date (`[2026-12-06]`), conflicts halt for confirmation, and rules explain *why* (`"Never estimate metric rows, because sales forwards these briefs verbatim"`).
+- **Zero Secrets / Client PII in Cloud Files**: Never put passwords, billing details, raw client emails, phone numbers, or sensitive deal pricing in synced markdown folders.

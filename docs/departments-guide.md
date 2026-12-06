@@ -1,4 +1,4 @@
-# Active Departments Guide (`v2.1.0`)
+# Active Departments Guide (`v2.2.0`)
 
 A compact reference of all 7 specialist execution departments working alongside `mobrain-core`.
 
@@ -15,7 +15,8 @@ A compact reference of all 7 specialist execution departments working alongside 
 - **Security (`modules/security/` -> `mobrain-sec-auditor`)**:
   - `mo-sec-shield`: Auth/RBAC/IDOR + Zod inside every Server Action & Route Handler (`F12`, never middleware-only), `"use cache"` `DOMPurify` (`F10`), CSP headers, magic-byte upload checks, rate limits, `isSafeRelativePath()` redirects.
 - **QA (`modules/qa/` -> `mobrain-reviewer`)**:
-  - `mo-qa-audit` & `mo-review`: 47-rule deterministic scanner (`npx mobrain lint . --strict`), Chrome 4-viewport + RTL + live AR↔EN click + `R22` scroll reset + Performance trace checks, and fresh-context adversarial two-axis review.
+  - `mo-qa-audit` & `mo-review`: 47-rule deterministic scanner (`npx mobrain lint . --strict`), Chrome 4-viewport + RTL + live AR↔EN click + `R22` scroll reset + Performance trace checks, and clean-context review (`contract + diff + test logs` only -> `SHIP / FIX / START OVER`).
+  - `mo-eval`: Trace-backed binary `PASS`/`FAIL` graders, blind pairwise comparison, cross-model judge calibration, paired sign-test statistics (`6–0 / 8–1 / 10–2`), and locked-test refinement loops.
 
 ---
 

@@ -11,6 +11,6 @@ Load matching skills lazily via **Progressive Disclosure**; pass [worker.md](../
 
 ## Roster (`division:dept -> specialist`)
 - `core`:`core` (`mo-brain,mo-grill,mo-learn,mo-ingest`)
-- `engineering`:`architect`->`mobrain-architect` | `frontend`->`mobrain-frontend-eng` | `security`->`mobrain-sec-auditor` | `qa`->`mobrain-reviewer`
+- `engineering`:`architect`->`mobrain-architect` | `frontend`->`mobrain-frontend-eng` | `security`->`mobrain-sec-auditor` | `qa`->`mobrain-reviewer` (`mo-eval`)
 - `design`:`design`->`mobrain-art-director`
 - `growth`:`seo`->`mobrain-seo-strategist` | `marketing`->`mobrain-growth-marketer`

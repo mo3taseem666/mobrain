@@ -1,6 +1,6 @@
 # MoBrain v2.1 — Multi-Division Digital Company OS
 
-Rather than dumping engineering, design, SEO, and marketing into one monolith—or limiting MoBrain to coding only—**MoBrain v2.1** mirrors a complete **5-Division Digital Company** (`Core`, `Engineering`, `Design`, `Growth`, `Business`) with **8 active departments**, **20 skills**, **7 bounded specialist subagents**, and **7 pre-wired expansion slots**.
+Rather than dumping engineering, design, SEO, and marketing into one monolith—or limiting MoBrain to coding only—**MoBrain v2.2** mirrors a complete **5-Division Digital Company** (`Core`, `Engineering`, `Design`, `Growth`, `Business`) with **8 active departments**, **21 skills**, **7 bounded specialist subagents**, and **7 pre-wired expansion slots**.
 
 ---
 
@@ -12,7 +12,7 @@ Rather than dumping engineering, design, SEO, and marketing into one monolith—
 | **Engineering** | `architect` | `mobrain-architect` | `mo-arch-init`, `mo-arch-backend`, `mo-research-pkg` | `mobrain-architect` | Stack selection, Drizzle PostgreSQL schemas, `server-only` `dal/`, APIs |
 | **Engineering** | `frontend` | `mobrain-frontend` | `mo-fe-ia-nav`, `mo-fe-dashboard` | `mobrain-frontend-eng` | Multi-page App Router routes, `0`-CLS `details.so` navbars, RTL, `/admin` UX |
 | **Engineering** | `security` | `mobrain-security` | `mo-sec-shield` | `mobrain-sec-auditor` | Auth/RBAC/IDOR inside every action, `"use cache"` `DOMPurify`, CSP, uploads |
-| **Engineering** | `qa` | `mobrain-qa` | `mo-review`, `mo-qa-audit` | `mobrain-reviewer` | 47-rule linter, multi-viewport + RTL Chrome trace, `R22` scroll reset, 2-axis review |
+| **Engineering** | `qa` | `mobrain-qa` | `mo-review`, `mo-qa-audit`, `mo-eval` | `mobrain-reviewer` | 47-rule linter, multi-viewport Chrome trace, clean-context review, binary `mo-eval` graders |
 | **Design** | `design` | `mobrain-design` | `mo-design-system`, `mo-design-signature`, `mo-design-motion`, `mo-taste-add` | `mobrain-art-director` | Taste Vault (`0A–0G`), Dials (`8/8/7/4`), 21 60fps primitives, `100svh` Hero |
 | **Growth** | `seo` | `mobrain-seo` | `mo-seo-tech`, `mo-seo-content` | `mobrain-seo-strategist` | RSC AI crawlability (`GPTBot`/`ClaudeBot`), `sitemap`/JSON-LD, `/admin/seo`, AEO/GEO |
 | **Growth** | `marketing` | `mobrain-marketing` | `mo-mkt-copy`, `mo-mkt-cro` | `mobrain-growth-marketer` | ICP positioning, non-cliché AR/EN copy, conversion CRO, GA4/UTM, A/B experiments |
@@ -21,13 +21,13 @@ Rather than dumping engineering, design, SEO, and marketing into one monolith—
 
 ---
 
-## 2. Single-Loop vs. Specialist Subagent Rule
+## 2. The 5-Seat Team Harness & Delegation Protocol
 
-1. **Direct Single Loop (`Default`)**: Small or sequential tasks run in one crisp loop using Progressive Disclosure (`SKILL.md` loaded on-demand), avoiding token-heavy agent handoff bloat.
-2. **Spawn Specialists (`Parallel / Isolated / Adversarial`)**:
-   - Dispatch `mobrain-architect` + `mobrain-art-director` upfront for `ARCHITECTURE.md` and `DESIGN.md` / Hero sign-off.
-   - Dispatch `mobrain-frontend-eng` for UI implementation paired with `mobrain-seo-strategist` + `mobrain-growth-marketer` for search/AEO/GEO structure & conversion copy.
-   - Dispatch `mobrain-sec-auditor` and `mobrain-reviewer` in fresh context before release (`PASS` verdict + `mobrain lint . --strict`).
+1. **Direct Single Loop (`Default`)**: Small or sequential tasks run in one crisp loop (`T0`) using Progressive Disclosure (`SKILL.md` loaded on-demand), avoiding bloated cross-agent churn.
+2. **Intelligence in Parallel, Writes Single-Threaded (`team-harness-protocol.md`)**:
+   - Dispatch parallel **Readers** (`read-only`) + scoped **Builders** (`1` writer per file slice/worktree) using explicit **5-Field Contracts** (`TASK`, `OUTPUT`, `TOOLS`, `BOUNDARY`, `DONE WHEN`).
+   - Dispatch **Clean-Context Reviewer** (`mobrain-reviewer`: sees ONLY contract + `git diff` + test/lint proof, never builder chat -> verdict `PASS (SHIP)` / `FAIL (FIX)` / `FAIL (START OVER)`) and **Verifier** (`npx mobrain lint --strict`, `typecheck`, `build`, Chrome traces).
+   - Keep optional project memory files (`me.md`, `voice.md`, `facts.md`, `taste.md`) lazy (`< 1` page, on-demand only) and strip credentials/client PII from cloud markdown.
 
 ---
 
