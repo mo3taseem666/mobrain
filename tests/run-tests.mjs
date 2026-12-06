@@ -171,7 +171,7 @@ test("6. session-start.mjs emits valid Antigravity SessionStart injectSteps cont
   const out = JSON.parse(res.stdout);
   assert.ok(Array.isArray(out.injectSteps));
   assert.ok(typeof out.injectSteps[0]?.systemMessage?.systemMessage === "string");
-  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("MoBrain v2.2 Digital Company OS"));
+  assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("MoBrain v2.3 Digital Company OS"));
   assert.ok(out.injectSteps[0].systemMessage.systemMessage.includes("8 departments"));
 });
 
@@ -1368,5 +1368,261 @@ test("24. CLI & sync --divisions filtering installs only Core + target division 
     assert.equal(existsSync(path.join(cliProjDir, ".agents", "skills", "mo-fe-ia-nav")), false);
   } finally {
     rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test("25. F13, F14, and F15 Floor rules catch unprotected mutating API routes, open redirects, and unguarded DAL modules", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-sec-floor-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app", "api", "invoices"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "app", "login"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "dal"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+
+    writeFileSync(path.join(tmpDir, "public", "images", "hero.webp"), "stub");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function robots() { return { rules: [] }; }\n");
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function sitemap() { return []; }\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import type { Metadata } from "next";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+const display = Cormorant_Garamond({ subsets: ["latin"], weight: "500" });
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], weight: "400" });
+export const metadata: Metadata = { title: "Fixture" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" className={\`\${display.className} \${body.className}\`}><body>{children}</body></html>;
+}
+`
+    );
+
+    // 1. Mutating API route without auth or Zod (F13)
+    writeFileSync(
+      path.join(tmpDir, "app", "api", "invoices", "route.ts"),
+      `import { NextResponse } from "next/server";
+export async function POST(req: Request) {
+  const body = await req.json();
+  return NextResponse.json({ created: body });
+}
+export async function DELETE(req: Request) {
+  return NextResponse.json({ deleted: true });
+}
+`
+    );
+
+    // 2. Unvalidated searchParams open redirect (F14)
+    writeFileSync(
+      path.join(tmpDir, "app", "login", "page.tsx"),
+      `import { redirect } from "next/navigation";
+export default function LoginRedirect(url: URL) {
+  const nextUrl = url.searchParams.get("next") ?? "/dashboard";
+  redirect(nextUrl);
+}
+`
+    );
+
+    // 3. DAL touching DB without `import "server-only"` (F15)
+    writeFileSync(
+      path.join(tmpDir, "dal", "users.ts"),
+      `import { db } from "@/db";
+export async function listUsers() {
+  return db.query.users.findMany();
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 2, `Expected exit 2 for Floor violations, got ${failRes.status}:\n${failRes.stdout}`);
+    const failIds = new Set(JSON.parse(failRes.stdout).findings.map((f) => f.id));
+    assert.ok(failIds.has("F13-UNPROTECTED-API-ROUTE"), "Expected F13-UNPROTECTED-API-ROUTE");
+    assert.ok(failIds.has("F14-OPEN-REDIRECT"), "Expected F14-OPEN-REDIRECT");
+    assert.ok(failIds.has("F15-DAL-MISSING-SERVER-ONLY"), "Expected F15-DAL-MISSING-SERVER-ONLY");
+
+    // Fixed counterparts must pass cleanly
+    writeFileSync(
+      path.join(tmpDir, "app", "api", "invoices", "route.ts"),
+      `import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireSession } from "@/lib/auth";
+const createSchema = z.object({ amount: z.number().positive() });
+export async function POST(req: Request) {
+  await requireSession();
+  const parsed = createSchema.safeParse(await req.json());
+  if (!parsed.success) return NextResponse.json({ error: "Invalid" }, { status: 400 });
+  return NextResponse.json({ created: parsed.data });
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "login", "page.tsx"),
+      `import { redirect } from "next/navigation";
+import { isSafeRelativePath } from "@/lib/security";
+export default function LoginRedirect(url: URL) {
+  const candidate = url.searchParams.get("next");
+  redirect(candidate && isSafeRelativePath(candidate) ? candidate : "/dashboard");
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "dal", "users.ts"),
+      `import "server-only";
+import { db } from "@/db";
+export async function getUserPublic(id: string) {
+  return db.select({ id: users.id, role: users.role }).from(users);
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(passRes.status, 0, `Expected exit 0 after F13-F15 fixes, got ${passRes.status}:\n${passRes.stdout}`);
+    const passReport = JSON.parse(passRes.stdout);
+    assert.equal(passReport.counts.floor, 0);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("26. Arabic R05 cliches, R23 admin/PII analytics leaks, and R24 wide user SELECT are caught and pass when fixed", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "mobrain-r23-r24-ar-"));
+  try {
+    mkdirSyncSafe(path.join(tmpDir, "app", "(admin)", "admin"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "app", "(site)"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "components", "site"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "dal"), { recursive: true });
+    mkdirSyncSafe(path.join(tmpDir, "public", "images"), { recursive: true });
+
+    writeFileSync(path.join(tmpDir, "public", "images", "hero.webp"), "stub");
+    writeFileSync(path.join(tmpDir, "app", "robots.ts"), "export default function robots() { return { rules: [] }; }\n");
+    writeFileSync(path.join(tmpDir, "app", "sitemap.ts"), "export default function sitemap() { return []; }\n");
+    writeFileSync(
+      path.join(tmpDir, "app", "layout.tsx"),
+      `import type { Metadata } from "next";
+import { Amiri, Cairo } from "next/font/google";
+const display = Amiri({ subsets: ["arabic"], weight: "700" });
+const body = Cairo({ subsets: ["arabic"], weight: "400" });
+export const metadata: Metadata = { title: "سنان كلاود" };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="ar" dir="rtl" className={\`\${display.className} \${body.className}\`}><body>{children}</body></html>;
+}
+`
+    );
+
+    // 1. Arabic AI cliche (R05)
+    writeFileSync(
+      path.join(tmpDir, "components", "site", "HeroCopy.tsx"),
+      `export function HeroCopy() {
+  return <p>نرتقي بأعمالك نحو مستقبل رقمي مشرق وتجربة استثنائية لا مثيل لها.</p>;
+}
+`
+    );
+
+    // 2. Admin GA4 tracker + raw PII payload (R23)
+    writeFileSync(
+      path.join(tmpDir, "app", "(admin)", "admin", "layout.tsx"),
+      `"use client";
+import { GoogleAnalytics } from "@next/third-parties/google";
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  window.gtag?.("event", "lead_form_submit", { email: "ops@example.com" });
+  return <><GoogleAnalytics gaId="G-TEST1234" />{children}</>;
+}
+`
+    );
+
+    // 3. Bare db.select().from(users) (R24)
+    writeFileSync(
+      path.join(tmpDir, "dal", "users.ts"),
+      `import "server-only";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+export async function listAllUsers() {
+  return db.select().from(users);
+}
+`
+    );
+
+    const failRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(failRes.status, 1, `Expected exit 1 (Reflex) for R05/R23/R24, got ${failRes.status}:\n${failRes.stdout}`);
+    const failReport = JSON.parse(failRes.stdout);
+    const failIds = new Set(failReport.findings.map((f) => f.id));
+    assert.ok(failIds.has("R05-GENERIC-AI-COPY"), "Expected Arabic R05-GENERIC-AI-COPY");
+    assert.ok(failIds.has("R23-ANALYTICS-ADMIN-OR-PII"), "Expected R23-ANALYTICS-ADMIN-OR-PII");
+    assert.ok(failIds.has("R24-DAL-WIDE-USER-SELECT"), "Expected R24-DAL-WIDE-USER-SELECT");
+    assert.ok(failReport.findings.filter((f) => f.id === "R23-ANALYTICS-ADMIN-OR-PII").length >= 2, "Expected both /admin tracker and PII payload R23 findings");
+
+    // Clean fixes must pass --strict with exit 0
+    writeFileSync(
+      path.join(tmpDir, "components", "site", "HeroCopy.tsx"),
+      `export function HeroCopy() {
+  return <p>فوترة إلكترونية مربوطة مع فاتورة زاتكا وإقرارات الضريبة خلال ٣ دقائق.</p>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "app", "(admin)", "admin", "layout.tsx"),
+      `export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <div className="min-h-screen">{children}</div>;
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "components", "site", "AnalyticsTracker.tsx"),
+      `"use client";
+export function trackLeadSubmit() {
+  window.gtag?.("event", "lead_form_submit", { plan_tier: "growth" });
+}
+`
+    );
+    writeFileSync(
+      path.join(tmpDir, "dal", "users.ts"),
+      `import "server-only";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+export async function listUserDirectory() {
+  return db.select({ id: users.id, role: users.role }).from(users);
+}
+`
+    );
+
+    const passRes = runNode("scripts/mobrain-lint.mjs", [tmpDir, "--strict", "--json"]);
+    assert.equal(passRes.status, 0, `Expected exit 0 after R05/R23/R24 fixes, got ${passRes.status}:\n${passRes.stdout}`);
+    const passReport = JSON.parse(passRes.stdout);
+    assert.equal(passReport.counts.reflex, 0);
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("27. research-install-gate.mjs blocks shell-wrapped bypasses and allows researched wrappers", () => {
+  const hook = "core/hooks/scripts/research-install-gate.mjs";
+  const cases = [
+    { cmd: "corepack pnpm add axios", expected: "deny", mustMatch: /Discouraged/ },
+    { cmd: "npx yarn add moment", expected: "deny", mustMatch: /Discouraged/ },
+    { cmd: "sudo bun add unknown-cli", expected: "deny", mustMatch: /mo-research-pkg.*MOBRAIN_RESEARCHED=1/ },
+    { cmd: "env MOBRAIN_RESEARCHED=1 pnpm add unknown-cli", expected: "allow" },
+  ];
+
+  for (const tc of cases) {
+    const agyRes = runNode(hook, [], { toolCall: { name: "run_command", args: { CommandLine: tc.cmd } } });
+    assert.equal(agyRes.status, 0, `Antigravity hook crashed for '${tc.cmd}': ${agyRes.stderr}`);
+    const agyOut = JSON.parse(agyRes.stdout);
+    assert.equal(agyOut.decision, tc.expected, `Command '${tc.cmd}' expected ${tc.expected}, got ${agyRes.stdout}`);
+    if (tc.mustMatch) {
+      assert.match(agyOut.reason, tc.mustMatch);
+    }
+
+    const claudeRes = runNode(hook, [], {
+      hook_event_name: "PreToolUse",
+      tool_name: "Bash",
+      tool_input: { command: tc.cmd },
+    });
+    assert.equal(claudeRes.status, 0, `Claude hook crashed for '${tc.cmd}': ${claudeRes.stderr}`);
+    const claudeOut = JSON.parse(claudeRes.stdout);
+    if (tc.expected === "allow") {
+      assert.deepEqual(claudeOut, {}, `Claude allow expected {}, got ${claudeRes.stdout}`);
+    } else {
+      assert.equal(claudeOut.hookSpecificOutput?.permissionDecision, "deny");
+      if (tc.mustMatch) {
+        assert.match(claudeOut.hookSpecificOutput?.permissionDecisionReason, tc.mustMatch);
+      }
+    }
   }
 });

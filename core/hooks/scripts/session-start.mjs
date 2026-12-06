@@ -15,7 +15,7 @@ const output = {
     {
       systemMessage: {
         systemMessage:
-          "MoBrain v2.2 Digital Company OS active (8 departments across Engineering, Design, Growth: Core, Architect, Design, Frontend, Security, QA, SEO, Marketing). Team Harness: 1-writer-per-area + 5-field subagent briefs + `mo-eval` binary QA. Public defaults: DESIGN_VARIANCE=8 | HERO_ALIVE=8 | MOTION_INTENSITY=7 | VISUAL_DENSITY=4 (`mo-design-system`, `mo-design-signature`, `mo-design-motion`, `mo-fe-ia-nav`, `mo-seo-tech`, `mo-seo-content`, `mo-mkt-copy` — 0-paint Living Hero P13, >=5 bands, >=3 primitives P12, 0-CLS details.so nav, Lenis R22 reset, AEO/GEO RSC SEO). Admin `/admin` uses `3/0/2/7` (`mo-fe-dashboard`). Pass `worker.md` + pass `npx mobrain lint . --strict` (47 rules) before done.",
+          "MoBrain v2.3 Digital Company OS active (8 departments across Engineering, Design, Growth: Core, Architect, Design, Frontend, Security, QA, SEO, Marketing). Team Harness: 1-writer-per-area + 5-field subagent briefs + `mo-eval` binary QA. Public defaults: DESIGN_VARIANCE=8 | HERO_ALIVE=8 | MOTION_INTENSITY=7 | VISUAL_DENSITY=4 (`mo-design-system`, `mo-design-signature`, `mo-design-motion`, `mo-fe-ia-nav`, `mo-seo-tech`, `mo-seo-content`, `mo-mkt-copy` — 0-paint Living Hero P13, >=5 bands, >=3 primitives P12, 0-CLS details.so nav, Lenis R22 reset, AEO/GEO RSC SEO). Admin `/admin` uses `3/0/2/7` (`mo-fe-dashboard`). Pass `worker.md` + pass `npx mobrain lint . --strict` (52 rules) before done.",
       },
     },
   ],

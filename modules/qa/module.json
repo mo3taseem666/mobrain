@@ -4,8 +4,8 @@
   "plugin": {
     "name": "mobrain-qa",
     "displayName": "MoBrain QA (Verifier & Reviewer)",
-    "description": "Principal QA & Eval Verifier: 47-rule strict linter, multi-viewport + RTL + Performance trace audits, route scroll resets (R22), clean-context adversarial review, and binary PASS/FAIL skill evals (mo-eval).",
-    "version": "2.2.0",
+    "description": "Principal QA & Eval Verifier: 52-rule strict linter, multi-viewport + RTL + Performance trace audits, route scroll resets (R22), clean-context adversarial review, and binary PASS/FAIL skill evals (mo-eval).",
+    "version": "2.3.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [

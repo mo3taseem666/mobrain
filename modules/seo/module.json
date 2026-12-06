@@ -5,7 +5,7 @@
     "name": "mobrain-seo",
     "displayName": "MoBrain SEO (Technical, AEO & GEO)",
     "description": "Principal SEO/AEO/GEO Department: Next.js RSC crawlability, metadata/sitemaps/JSON-LD, /admin/seo GSC suite, bilingual AR/EN keyword intent, answer-first structures, and AI citation authority.",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [

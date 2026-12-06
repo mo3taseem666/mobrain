@@ -7,8 +7,8 @@
     {
       "name": "mobrain",
       "source": "./dist/claude-plugin",
-      "description": "MoBrain Multi-Division Digital Company OS (Engineering, Design, SEO, Marketing) & 47 quality gates.",
-      "version": "2.2.0"
+      "description": "MoBrain Multi-Division Digital Company OS (Engineering, Design, SEO, Marketing) & 52 quality gates.",
+      "version": "2.3.0"
     }
   ]
 }

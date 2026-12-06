@@ -11,7 +11,7 @@ Next.js App Router applications have distinct security boundaries: every exporte
 
 ### 1. Never Rely on Middleware / Proxy Alone (`CVE-2025-29927` Lesson)
 - `middleware.ts` / `proxy.ts` is for UX redirects and routing—**never** your sole authorization barrier.
-- **Every** Server Action (`"use server"`), Route Handler (`app/api/**`), and Server Component under `(admin)/` MUST verify authentication, role (`RBAC`), and resource ownership (`Anti-IDOR`) inside itself.
+- **Every** Server Action (`"use server"`), Route Handler (`app/api/**` — checked by `F13`), and Server Component under `(admin)/` (`app/(admin)/admin/layout.tsx` MUST stay an `async` Server Component calling `requireAdmin()`, never `"use client"`) MUST verify authentication, role (`RBAC`), and resource ownership (`Anti-IDOR` via `and(eq(table.id, id), eq(table.orgId, orgId))`—never unscoped `db.delete(table)`) inside itself.
 - Read [dal-auth-server-actions.md](./references/dal-auth-server-actions.md) for the mandatory `requireSession()` / `requireAdmin()` / `runProtectedAction()` patterns.
 
 ### 2. `server-only` Data Access Layer (DAL) & Narrow DTOs

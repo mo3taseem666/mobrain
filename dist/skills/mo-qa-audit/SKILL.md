@@ -1,6 +1,6 @@
 ---
 name: mo-qa-audit
-description: User-invoked 3-layer pre-delivery QA audit. Combines deterministic 47-rule mobrain-lint checks, live Chrome browser inspection across 4 viewports + RTL + route scroll reset, and fresh-context adversarial review.
+description: User-invoked 3-layer pre-delivery QA audit. Combines deterministic 52-rule mobrain-lint checks, live Chrome browser inspection across 4 viewports + RTL + route scroll reset, and fresh-context adversarial review.
 ---
 
 # MoBrain Pre-Delivery QA Audit (`mo-qa-audit`)
@@ -15,8 +15,8 @@ npx mobrain lint <project-dir> --strict
 # Or using a project-local / synced copy:
 # node .agents/scripts/mobrain-lint.mjs <project-dir> --strict
 ```
-- **Exit 2 (Floor violations)**: Fix ALL `F01–F12` unconditionally (UI emojis, `window.alert/confirm/prompt`, `Sparkles`, `lucide-react`, missing `sitemap.ts`/`robots.ts`/`metadata`, multiple `<h1>`, hardcoded secrets, `NEXT_PUBLIC_*` secrets, `eval`/`innerHTML`, unsanitized `dangerouslySetInnerHTML`, `sql.raw`, unguarded Server Actions).
-- **Exit 1 (Reflex & Finish violations)**: Fix every `R01–R22` and `P01–P13` (AI tells, RTL classes/icons/dir sync `R06/R17–R19`, Dashboard UX `R07–R08`, Lenis route reset `R22`, layout/blur/paint-thrash `R11–R15/R20–R21`, `transition-all`, `"use client"` on public pages `R16`, `LazyMotion` `P05`, bespoke assets `P06`, motion craft `P07–P13`) or record a justified reason via `// mobrain-ignore: <ID> <reason>`.
+- **Exit 2 (Floor violations)**: Fix ALL `F01–F15` unconditionally (UI emojis, `window.alert/confirm/prompt`, `Sparkles`, `lucide-react`, missing `sitemap.ts`/`robots.ts`/`metadata`, multiple `<h1>`, hardcoded secrets, `NEXT_PUBLIC_*` secrets, `eval`/`innerHTML`, unsanitized `dangerouslySetInnerHTML`, `sql.raw`, unguarded Server Actions, unprotected mutating API routes `F13`, open redirects `F14`, unguarded `dal/` modules `F15`).
+- **Exit 1 (Reflex & Finish violations)**: Fix every `R01–R24` and `P01–P13` (AI tells including Arabic clichés, RTL classes/icons/dir sync `R06/R17–R19`, Dashboard UX `R07–R08`, Lenis route reset `R22`, `/admin` or PII analytics `R23`, bare user SELECT `R24`, layout/blur/paint-thrash `R11–R15/R20–R21`, `transition-all`, `"use client"` on public pages `R16`, `LazyMotion` `P05`, bespoke assets `P06`, motion craft `P07–P13`) or record a justified reason via `// mobrain-ignore: <ID> <reason>`.
 - Also run `pnpm typecheck` (or `npx tsc --noEmit`), `pnpm build`, and `pnpm audit --prod`.
 
 ## Layer 2: Live Browser, Visual Gravity, Performance Trace & Security Audit

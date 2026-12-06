@@ -1,6 +1,6 @@
-# MoBrain v2.1 — Multi-Division Digital Company OS
+# MoBrain v2.3 — Multi-Division Digital Company OS
 
-Rather than dumping engineering, design, SEO, and marketing into one monolith—or limiting MoBrain to coding only—**MoBrain v2.2** mirrors a complete **5-Division Digital Company** (`Core`, `Engineering`, `Design`, `Growth`, `Business`) with **8 active departments**, **21 skills**, **7 bounded specialist subagents**, and **7 pre-wired expansion slots**.
+Rather than dumping engineering, design, SEO, and marketing into one monolith—or limiting MoBrain to coding only—**MoBrain v2.3** mirrors a complete **5-Division Digital Company** (`Core`, `Engineering`, `Design`, `Growth`, `Business`) with **8 active departments**, **21 skills**, **7 bounded specialist subagents**, and **7 pre-wired expansion slots**.
 
 ---
 
@@ -12,7 +12,7 @@ Rather than dumping engineering, design, SEO, and marketing into one monolith—
 | **Engineering** | `architect` | `mobrain-architect` | `mo-arch-init`, `mo-arch-backend`, `mo-research-pkg` | `mobrain-architect` | Stack selection, Drizzle PostgreSQL schemas, `server-only` `dal/`, APIs |
 | **Engineering** | `frontend` | `mobrain-frontend` | `mo-fe-ia-nav`, `mo-fe-dashboard` | `mobrain-frontend-eng` | Multi-page App Router routes, `0`-CLS `details.so` navbars, RTL, `/admin` UX |
 | **Engineering** | `security` | `mobrain-security` | `mo-sec-shield` | `mobrain-sec-auditor` | Auth/RBAC/IDOR inside every action, `"use cache"` `DOMPurify`, CSP, uploads |
-| **Engineering** | `qa` | `mobrain-qa` | `mo-review`, `mo-qa-audit`, `mo-eval` | `mobrain-reviewer` | 47-rule linter, multi-viewport Chrome trace, clean-context review, binary `mo-eval` graders |
+| **Engineering** | `qa` | `mobrain-qa` | `mo-review`, `mo-qa-audit`, `mo-eval` | `mobrain-reviewer` | 52-rule linter, multi-viewport Chrome trace, clean-context review, binary `mo-eval` graders |
 | **Design** | `design` | `mobrain-design` | `mo-design-system`, `mo-design-signature`, `mo-design-motion`, `mo-taste-add` | `mobrain-art-director` | Taste Vault (`0A–0G`), Dials (`8/8/7/4`), 21 60fps primitives, `100svh` Hero |
 | **Growth** | `seo` | `mobrain-seo` | `mo-seo-tech`, `mo-seo-content` | `mobrain-seo-strategist` | RSC AI crawlability (`GPTBot`/`ClaudeBot`), `sitemap`/JSON-LD, `/admin/seo`, AEO/GEO |
 | **Growth** | `marketing` | `mobrain-marketing` | `mo-mkt-copy`, `mo-mkt-cro` | `mobrain-growth-marketer` | ICP positioning, non-cliché AR/EN copy, conversion CRO, GA4/UTM, A/B experiments |

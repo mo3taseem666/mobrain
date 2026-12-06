@@ -5,7 +5,7 @@
     "name": "mobrain-frontend",
     "displayName": "MoBrain Frontend (Staff UI & UX)",
     "description": "Staff Frontend & UX Engineer: multi-page IA, 0-CLS details.so navbars, Lenis route scroll reset, /admin DataTables & Modal CRUD, and bilingual RTL.",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "author": "MoBrain",
     "repository": "https://github.com/mo3taseem666/mobrain",
     "suggestedPrompts": [

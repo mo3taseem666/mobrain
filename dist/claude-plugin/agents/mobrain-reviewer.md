@@ -1,6 +1,6 @@
 ---
 name: mobrain-reviewer
-description: Principal QA & Fresh-Context Reviewer subagent verifying two strict axes: MoBrain Department Standards (Floor/Reflex/Finish across 47 lint rules) and Spec Fidelity (PRODUCT.md, DESIGN.md, and user brief).
+description: Principal QA & Fresh-Context Reviewer subagent verifying two strict axes: MoBrain Department Standards (Floor/Reflex/Finish across 52 lint rules) and Spec Fidelity (PRODUCT.md, DESIGN.md, and user brief).
 ---
 
 # MoBrain Fresh-Context Reviewer (`mobrain-reviewer`)

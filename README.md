@@ -34,7 +34,7 @@ flowchart TD
 
     subgraph ENFORCE ["3-Layer Enforcement"]
         L1["Layer 1: Progressive Skills + Lean Rules + Citation Discipline"]
-        L2["Layer 2: Zero-Dependency Scanner (mobrain lint: 47 Floor / Reflex / Finish rules)"]
+        L2["Layer 2: Zero-Dependency Scanner (mobrain lint: 52 Floor / Reflex / Finish rules)"]
         L3["Layer 3: Dual-Protocol PreToolUse Install Gate + Fresh-Context Reviewer"]
     end
 
@@ -55,7 +55,7 @@ flowchart TD
 | **OpenAI Codex / Universal** | `npx mobrain install --codex` *(or `npx mobrain install`)* | `.agents/skills/`, `.agents/agents/`, merged `AGENTS.md`, & `.agents/scripts/mobrain-lint.mjs` |
 | **Windsurf, Copilot, OpenCode & 35+ Agents (`skills.sh`)** | `npx skills add mo3taseem666/mobrain` | All 21 modular Agent Skills (`SKILL.md` + `references/`) |
 | **Google Antigravity** | `npx mobrain install --antigravity` | Modular Company OS plugins (`mobrain-core` + 7 division plugins) in `~/.gemini/config/plugins/` |
-| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 47-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
+| **Any Terminal / CI** | `npx mobrain lint . --strict` | Zero-dependency 52-rule static audit (`Exit 2` Floor, `Exit 1` Reflex) |
 
 ### Local Development & Contributing
 ```bash
@@ -181,7 +181,7 @@ mobrain sync --target portable          # Build dist/skills/ and .claude-plugin/
 - **[الوثائق بالعربية](./docs/README.ar.md)** — Complete Arabic handbook for MoBrain
 - **[Architecture](./docs/architecture.md)** — Single Source of Truth design, context budgets, & 3-layer defense
 - **[CLI & Multi-Agent Sync](./docs/cli-and-sync.md)** — Every command, flag, and sync target explained
-- **[Lint Rules Reference](./docs/lint-rules.md)** — All 47 `Floor` / `Reflex` / `Finish` checks & CI setup
+- **[Lint Rules Reference](./docs/lint-rules.md)** — All 52 `Floor` / `Reflex` / `Finish` checks & CI setup
 - **[Hooks & Approved Stack](./docs/hooks-and-approved-stack.md)** — `SessionStart`, `PreToolUse` install gate, & `approved-stack.json`
 - **[Multi-Division Company OS Architecture](./docs/team-os.md)** — How MoBrain operates across Engineering, Design, Growth (SEO + Marketing), & Business via `/mo-ingest`
 - **[Departments Guide](./docs/departments-guide.md)** — Deep dive into all 7 active specialist departments & their deliverables

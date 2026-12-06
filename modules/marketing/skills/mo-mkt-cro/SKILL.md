@@ -11,14 +11,15 @@ Read [cro-funnels-and-analytics.md](./references/cro-funnels-and-analytics.md) w
 
 ## Core CRO & Measurement Discipline
 
-1. **5-Layer Conversion Friction Audit**:
+1. **Pre-Experiment Funnel Integrity Gate + 5-Layer Conversion Friction Audit**:
+   - **Fix Funnel Blockers First**: Verify zero Hero/featured CTA links resolve to `404`s, zero `.example` placeholder emails/domains ship, primary commercial CTAs are never visually demoted below secondary links, and featured counts match actual catalog totals.
    - **Value & Relevance Match**: Does landing copy match ad/search/link promise above the fold?
    - **CTA Hierarchy & Clarity**: One unmistakable primary action per screen; next step states what happens *after* clicking (`"Response within 1 business day"`).
-   - **Form & Checkout Minimalism**: Strip non-essential fields (`Name + Work Email/WhatsApp + Project Type` converts far better than 10 mandatory boxes); support autofill, inline validation, and clear RTL error cues.
-   - **Trust & Risk Reversal Near Decision Points**: Place social proof, turnaround SLAs, privacy assurance, or guarantees directly adjacent to buttons/pricing—not buried only in the footer.
-   - **Mobile Ergonomics (`390px`)**: Ensure primary CTA stays visible cleanly with sticky/reachable thumb zones and zero cramped form inputs (`font-size >= 16px` preventing iOS auto-zoom).
-2. **Clean Event & UTM Taxonomy**:
-   - Standardize snake_case GA4 events (`lead_form_submit`, `consult_cta_click`, `pricing_tier_select`, `locale_switch`) on `(site)/` ONLY—never fire marketing events on `/admin`.
-   - Enforce `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` conventions and forward attribution fields cleanly into lead capture payloads (`without` breaking caching or leaking PII in analytics URLs).
+   - **Form & Checkout Minimalism**: Strip non-essential fields (`Name + Work Email/WhatsApp + Project Type`, optional notes/dimensions) (`<= 4` mandatory inputs); support autofill, inline `aria-describedby` validation, and clear RTL error cues.
+   - **Trust & Risk Reversal Near Decision Points**: Place social proof, fee transparency, turnaround SLAs, and clickable `tel:` / WhatsApp paths adjacent to buttons/pricing—never buried in collapsed FAQs or `/about` only.
+   - **Mobile Ergonomics (`390px`)**: Keep sticky/visible CTA thumb zones (`min-h-[44px]`) and enforce **`font-size >= 16px` (`text-base`)** on every input/select so mobile iOS Safari never auto-zooms.
+2. **Canonical `snake_case` Event & UTM Taxonomy**:
+   - Standardize canonical GA4 conversion events (`cta_primary_click`, `lead_form_start`, `lead_form_submit`, `pricing_tier_select`, `locale_switch`) on `(site)/` ONLY (`R23`)—never mount trackers inside `/admin` or pass PII (`email`, `phone`, `name`, `address`) into analytics payloads.
+   - Enforce `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` conventions and forward attribution fields cleanly into lead capture payloads (`without` breaking caching).
 3. **Prioritized Experimentation**:
    - Present every CRO recommendation as a falsifiable experiment card (`Hypothesis -> Variant -> Primary Metric -> Guardrail Metric -> Effort/Impact Score`), matching executive *What to do next* clarity.

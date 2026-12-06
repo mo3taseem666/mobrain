@@ -4,6 +4,24 @@ All notable changes to **MoBrain** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-06
+
+### Added & Hardened — 2-Round Real-World Stress-Test Lab (`52` Lint Rules, Security/Wrapper Gates & Growth Specs)
+- **Expanded Mechanical Scanner to 52 Rules (`scripts/mobrain-lint.mjs`: `15` Floor, `24` Reflex, `13` Finish)**:
+  - **`F13-UNPROTECTED-API-ROUTE`**: Flags mutating API Route Handlers (`POST`/`PUT`/`PATCH`/`DELETE`) missing Zod validation or server-side auth/RBAC checks (`// mobrain-public-route:` required for signed webhooks).
+  - **`F14-OPEN-REDIRECT`**: Catches unvalidated user-supplied `next`/`callbackUrl`/`returnUrl` parameters passed directly to `redirect()` or `NextResponse.redirect()` without `isSafeRelativePath()`.
+  - **`F15-DAL-MISSING-SERVER-ONLY`**: Blocks `dal/` database repositories touching `db`/`drizzle` without `import "server-only";`.
+  - **Arabic `R05-GENERIC-AI-COPY`**: Expanded AI-cliché detection to Arabic fluff (`نرتقي بأعمالك`, `نحو مستقبل [رقمي ]مشرق`, `تجربة استثنائية لا مثيل لها`, `قم بفتح الإمكانيات`, `حلول مبتكرة بلا حدود`).
+  - **`R23-ANALYTICS-ADMIN-OR-PII`**: Flags `GoogleAnalytics`/`GoogleTagManager` or `gtag`/`fbq`/`clarity` calls (including optional-chaining `gtag?.(`) mounted inside `/admin`, plus raw PII keys (`email`/`phone`/`password`/`streetAddress`) inside analytics event payloads.
+  - **`R24-DAL-WIDE-USER-SELECT`**: Flags bare `db.select().from(users/accounts)` calls risking `passwordHash` or token exposure instead of explicit narrow column DTO projections.
+- **Hardened `research-install-gate.mjs` PreToolUse Bypass Defense**:
+  - Added iterative wrapper stripping for `command`, `sudo`, `corepack`, and `npx <pm>` (`pnpm`/`yarn`/`bun`) so discouraged/unlisted installs cannot slip past wrapped commands while preserving explicit `env MOBRAIN_RESEARCHED=1` unlocks.
+- **Department Skill Upgrades Proven Across Live Scenarios A–D (`27/27` Tests)**:
+  - **`mo-seo-tech`**: Enforced `htmlLimitedBots` RSC streaming config (`next.config.ts`), true root SSR `html[lang]/[dir]`, `permanentRedirect()` (`308`) over temporary redirects, explicit `404`/`noindex` invalid-locale metadata, single-separator `<title>` templates, and `FAQPage` JSON-LD parity.
+  - **`mo-seo-content`**: Enforced real Markdown heading hierarchy (`### H3` -> `40–60`w answer blocks for AEO parity) and Single-Source-of-Truth count/slug synchronization across navigation and hero data.
+  - **`mo-mkt-cro`**: Added pre-experiment hygiene gate (zero 404 hero links, concrete Arabic SLA microcopy, `16px+` mobile inputs) and canonical `snake_case` PII-free GA4 event naming (`lead_form_submit`, `cta_primary_click`).
+  - **`mo-sec-shield`**: Added explicit `F13` API route handler guard rules, async Server Component `/admin/layout.tsx` checks, and tenant-scoped `.where()` rules on `DELETE`/`UPDATE`.
+
 ## [2.2.0] - 2026-12-06
 
 ### Added & Hardened — Harness Engineering, Binary Skill Evals (`mo-eval`) & Context Memory Discipline

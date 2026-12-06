@@ -10,8 +10,10 @@ Every website ships production-ready for search engines, social sharing, and Goo
 ## Layer 1: Next.js App Router Technical SEO
 
 Read [nextjs-seo-checklist.md](./references/nextjs-seo-checklist.md) for copy-ready patterns:
-- **`metadataBase` & `generateMetadata()`**: Configured in `app/layout.tsx` and overridden cleanly per route (`title` template, `description`, `openGraph`, `twitter`).
-- **GSC & Domain Verification**: Root `generateMetadata()` reads `site_seo_settings` from PostgreSQL and injects `verification.google` (plus Bing/Yandex `verification.other`) dynamically.
+- **`metadataBase` & `generateMetadata()`**: Configured in root/locale layout (`metadataBase`) and overridden cleanly per route without double-appending brand suffixes inside `<title>`. Validate supported locales explicitly inside `generateMetadata()` and return `robots: { index: false, follow: false }` on 404/missing `[slug]` states so error pages never inherit parent canonicals.
+- **SSR `<html lang dir>` Parity & Root `308`/`301` Redirects**: Avoid hardcoding `<html lang="ar" dir="rtl">` in shared root layouts when serving `/en/*` (crawlers ignore client `useEffect` mutations). Use `permanentRedirect("/ar")` (`308`) or `next.config.ts` permanent `301` on root `/` rather than temporary `307` `redirect()`.
+- **Next.js 16+ `htmlLimitedBots` & Streaming Parity**: When `cacheComponents: true` is active, include `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, and `PerplexityBot` inside `htmlLimitedBots` (`next.config.ts`) so bots receive blocking SSR metadata & complete body HTML.
+- **Domain Verification & Env Safety**: Never leave `.example` domains or emails as fallback URLs inside live `sitemap.ts`/`robots.ts`/JSON-LD. Read verified `site_seo_settings` cleanly from `dal/`.
 - **Canonicals & `hreflang`**: Every public page outputs an absolute `alternates.canonical`, and multilingual sites output `alternates.languages` (`ar`, `en`, `x-default`).
 - **Dynamic `app/sitemap.ts` & `app/robots.ts`**: Live DB-driven XML sitemap excluding drafts and `noindex` routes; `robots.ts` allows search/AI bots per policy while disallowing `/admin` and `/api`.
 - **`app/opengraph-image.tsx` & `app/manifest.ts`**: Default social card and PWA manifest.

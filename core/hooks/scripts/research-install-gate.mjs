@@ -146,7 +146,17 @@ function extractInstalledPackages(commandLine) {
     const tokens = tokenizeSegment(segment);
     let idx = 0;
 
-    while (idx < tokens.length && (tokens[idx] === "env" || /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[idx]))) {
+    while (
+      idx < tokens.length &&
+      (tokens[idx] === "env" ||
+        tokens[idx] === "command" ||
+        tokens[idx] === "sudo" ||
+        tokens[idx] === "corepack" ||
+        /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[idx]))
+    ) {
+      idx++;
+    }
+    if (tokens[idx] === "npx" && ["npm", "pnpm", "yarn", "bun"].includes(tokens[idx + 1])) {
       idx++;
     }
     if (idx >= tokens.length) continue;

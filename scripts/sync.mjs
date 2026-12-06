@@ -444,7 +444,7 @@ function syncPortable(modules, destDist, dryRun) {
     name: "mobrain",
     version: pkgVersion,
     description:
-      "MoBrain Multi-Division Digital Company OS (Engineering, Design, SEO, Marketing) & 47 quality gates.",
+      "MoBrain Multi-Division Digital Company OS (Engineering, Design, SEO, Marketing) & 52 quality gates.",
   };
   if (!dryRun) {
     mkdirSync(path.join(claudePluginDir, ".claude-plugin"), { recursive: true });

@@ -430,16 +430,16 @@ function lintFile(filePath, rootDir, mode) {
       });
     }
 
-    // R05: Generic AI copy tropes
+    // R05: Generic AI copy tropes (English & Arabic clichés)
     scanRegexPerLine(
       lines,
-      /\b(?:elevate your|seamless experience|supercharge your|revolutionize your|trusted by 10,000\+|all-in-one platform for modern teams)\b/i,
+      /\b(?:elevate your|seamless experience|supercharge your|revolutionize your|trusted by 10,000\+|all-in-one platform for modern teams)\b|نرتقي بأعمالك|نحو مستقبل (?:رقمي )?مشرق|تجربة استثنائية لا مثيل لها|قم بفتح الإمكانيات|حلول مبتكرة بلا حدود/i,
       (line, m) => ({
         id: "R05-GENERIC-AI-COPY",
         tier: "reflex",
         file: relPath,
         line,
-        message: `Generic AI marketing copy '${m[0]}' detected; write specific product copy.`,
+        message: `Generic AI marketing copy '${m[0]}' detected; write concrete, culturally native product copy.`,
       }),
       findings,
       ignores
@@ -748,6 +748,121 @@ function lintFile(filePath, rootDir, mode) {
           message: `Server Action file missing ${missing} (use '// mobrain-public-action: <reason>' only for genuinely public forms).`,
         });
       }
+    }
+
+    // Floor F13: Mutating Next.js API Route Handler missing Auth/RBAC and/or Zod validation
+    if (/(?:^|\/)(?:src\/)?app\/api\/(?:.*\/)?route\.(?:ts|tsx|js|jsx)$/.test(relPath)) {
+      const mutatingRouteMatch =
+        /\bexport\s+(?:async\s+)?function\s+(?:POST|PUT|PATCH|DELETE)\b|\bexport\s+const\s+(?:POST|PUT|PATCH|DELETE)\s*=/.exec(
+          code
+        );
+      if (mutatingRouteMatch) {
+        const isPublicRoute = /mobrain-public-route:/.test(raw);
+        const hasZod = /\b(?:safeParse|parse|zod|z\.|validate)\b/.test(code);
+        const hasAuth =
+          /\b(?:requireAdmin|requireSession|requireAuth|getSession|getCurrentSession|verifySession|authenticateRequest|verifyWebhookSignature)\b|auth\.api\.getSession/.test(
+            code
+          );
+        if (!hasZod || (!isPublicRoute && !hasAuth)) {
+          const missing = [
+            !hasZod ? "Zod validation" : null,
+            !isPublicRoute && !hasAuth ? "server-side auth/RBAC guard" : null,
+          ]
+            .filter(Boolean)
+            .join(" & ");
+          pushFinding(findings, ignores, {
+            id: "F13-UNPROTECTED-API-ROUTE",
+            tier: "floor",
+            file: relPath,
+            line: lineNumberAt(code, mutatingRouteMatch.index),
+            message: `Mutating API Route Handler missing ${missing} (use '// mobrain-public-route: <reason>' with signature/Zod verification for intentional webhooks).`,
+          });
+        }
+      }
+    }
+
+    // Floor F14: Unvalidated user-supplied Open Redirect
+    const hasSafeRedirectGuard = /\bisSafeRelativePath\b/.test(code);
+    const hasUnsafeRedirectSource =
+      /(?:formData\.get|searchParams\.get|nextUrl\.searchParams)\s*\(\s*["'](?:next|callbackUrl|returnUrl|redirectTo|redirect|target)["']\s*\)/.test(
+        code
+      );
+    const redirectCallMatch = /\b(?:NextResponse\.)?redirect\s*\(/.exec(code);
+    if (redirectCallMatch && !hasSafeRedirectGuard) {
+      const inlineSourceMatch =
+        /\b(?:NextResponse\.)?redirect\s*\(\s*[^)]*(?:formData\.get|searchParams\.get|searchParams\[|nextUrl\.searchParams)/.exec(
+          code
+        );
+      if (inlineSourceMatch || hasUnsafeRedirectSource) {
+        pushFinding(findings, ignores, {
+          id: "F14-OPEN-REDIRECT",
+          tier: "floor",
+          file: relPath,
+          line: lineNumberAt(code, (inlineSourceMatch || redirectCallMatch).index),
+          message:
+            "Unvalidated user-supplied redirect target detected; validate with isSafeRelativePath() before calling redirect().",
+        });
+      }
+    }
+
+    // Floor F15: DAL file touching DB without `import "server-only"`
+    if (/(?:^|\/)(?:src\/)?(?:lib\/)?dal\/.*\.(?:ts|js)$/.test(relPath)) {
+      const touchesDb =
+        /\bdb\s*\.\s*(?:select|insert|update|delete|query|execute)\b|\bdrizzle\b|\bfrom\s+["'][^"']*\/db(?:\/[^"']*)?["']/.test(
+          code
+        );
+      if (touchesDb && !/import\s+["']server-only["']/.test(code)) {
+        pushFinding(findings, ignores, {
+          id: "F15-DAL-MISSING-SERVER-ONLY",
+          tier: "floor",
+          file: relPath,
+          line: 1,
+          message: "Database DAL module missing 'import \"server-only\";' guard on line 1.",
+        });
+      }
+    }
+
+    // Reflex R24: Over-broad db.select().from(users/accounts) risking credential/token leak
+    const wideUserSelectRe = /\bdb\s*\.\s*select\s*\(\s*\)\s*\.\s*from\s*\(\s*(?:users|user|accounts)\b/g;
+    let wuMatch;
+    while ((wuMatch = wideUserSelectRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "R24-DAL-WIDE-USER-SELECT",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, wuMatch.index),
+        message:
+          "Bare db.select().from(users) exposes passwordHash/tokens; pass explicit column projection object .select({ id, name, email, role }).",
+      });
+    }
+
+    // Reflex R23: Analytics trackers mounted inside /admin OR raw PII sent in analytics event payloads
+    if (adminFile) {
+      const adminTrackerRe = /(?:<\s*(?:GoogleAnalytics|GoogleTagManager)\b|\b(?:gtag|fbq|clarity)\s*(?:\?\.\s*)?\()/g;
+      let atMatch;
+      while ((atMatch = adminTrackerRe.exec(code)) !== null) {
+        pushFinding(findings, ignores, {
+          id: "R23-ANALYTICS-ADMIN-OR-PII",
+          tier: "reflex",
+          file: relPath,
+          line: lineNumberAt(code, atMatch.index),
+          message:
+            "Analytics tracker detected inside /admin; load GA4/GTM/Pixel scripts exclusively on public (site)/ routes.",
+        });
+      }
+    }
+    const piiAnalyticsRe =
+      /\b(?:gtag|fbq|trackEvent|analytics\.track)\s*(?:\?\.\s*)?\([\s\S]{0,220}?\{[^}]*\b(?:email|phone|mobile|password|ssn|streetAddress)\s*:/gi;
+    let piiMatch;
+    while ((piiMatch = piiAnalyticsRe.exec(code)) !== null) {
+      pushFinding(findings, ignores, {
+        id: "R23-ANALYTICS-ADMIN-OR-PII",
+        tier: "reflex",
+        file: relPath,
+        line: lineNumberAt(code, piiMatch.index),
+        message:
+          "Raw PII key (email/phone/password/address) detected inside analytics event payload; pass anonymized enum attributes only.",
+      });
     }
 
     // R11: Animating layout-thrashing properties (top/left/right/bottom/width/height) in Motion or GSAP

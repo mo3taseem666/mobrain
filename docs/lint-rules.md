@@ -1,6 +1,6 @@
 # Mechanical Lint Rules Reference (`mobrain-lint.mjs`)
 
-`mobrain-lint.mjs` enforces MoBrain standards mechanically across `.tsx`, `.jsx`, `.ts`, `.js`, and `.css` files (automatically skipping `node_modules`, `.next`, `dist`, `.git`, `*.d.ts`, `*.test.*`, and `*.spec.*`). Generated primitives under `components/ui/` are exempt from `Reflex`/`Finish` style rules (`R06`, `R13`, `P03`) while ALL `Floor` rules (`F01`–`F12`) remain enforced everywhere. Comments are stripped before matching while preserving line numbers and URL literals.
+`mobrain-lint.mjs` enforces MoBrain standards mechanically across `.tsx`, `.jsx`, `.ts`, `.js`, and `.css` files (automatically skipping `node_modules`, `.next`, `dist`, `.git`, `*.d.ts`, `*.test.*`, and `*.spec.*`). Generated primitives under `components/ui/` are exempt from `Reflex`/`Finish` style rules (`R06`, `R13`, `P03`) while ALL `Floor` rules (`F01`–`F15`) remain enforced everywhere. Comments are stripped before matching while preserving line numbers and URL literals.
 
 Run directly via the bundled plugin script (no npm publish required) or global `mobrain` CLI:
 ```bash
@@ -20,7 +20,7 @@ node ~/.gemini/config/plugins/mobrain-qa/scripts/mobrain-lint.mjs . --strict
 
 ---
 
-## Complete Rules Catalog (47 Rules)
+## Complete Rules Catalog (52 Rules)
 
 ### Tier 1: `FLOOR` Rules (Exit `2` — Cannot Be Ignored with `mobrain-ignore`)
 
@@ -38,6 +38,9 @@ node ~/.gemini/config/plugins/mobrain-qa/scripts/mobrain-lint.mjs . --strict
 | `F10-UNSAFE-DANGEROUS-HTML` | `.tsx/.jsx` | `dangerouslySetInnerHTML` without `DOMPurify`/`sanitize` or `\u003c` JSON-LD escaping | Sanitize HTML with `isomorphic-dompurify` or escape JSON-LD |
 | `F11-RAW-SQL-INTERPOLATION` | `.tsx/.jsx/.ts/.js` | `sql.raw(\`...${...}\`)` / `.execute(\`...${...}\`)` string interpolation | Use parameterized Drizzle query builders |
 | `F12-SERVER-ACTION-NO-AUTH-OR-ZOD` | `"use server"` files | Server Actions missing Zod validation or auth/RBAC guard (`// mobrain-public-action:` for public forms) | Enforce `requireSession()`/`requireAdmin()` + Zod `safeParse()` |
+| `F13-UNPROTECTED-API-ROUTE` | `app/**/route.{ts,js}` | Mutating `POST`/`PUT`/`PATCH`/`DELETE` handler missing Zod validation or auth/RBAC guard (`// mobrain-public-route:` for signed webhooks) | Enforce Zod validation + server-side auth/RBAC inside handler |
+| `F14-OPEN-REDIRECT` | `.tsx/.jsx/.ts/.js` | User-supplied `next`/`callbackUrl`/`returnUrl`/`redirectTo` passed to `redirect()` or `NextResponse.redirect()` without `isSafeRelativePath()` | Validate redirect targets with `isSafeRelativePath()` before redirecting |
+| `F15-DAL-MISSING-SERVER-ONLY` | `dal/**/*.{ts,js}` | Database DAL file touching `db`/`drizzle` without `import "server-only";` | Place `import "server-only";` on line 1 of every `dal/` repository |
 
 ### Tier 2: `REFLEX` Rules (Exit `1` with `--strict` — Suppressible Only with Reason)
 
@@ -47,7 +50,7 @@ node ~/.gemini/config/plugins/mobrain-qa/scripts/mobrain-lint.mjs . --strict
 | `R02-PURPLE-BLUE-GRADIENT` | Code/CSS | `from-indigo|purple|violet-*` paired with `to-blue|cyan|pink|purple-*` | Use intentional `DESIGN.md` canvas & accent |
 | `R03-GRADIENT-TEXT-HEADING` | Code/CSS | `bg-clip-text` + `text-transparent` | Solid high-contrast ink |
 | `R04-SECOND-ORDER-SLOP` | `.tsx/.jsx` | Decorative `01`, `02`, `03` sequence cluster in one component/page | Remove ornamental card numbers |
-| `R05-GENERIC-AI-COPY` | `.tsx/.jsx` | Clichés (`Elevate your`, `Seamless experience`, `Supercharge your`, `Trusted by 10,000+`) | Specific outcome-driven copy |
+| `R05-GENERIC-AI-COPY` | `.tsx/.jsx` | EN/AR AI clichés (`Elevate your`, `Seamless experience`, `Supercharge your`, `نرتقي بأعمالك`, `نحو مستقبل مشرق`, `تجربة استثنائية لا مثيل لها`, `حلول مبتكرة بلا حدود`) | Specific outcome-driven bilingual copy |
 | `R06-RTL-PHYSICAL-CLASSES` | `.tsx/.jsx` | `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, `rounded-l/r-`, `border-l/r-` | Logical `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end` |
 | `R07-DASHBOARD-INLINE-FORM` | Admin `page.tsx` | `<form>` inside list page without `Dialog` or `Sheet` (excludes `settings`, `seo`, `edit`, `new`) | Move CRUD forms into `Dialog` / `Sheet` |
 | `R08-DASHBOARD-RAW-TABLE` | Admin files | Raw `<table>` without `@tanstack/react-table` / `DataTable` | Use reusable TanStack `DataTable` + `nuqs` |
@@ -65,6 +68,8 @@ node ~/.gemini/config/plugins/mobrain-qa/scripts/mobrain-lint.mjs . --strict
 | `R20-UNOPTIMIZED-CANVAS-OR-WEBGL` | `.tsx/.jsx/.ts/.js` | Animated `<canvas>` / WebGL `requestAnimationFrame` missing DPR cap (`Math.min(dpr, 1.5)`) or `IntersectionObserver` / `visibilitychange` pause | Enforce DPR cap + offscreen/hidden tab pause per `mo-design-signature` |
 | `R21-PAINT-THRASH-EFFECTS` | `.css/.tsx/.jsx` | Animated `@property` gradient loops, `<section>`/`<main>` `onPointerMove` CSS-var mutations, or `>= 2` stacked `backdrop-blur-*` Hero surfaces | Use zero-paint optical `.border-beam`, `rAF translate3d` orbs, single active Hero `<Image>`, & matte fills |
 | `R22-LENIS-MISSING-ROUTE-SCROLL-RESET` | `(site)/` Lenis shell | `new Lenis()` / `<ReactLenis>` mounted without `usePathname()` scroll-to-top reset (`scrollTo(0)`) | Add `<RouteScrollReset />` (`lenis.scrollTo(0, { immediate: true, force: true })` + `window.scrollTo`) preserving `#hash` anchors |
+| `R23-ANALYTICS-ADMIN-OR-PII` | `.tsx/.jsx/.ts/.js` | Analytics scripts/calls (`GoogleAnalytics`, `gtag`, `fbq`, `clarity`) mounted in `/admin`, OR PII keys (`email`/`phone`/`password`/`streetAddress`) inside analytics event payloads | Load analytics exclusively on `(site)/` and pass anonymized enum attributes only |
+| `R24-DAL-WIDE-USER-SELECT` | `.tsx/.jsx/.ts/.js` | Bare `db.select().from(users/accounts)` risking credential/token exposure | Pass explicit column DTO projection `.select({ id, name, email, role })` |
 
 ### Tier 3: `FINISH` Checks (Informational Craft Polish)
 
@@ -93,7 +98,7 @@ When a `Reflex` rule has a valid design justification, document it explicitly:
 // mobrain-ignore: R01 intentionally pill-styled tag badge matching client brand guide
 <span className="uppercase tracking-widest rounded-full px-3 py-1">Archive</span>
 ```
-`Floor` rules (`F01`–`F12`) **ignore** `mobrain-ignore:` directives by design.
+`Floor` rules (`F01`–`F15`) **ignore** `mobrain-ignore:` directives by design.
 
 ---
 

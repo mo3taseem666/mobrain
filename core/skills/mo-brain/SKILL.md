@@ -1,6 +1,6 @@
 ---
 name: mo-brain
-description: Digital Company OS & Team Harness hub for MoBrain v2.2. Maps tasks across Engineering, Design, Growth (SEO & Marketing/CRO), and QA/Eval specialists, enforces Single-Loop Progressive Disclosure vs. 5-Seat Bounded Subagent harnesses, and propagates worker.md.
+description: Digital Company OS & Team Harness hub for MoBrain v2.3. Maps tasks across Engineering, Design, Growth (SEO & Marketing/CRO), and QA/Eval specialists, enforces Single-Loop Progressive Disclosure vs. 5-Seat Bounded Subagent harnesses, and propagates worker.md.
 ---
 
 # MoBrain Digital Company OS Director (`mo-brain`)
